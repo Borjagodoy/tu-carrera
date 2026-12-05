@@ -1,3 +1,7 @@
+# Tu carrera
+
+En producción: https://tu-carrera-alpha.vercel.app (Vercel, se despliega solo en cada push a `main`). El Client ID de Google va en la variable `PUBLIC_GOOGLE_CLIENT_ID` del proyecto en Vercel.
+
 # Plataforma de gestión de carrera para artistas
 
 Web en Astro que se conecta directamente con Google Drive al entrar con Google. No hay servidor: los datos viven en la hoja de cálculo «Gestión de carrera» (pestañas Contratos, Viajes, Gastos y Ajustes) y los PDF en la carpeta del mismo nombre (una subcarpeta por año y otra «Gastos <año>» para facturas). La web las crea sola la primera vez.
