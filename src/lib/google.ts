@@ -165,7 +165,10 @@ export async function getData() {
   const viajes = await filas('Viajes', CAB_VIAJE, ['alojPrecio', 'transPrecio']);
   const gastos = (await filas('Gastos', CAB_GASTO, ['base', 'ivaPct', 'deduciblePct'])).map((x: any) => ({ ...x, fecha: String(x.fecha) }));
   const ajustes: any = { ...AJUSTES_DEF };
-  (await leer('Ajustes!A2:B')).forEach(([k, v]) => { if (k in ajustes) ajustes[k] = typeof AJUSTES_DEF[k] === 'number' ? Number(v) : String(v); });
+  (await leer('Ajustes!A2:B')).forEach(([k, v]) => {
+    if (!(k in ajustes) || v === undefined || v === null || v === '' || v === 'undefined') return; // vacío → valor por defecto
+    ajustes[k] = typeof AJUSTES_DEF[k] === 'number' ? (Number.isFinite(Number(v)) ? Number(v) : AJUSTES_DEF[k]) : String(v);
+  });
   return { contratos, viajes, gastos, ajustes, hojaUrl: `https://docs.google.com/spreadsheets/d/${sheet}`, carpetaUrl: `https://drive.google.com/drive/folders/${folder}` };
 }
 
@@ -207,7 +210,7 @@ export async function deleteContract(id: string) {
 export async function saveSettings(a: any) {
   await preparar();
   const merged = { ...AJUSTES_DEF, ...a };
-  await escribir('Ajustes!A1', [['clave', 'valor'], ...Object.entries(merged)]);
+  await escribir('Ajustes!A1', [['clave', 'valor'], ...Object.entries(merged).map(([k, v]) => [k, v === undefined || v === null || v === 'undefined' ? '' : v])]);
   return getData();
 }
 
