@@ -311,6 +311,17 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 .acts select{padding-left:18px;font-weight:600;font-size:16px;text-align:left;min-width:0}
 .pfoto{width:44px;height:44px;border-radius:14px;object-fit:cover;flex:none}
 .gnote{font-size:14px;color:var(--soft);margin:-4px 0 12px}
+.prep{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px;background:#fdfbfbee;backdrop-filter:blur(6px)}
+.prepc{max-width:420px;width:100%;background:#fff;border:1px solid var(--line);border-radius:24px;padding:32px 28px;box-shadow:0 20px 60px #6d1a3620;text-align:center}
+.prepc h2{font-size:26px;margin:16px 0 6px}
+.spin{width:48px;height:48px;margin:0 auto;border-radius:999px;border:4px solid var(--rose);border-top-color:var(--wine);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.prepl{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:10px;text-align:left}
+.prepl li{display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:14px;background:var(--bg);color:var(--soft);font-weight:500;transition:.3s}
+.prepl li::before{content:"";flex:none;width:18px;height:18px;border-radius:999px;border:2px solid #e6cfd7}
+.prepl li.on{color:var(--ink)}.prepl li.on::before{border-color:var(--wine);border-top-color:transparent;animation:sp 1s linear infinite}
+.prepl li.ok{color:var(--ok)}.prepl li.ok::before{background:var(--ok);border-color:var(--ok);animation:none}
+@media (prefers-reduced-motion:reduce){.spin,.prepl li.on::before{animation:none}}
 </style>
 </head>
 <body data-client={CLIENT}>
@@ -657,6 +668,18 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 
 
 <div class="toast" id="toast" role="status"></div>
+<div class="prep" id="prep" hidden role="status" aria-live="polite">
+  <div class="prepc">
+    <div class="spin" aria-hidden="true"></div>
+    <h2 id="prepT">Estamos preparando tu espacio</h2>
+    <p class="sub" id="prepS">Creando en tu Drive todo lo que necesitas. Solo pasa la primera vez.</p>
+    <ol class="prepl" id="prepL">
+      <li>Carpeta «Gestión de carrera»</li>
+      <li>Hoja para contratos, viajes y gastos</li>
+      <li>Tus ajustes y tu perfil</li>
+    </ol>
+  </div>
+</div>
 
 <script>
 const $ = (s: string) => document.querySelector(s) as any;
@@ -1448,14 +1471,34 @@ async function ponPerfil() {
   if (n) { nombre = n; inicio(); }
 }
 $('#salir').onclick = () => { G.salir(); location.hash = 'inicio'; location.reload(); };
+function errorAmable(m: string) {
+  if (/SIN_PERMISO_DRIVE/.test(m)) return 'Al entrar, marca la casilla que permite usar Google Drive. Sin ella no podemos guardar tus contratos.';
+  if (/has not been used|SERVICE_DISABLED|is disabled/i.test(m)) return 'Falta activar la API de Google ' + (/sheets/i.test(m) ? 'Sheets' : 'Drive') + ' en el proyecto de Google Cloud. Actívala y vuelve a intentarlo.';
+  if (/Google 40[13]/.test(m)) return 'Google no nos ha dado permiso para tu Drive. Vuelve a entrar y acepta todos los permisos.';
+  return 'No se pudo preparar tu Drive. Vuelve a intentarlo.' + (m ? ' (' + m.slice(0, 140) + ')' : '');
+}
 async function cargar() {
-  $('#loginErr').textContent = 'Abriendo tu Drive…';
-  try { setData(await api('getData')); $('#login').style.display = 'none'; $('#app').style.display = ''; $('#loginErr').textContent = ''; ponPerfil(); }
-  catch (err: any) { console.error(err); G.salir(); $('#app').style.display = 'none'; $('#login').style.display = 'block'; $('#loginErr').textContent = 'No se pudo conectar con Google Drive. Vuelve a intentarlo.'; }
+  $('#loginErr').textContent = '';
+  $('#login').style.display = 'none'; $('#app').style.display = '';
+  const prep = $('#prep'), lis = [...document.querySelectorAll('#prepL li')];
+  prep.hidden = false;
+  let i = 0; lis.forEach(l => l.className = ''); lis[0].className = 'on';
+  const tick = setInterval(() => { if (i < lis.length - 1) { lis[i].className = 'ok'; i++; lis[i].className = 'on'; } }, 1400);
+  try {
+    setData(await api('getData'));
+    clearInterval(tick); lis.forEach(l => l.className = 'ok');
+    $('#prepT').textContent = '¡Todo listo!';
+    await new Promise(r => setTimeout(r, 600));
+    prep.hidden = true; ponPerfil();
+  } catch (err: any) {
+    clearInterval(tick); console.error(err); prep.hidden = true; G.salir();
+    $('#app').style.display = 'none'; $('#login').style.display = 'block';
+    $('#loginErr').textContent = errorAmable(String(err?.message || ''));
+  }
 }
 $('#entrar').onclick = async () => {
   try { await G.login(true); cargar(); }
-  catch { $('#loginErr').textContent = 'No se completó el inicio de sesión.'; }
+  catch (e: any) { $('#loginErr').textContent = /SIN_PERMISO_DRIVE/.test(e?.message) ? errorAmable('SIN_PERMISO_DRIVE') : 'No se completó el inicio de sesión.'; }
 };
 try { if (localStorage.getItem('mar-vista') === 'cal') setVista('cal'); } catch {}
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

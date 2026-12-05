@@ -35,6 +35,7 @@ export async function iniciar(clientId: string) {
     client_id: clientId, scope: SCOPE,
     callback: (r: any) => {
       if (r.error) { pendingErr?.(new Error(r.error)); return; }
+      if (!(window as any).google.accounts.oauth2.hasGrantedAllScopes(r, 'https://www.googleapis.com/auth/drive.file')) { pendingErr?.(new Error('SIN_PERMISO_DRIVE')); return; }
       token = r.access_token;
       try { sessionStorage.setItem('mar-gtok', JSON.stringify({ t: token, exp: Date.now() + (r.expires_in - 60) * 1000 })); } catch {}
       pending?.(token);
