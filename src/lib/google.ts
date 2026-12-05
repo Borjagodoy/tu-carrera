@@ -104,30 +104,24 @@ async function crear(nombre: string, mime: string, padre?: string) {
 async function preparar() {
   if (ids) return ids;
   const folder = (await buscar(NOMBRE, FOLDER)) || (await crear(NOMBRE, FOLDER));
-  let sheet = await buscar(NOMBRE, 'application/vnd.google-apps.spreadsheet', folder);
-  if (!sheet) {
-    sheet = await crear(NOMBRE, 'application/vnd.google-apps.spreadsheet', folder);
-    ids = { folder, sheet };
-    const meta = await g(`${SHEETS}/${sheet}?fields=sheets.properties`);
-    const first = meta.sheets[0].properties.sheetId;
-    await g(`${SHEETS}/${sheet}:batchUpdate`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ requests: [
-      { updateSheetProperties: { properties: { sheetId: first, title: 'Contratos', gridProperties: { frozenRowCount: 1 } }, fields: 'title,gridProperties.frozenRowCount' } },
-      { addSheet: { properties: { title: 'Ajustes' } } },
-      { repeatCell: { range: { sheetId: first, startRowIndex: 0, endRowIndex: 1 }, cell: { userEnteredFormat: { textFormat: { bold: true } } }, fields: 'userEnteredFormat.textFormat.bold' } },
-    ] }) });
-    await escribir('Contratos!A1', [CAB]);
-    await escribir('Ajustes!A1', [['clave', 'valor'], ...Object.entries(AJUSTES_DEF)]);
-  }
-  let meta = await g(`${SHEETS}/${sheet}?fields=sheets.properties`);
+  const sheet = (await buscar(NOMBRE, 'application/vnd.google-apps.spreadsheet', folder)) || (await crear(NOMBRE, 'application/vnd.google-apps.spreadsheet', folder));
   ids = { folder, sheet };
-  const faltan = ['Viajes', 'Gastos'].filter(t => !meta.sheets.some((x: any) => x.properties.title === t));
-  if (faltan.length) {
-    await g(`${SHEETS}/${sheet}:batchUpdate`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ requests: faltan.map(t => ({ addSheet: { properties: { title: t, gridProperties: { frozenRowCount: 1 } } } })) }) });
-    meta = await g(`${SHEETS}/${sheet}?fields=sheets.properties`);
+  const post = (requests: any[]) => g(`${SHEETS}/${sheet}:batchUpdate`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ requests }) });
+  let meta = await g(`${SHEETS}/${sheet}?fields=sheets.properties`);
+  const tiene = (t: string) => meta.sheets.some((x: any) => x.properties.title === t);
+  // Si una preparación anterior se quedó a medias, se completa aquí (idempotente).
+  if (!tiene('Contratos')) {
+    const first = meta.sheets[0].properties.sheetId;
+    await post([{ updateSheetProperties: { properties: { sheetId: first, title: 'Contratos', gridProperties: { frozenRowCount: 1 } }, fields: 'title,gridProperties.frozenRowCount' } }]);
   }
+  const faltan = ['Viajes', 'Gastos', 'Ajustes'].filter(t => !tiene(t));
+  if (faltan.length) await post(faltan.map(t => ({ addSheet: { properties: { title: t, gridProperties: { frozenRowCount: 1 } } } })));
+  meta = await g(`${SHEETS}/${sheet}?fields=sheets.properties`);
   await escribir('Contratos!A1', [CAB]);
   await escribir('Viajes!A1', [CAB_VIAJE]);
   await escribir('Gastos!A1', [CAB_GASTO]);
+  const aj = await leer('Ajustes!A1:B');
+  if (!aj.length) await escribir('Ajustes!A1', [['clave', 'valor'], ...Object.entries(AJUSTES_DEF).map(([k, v]) => [k, String(v)])]);
   const tabs: Record<string, number> = {};
   meta.sheets.forEach((x: any) => (tabs[x.properties.title] = x.properties.sheetId));
   ids = { folder, sheet, sheetId: tabs.Contratos, tabs };
@@ -161,8 +155,8 @@ async function leer(rango: string) {
 
 export async function getData() {
   const { folder, sheet } = await preparar();
-  const filas = (await leer(`Contratos!A2:${col(CAB.length)}`)).filter(r => r[0]);
-  const contratos = filas.map(r => {
+  const filasC = (await leer(`Contratos!A2:${col(CAB.length)}`)).filter(r => r[0]);
+  const contratos = filasC.map(r => {
     const o: any = {}; CAB.forEach((k, i) => (o[k] = r[i] ?? ''));
     NUM.forEach(k => (o[k] = Number(o[k]) || 0));
     o.fecha = String(o.fecha); o.fechaConcierto = String(o.fechaConcierto || '');
