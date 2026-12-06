@@ -107,6 +107,11 @@ header .btn{min-height:40px;padding:0 16px;font-size:15px}
 .res b{font-size:clamp(34px,5vw,44px);letter-spacing:-.03em;color:var(--ok);font-variant-numeric:tabular-nums}
 .calc .note{font-size:13px;color:var(--soft);margin-top:12px}
 
+/* vídeo de la app */
+.demo{padding-top:0}
+.frame{margin-top:36px;border:1.5px solid var(--ink);border-radius:18px;overflow:hidden;background:var(--sf)}
+.frame video{display:block;width:100%;height:auto}
+
 /* funciones */
 .feats{display:grid;grid-template-columns:1fr 1fr;gap:0 56px;margin-top:44px}
 .feat{border-top:1px solid var(--line);padding:22px 0 26px}
@@ -211,6 +216,16 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
         <div class="res" aria-live="polite"><span>Te queda limpio</span><b id="o-neto">1.084 €</b></div>
         <p class="note" id="calc-note">Estimación orientativa. No es asesoría fiscal.</p>
       </form>
+    </div>
+  </section>
+
+  <section class="demo" aria-labelledby="t-demo">
+    <div class="wrap">
+      <h2 id="t-demo">Así se ve por dentro</h2>
+      <p class="intro">Tu próximo concierto, lo que falta por preparar, tus contratos y lo que toca pagar a Hacienda. Datos de ejemplo.</p>
+      <div class="frame">
+        <video id="demo" src="/video/app-demo.mp4" poster="/video/app-demo.jpg" width="1280" height="800" autoplay muted loop playsinline preload="metadata" aria-label="Recorrido por la app: inicio, contratos, viajes, gastos y Hacienda"></video>
+      </div>
     </div>
   </section>
 
@@ -326,6 +341,9 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   }
   ['cache', 'ag'].forEach((id) => document.getElementById(id)!.addEventListener('input', calc));
   calc();
+
+  const v = document.getElementById('demo') as HTMLVideoElement;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('autoplay'); v.pause(); v.controls = true; }
 
   const btns = document.querySelectorAll<HTMLButtonElement>('.toggle button');
   btns.forEach((b) => b.addEventListener('click', () => {
