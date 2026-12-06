@@ -75,7 +75,10 @@ function num(s: string) {
   return parseFloat(s);
 }
 const importes = (l: string) => (l.replace(/\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}/g, ' ').match(IMP) || []).map(num).filter(n => !isNaN(n));
-const pct = (l: string) => { const m = l.match(/(\d{1,2}(?:[.,]\d{1,2})?)\s*%/); return m ? num(m[1]) : null; };
+const pct = (l: string, clave?: RegExp) => {
+  const i = clave ? l.search(clave) : -1, t = i >= 0 ? l.slice(i) : l; // el % que va detrás de la palabra clave
+  const m = t.match(/(\d{1,2}(?:[.,]\d{1,2})?)\s*%/); return m ? num(m[1]) : null;
+};
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const NIF = /\b(?:ES[-\s]?)?([A-HJNP-SUVW][-\s]?\d{7}[-\s]?[0-9A-J]|\d{8}[-\s]?[A-Z]|[XYZ][-\s]?\d{7}[-\s]?[A-Z])\b/;
 
@@ -105,20 +108,20 @@ export function extraer(texto: string): CamposFactura {
     && !/\b(factura|fecha|página|cliente|nif|cif|tel|tlf|teléfono|calle|avda|avenida|total|iva)\b|n[ºo°]\s|@|www|c\/|\d{5}/i.test(l);
   if (iNif >= 0) for (let i = iNif; i >= Math.max(0, iNif - 3); i--) if (esNombre(ls[i])) { c.emisor = ls[i]; break; }
   if (!c.emisor) c.emisor = ls.slice(0, 6).find(esNombre) || '';
-  for (const l of ls) { const m = l.match(/factura\s*(?:núm(?:ero)?\.?|number|n\S{0,2}|#)?\s*[:#]?\s*([A-Z0-9][A-Z0-9\-\/.]{1,20})/i); if (m && /\d/.test(m[1])) { c.numero = m[1]; break; } }
+  for (const l of ls) { const m = l.match(/factura\s*(?:núm(?:ero)?\.?|number|n\S{0,2}|#)?\s*[:#]?\s*([A-Z0-9][A-Z0-9\-\/.]{0,20})/i); if (m && /\d/.test(m[1])) { c.numero = m[1]; break; } }
   c.fecha = fecha(ls);
   const ultimo = (re: RegExp, no?: RegExp) => {
     let v: { a: number; l: string } | null = null;
     ls.forEach((l, i) => {
       if (!re.test(l) || (no && no.test(l))) return;
-      const a = importes(l.replace(/\d{1,2}(?:[.,]\d+)?\s*%/g, '')), b = a.length ? a : importes(ls[i + 1] || '');
-      if (b.length) v = { a: b[b.length - 1], l };
+      const a = importes(l.slice(Math.max(0, l.search(re))).replace(/\d{1,2}(?:[.,]\d+)?\s*%/g, '')), b = a.length ? a : importes(ls[i + 1] || '');
+      if (b.length) v = { a: a.length ? b[0] : b[b.length - 1], l };
     });
     return v as { a: number; l: string } | null;
   };
   const b = ultimo(/base\s*imponible|subtotal|importe\s*neto|\bbase\b/i); if (b) c.base = b.a;
-  const iva = ultimo(/\biva\b|i\.v\.a/i, /sin\s*iva|exento|incluido/i); if (iva) { c.iva = Math.abs(iva.a); c.ivaPct = pct(iva.l); }
-  const ir = ultimo(/irpf|retenci[oó]n/i); if (ir) { c.irpf = Math.abs(ir.a); c.irpfPct = pct(ir.l); }
+  const iva = ultimo(/\biva\b|i\.v\.a/i, /sin\s*iva|exento|incluido/i); if (iva) { c.iva = Math.abs(iva.a); c.ivaPct = pct(iva.l, /\biva\b|i\.v\.a/i); }
+  const ir = ultimo(/irpf|retenci[oó]n/i); if (ir) { c.irpf = Math.abs(ir.a); c.irpfPct = pct(ir.l, /irpf|retenci/i); }
   const t = ultimo(/\btotal\b/i, /sub\s*total|total\s*(?:iva|base|bruto)/i); if (t) c.total = Math.abs(t.a);
   if (c.ivaPct == null) { const l = ls.find(x => /\biva\b|i\.v\.a/i.test(x) && pct(x) != null); if (l) c.ivaPct = pct(l); }
   if (c.iva != null && c.iva === c.base && c.ivaPct != null) c.iva = r2(c.base! * c.ivaPct / 100);
@@ -134,15 +137,86 @@ export function cuadra(c: CamposFactura) {
   return Math.abs(c.base + (c.iva ?? 0) - (c.irpf ?? 0) - c.total) < 0.06;
 }
 
-/** Lee una factura (PDF o foto) y devuelve los campos que ha podido reconocer. */
-export async function leerFactura(f: File, progreso?: (p: number, t: string) => void): Promise<Lectura> {
+/* ---------- Nóminas ---------- */
+/** Importes en €; null si no se encuentran. pagador = empresa que paga la nómina. */
+export interface CamposNomina { pagador: string; fecha: string; bruto: number | null; irpf: number | null; ss: number | null; neto: number | null; irpfPct: number | null; ssPct: number | null; dias: number | null }
+export function extraerNomina(texto: string): CamposNomina {
+  const ls = texto.split('\n').map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const n: CamposNomina = { pagador: '', fecha: '', bruto: null, irpf: null, ss: null, neto: null, irpfPct: null, ssPct: null, dias: null };
+  const f = extraer(texto); n.pagador = f.emisor;
+  const iEmp = ls.findIndex(l => /^empresa\b|raz[oó]n social/i.test(l));
+  if (iEmp >= 0) { const r = ls[iEmp].replace(/^.*?(empresa|raz[oó]n social)\s*:?\s*/i, ''); n.pagador = /[a-z]{3}/i.test(r) ? r : (ls[iEmp + 1] || n.pagador); }
+  const ultimoImp = (re: RegExp) => { for (const [i, l] of ls.entries()) if (re.test(l)) { const a = importes(l.replace(/\d{1,2}(?:[.,]\d+)?\s*%/g, '')), b = a.length ? a : importes(ls[i + 1] || ''); if (b.length) return Math.abs(b[b.length - 1]); } return null; };
+  n.bruto = ultimoImp(/total\s*devengado|total\s*bruto|remuneraci[oó]n\s*total|salario\s*bruto/i);
+  const lIrpf = ls.find(l => /irpf|retenci[oó]n/i.test(l) && pct(l) != null); if (lIrpf) n.irpfPct = pct(lIrpf, /irpf|retenci/i);
+  { const a = ultimoImp(/irpf|retenci[oó]n/i); if (a != null && (!n.bruto || a < n.bruto)) n.irpf = a; }
+  if (n.bruto && n.irpfPct != null && n.irpf == null) n.irpf = r2(n.bruto * n.irpfPct / 100);
+  if (n.bruto && n.irpfPct == null && n.irpf != null) n.irpfPct = r2(n.irpf / n.bruto * 100);
+  n.neto = ultimoImp(/l[ií]quido\s*(?:total\s*)?a\s*percibir|l[ií]quido\s*total|neto\s*a\s*percibir|total\s*a\s*percibir|l[ií]quido/i);
+  // Seguridad Social del trabajador: primera aparición de cada concepto (las de la empresa vienen después y son mayores).
+  const vistos = new Set<string>(); let ss = 0;
+  for (const l of ls) {
+    const k = /contingencias\s*comunes/i.test(l) ? 'cc' : /desempleo/i.test(l) ? 'de' : /formaci[oó]n\s*prof/i.test(l) ? 'fp' : /\bmei\b|equidad\s*intergen/i.test(l) ? 'mei' : '';
+    const p = pct(l); if (!k || vistos.has(k) || p == null) continue;
+    vistos.add(k); ss += p;
+  }
+  if (ss >= 3 && ss <= 12) n.ssPct = r2(ss);
+  const ssImp = ultimoImp(/total\s*aportaci|aportaci[oó]n\s*del?\s*trabajador|total\s*seg(uridad)?\.?\s*soc/i);
+  if (n.bruto && ssImp && ssImp < n.bruto * 0.15) { n.ss = ssImp; if (n.ssPct == null) n.ssPct = r2(ssImp / n.bruto * 100); }
+  if (n.ss == null && n.bruto && n.ssPct != null) n.ss = r2(n.bruto * n.ssPct / 100);
+  if (n.neto == null && n.bruto && n.irpf != null && n.ss != null) n.neto = r2(n.bruto - n.irpf - n.ss);
+  const per = texto.match(/(?:del?|desde)\s*(\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4})\s*(?:al?|hasta)\s*(\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4})/i);
+  const aFecha = (s: string) => { const [d, m, y] = s.split(/[\/.-]/).map(Number); return new Date(y < 100 ? 2000 + y : y, m - 1, d); };
+  const lDias = ls.find(l => /d[ií]as/i.test(l) && /cotiz|total|per[ií]odo/i.test(l));
+  const md = lDias?.match(/(\d{1,3})\s*d[ií]as|d[ií]as\D{0,20}(\d{1,3})\b/i);
+  if (md) n.dias = +(md[1] || md[2]);
+  else if (per) { const d = Math.round((+aFecha(per[2]) - +aFecha(per[1])) / 864e5) + 1; if (d > 0 && d < 367) n.dias = d; }
+  n.fecha = (per ? fecha([per[2]]) : '') || f.fecha;
+  return n;
+}
+
+/* ---------- Contratos ---------- */
+export interface CamposContrato { cliente: string; fechaConcierto: string; importe: number | null; ivaPct: number | null; retencionPct: number | null; nomina: boolean }
+export function extraerContrato(texto: string): CamposContrato {
+  const ls = texto.split('\n').map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const c: CamposContrato = { cliente: '', fechaConcierto: '', importe: null, ivaPct: null, retencionPct: null, nomina: false };
+  const ent = texto.replace(/\s+/g, ' ').match(/\b((?:Fundaci[oó]n|Teatro|Ayuntamiento|Orquesta|Asociaci[oó]n|Festival|Auditorio|Palau|Gran Teatre|Consorcio|Sociedad)\b[^,.;:()\n]{2,60}|[A-ZÁÉÍÓÚÑ][\wÁÉÍÓÚÑáéíóúñ&' -]{2,50}\s(?:S\.?\s?L\.?U?|S\.?\s?A\.?U?)\b\.?)/);
+  if (ent) c.cliente = ent[1].trim();
+  const ctx = /concierto|funci[oó]n|actuaci[oó]n|representaci[oó]n|recital|gala|celebrar|tendr[aá] lugar/i;
+  const i = ls.findIndex(l => ctx.test(l) && fecha([l]));
+  c.fechaConcierto = i >= 0 ? fecha([ls[i]]) : fecha(ls);
+  for (const l of ls) if (/honorarios|cach[eé]|retribuci[oó]n|remuneraci[oó]n|cantidad|importe|precio|bruto/i.test(l)) {
+    const a = importes(l.replace(/\d{1,2}(?:[.,]\d+)?\s*%/g, '')).filter(x => x >= 50); if (a.length) { c.importe = a[0]; break; }
+  }
+  const lIva = ls.find(l => /\biva\b/i.test(l) && pct(l) != null); if (lIva) c.ivaPct = pct(lIva, /\biva\b/i);
+  const lIr = ls.find(l => /irpf|retenci[oó]n/i.test(l) && pct(l, /irpf|retenci/i) != null); if (lIr) c.retencionPct = pct(lIr, /irpf|retenci/i);
+  c.nomina = /relaci[oó]n laboral especial|contrato de trabajo|r[eé]gimen general de la seguridad social|alta en la seguridad social/i.test(texto);
+  return c;
+}
+
+/** Saca el texto de un PDF o una foto (PDF.js si el PDF tiene texto; si no, Tesseract). */
+export async function leerTexto(f: File, progreso?: (p: number, t: string) => void) {
   const t0 = performance.now(); avisa = progreso || null;
-  let texto = '', metodo: Lectura['metodo'] = 'pdf', lienzo: HTMLCanvasElement | null = null;
+  let texto = '', metodo: 'pdf' | 'ocr' = 'pdf', lienzo: HTMLCanvasElement | null = null;
   if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) {
     const { doc, txt } = await textoPdf(await f.arrayBuffer());
     if (txt.replace(/\s/g, '').length > 40) texto = txt; else lienzo = await lienzoPdf(doc);
   } else lienzo = await lienzoFoto(f);
   if (lienzo) { metodo = 'ocr'; progreso?.(0, 'Preparando el lector…'); texto = (await (await getOcr()).recognize(lienzo)).data.text; }
-  const campos = extraer(texto);
-  return { metodo, texto, campos, cuadra: cuadra(campos), ms: performance.now() - t0 };
+  return { metodo, texto, ms: performance.now() - t0 };
+}
+
+/** Lee una nómina (PDF o foto). */
+export async function leerNomina(f: File, progreso?: (p: number, t: string) => void) {
+  const r = await leerTexto(f, progreso); return { ...r, campos: extraerNomina(r.texto) };
+}
+/** Lee un contrato en PDF (o foto). */
+export async function leerContrato(f: File, progreso?: (p: number, t: string) => void) {
+  const r = await leerTexto(f, progreso); return { ...r, campos: extraerContrato(r.texto) };
+}
+
+/** Lee una factura (PDF o foto) y devuelve los campos que ha podido reconocer. */
+export async function leerFactura(f: File, progreso?: (p: number, t: string) => void): Promise<Lectura> {
+  const r = await leerTexto(f, progreso), campos = extraer(r.texto);
+  return { ...r, campos, cuadra: cuadra(campos) };
 }
