@@ -137,6 +137,9 @@ header .btn{min-height:40px;padding:0 16px;font-size:15px}
 .feat h3{font-size:20px;letter-spacing:-.015em}
 .feat p{color:var(--soft);margin-top:6px;max-width:44ch}
 @media (max-width:760px){.feats{grid-template-columns:1fr}}
+.guiab{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-top:28px;padding:22px 24px;border-radius:var(--r);background:var(--sf);color:var(--ink);text-decoration:none}
+.guiab b{display:block;font-size:19px;letter-spacing:-.015em}
+.guiab span span{color:var(--soft);display:block;margin-top:4px;max-width:60ch}
 
 /* pasos */
 .steps{list-style:none;padding:0;margin:44px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:28px;counter-reset:s}
@@ -203,6 +206,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
       <a href="#funciones">Qué hace</a>
       <a href="#precios">Precios</a>
       <a href="#preguntas">Preguntas</a>
+      <a href="/leyes">Leyes para artistas</a>
       <a class="btn sec" id="entrar" href={APP_URL}>Entrar</a>
     </nav>
   </div>
@@ -275,6 +279,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
         <div class="feat"><h3>Facturas y cobros</h3><p>Crea la factura en PDF y manda el aviso de cobro sin salir de la app.</p></div>
         <div class="feat"><h3>Hacienda sin sustos</h3><p>Modelos 303 y 130 estimados, aviso de cada plazo y todo listo para tu gestoría.</p></div>
       </div>
+      <a class="guiab" href="/leyes"><span><b>Guía gratuita: leyes que te afectan como artista</b><span>IVA del 10 %, retenciones, paro de artistas, contratos y derechos de intérprete, explicado en sencillo y con enlace al BOE.</span></span><span class="btn sec">Leer la guía</span></a>
     </div>
   </section>
 
@@ -355,6 +360,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 <footer>
   <div class="wrap">
     <span>© 2026 Tu carrera</span>
+    <a href="/leyes" style="color:inherit">Leyes que te afectan como artista</a>
     <span>Los cálculos fiscales son estimaciones y no son asesoría fiscal.</span>
   </div>
 </footer>

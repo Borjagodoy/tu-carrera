@@ -1,7 +1,7 @@
 ---
-import { GRUPOS, NORMAS_REVISADO } from '../../lib/normas';
+import { NORMAS_REVISADO } from '../../lib/normas';
+import GuiaNormas from '../../components/GuiaNormas.astro';
 const CLIENT = import.meta.env.PUBLIC_GOOGLE_CLIENT_ID || '';
-const CASO: Record<string, string> = { factura: 'Si facturas', nomina: 'Si te contratan', todos: 'Para todas' };
 ---
 <!doctype html>
 <html lang="es">
@@ -449,25 +449,8 @@ body.cargando::before{content:"";position:fixed;top:0;left:0;height:3px;width:40
 body.cargando main{opacity:.45;pointer-events:none;transition:opacity .2s}
 @keyframes carga{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
 @media (prefers-reduced-motion:reduce){body.cargando::before{animation:none;width:100%}}
-/* guía de normas */
 .nlink{text-decoration:none;color:inherit;margin-top:10px}
-.nfil{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
-.nf{all:unset;box-sizing:border-box;cursor:pointer;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #D9DBD5;font-size:14px;font-weight:500;display:inline-flex;align-items:center;color:var(--ink);background:#fff}
-.nf[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
-.nf:focus-visible,.norma summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.norma{border-top:1px solid var(--line)}
-.norma:first-of-type{border-top:0}
-.norma summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;font-weight:500;min-height:44px}
-.norma summary::-webkit-details-marker{display:none}
-.norma summary::after{content:'+';font-size:20px;color:var(--soft);flex:none;width:20px;text-align:center}
-.norma[open] summary::after{content:'−'}
-.ncaso{margin-left:auto;font-size:12px;color:var(--soft);background:var(--surf);border-radius:999px;padding:3px 10px;white-space:nowrap;flex:none}
-.nbody{padding:0 0 16px;max-width:70ch}
-.nbody p{margin:0 0 10px}
-.nhacer{background:#FFF4B0;border-radius:10px;padding:10px 12px}
-.nref a{color:var(--ink);font-size:14px;text-underline-offset:3px}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.nlegal{max-width:70ch;margin-top:8px}
+.legal a{color:inherit}
 body[data-view=normas] .fab{display:none}
 @media(max-width:520px){.norma summary{display:grid;grid-template-columns:1fr auto;row-gap:6px}.ncaso{grid-row:2;grid-column:1;justify-self:start;margin:0}.norma summary::after{grid-row:1;grid-column:2}}
 </style>
@@ -527,6 +510,7 @@ body[data-view=normas] .fab{display:none}
       <button type="button" class="mt" id="cHac"><span class="lbl">Próximo pago a Hacienda</span><b class="num" id="phTot">—</b><span id="phCuando" class="sub"></span></button>
       <a href="#carrera" class="mt"><span class="lbl">Este año llevas ganado</span><b class="num" id="pgNeto" style="color:var(--ok)">—</b><span id="pgSub" class="sub"></span></a>
     </div>
+    <a class="gest nlink" href="#normas" style="margin:0 0 18px"><div><b>Leyes que te afectan</b><span class="sub">Tus derechos y lo que te toca pagar como artista, explicado en sencillo.</span></div><span class="btn3 sm">Ver la guía</span></a>
 
   <details class="panel yr" style="margin-bottom:28px">
     <summary><h2 id="aTit" class="h3" style="margin:0;display:inline">Tu año en números</h2> <span class="lbl" id="aSub"></span></summary>
@@ -672,30 +656,9 @@ body[data-view=normas] .fab{display:none}
   </div>
   <div class="view" data-view="normas" hidden>
     <div class="listh"><div><h2>Leyes que te afectan</h2><p class="sub" style="margin:4px 0 0">Las normas del BOE que tocan tu dinero y tus derechos como artista, contadas en sencillo. Revisado el {NORMAS_REVISADO}.</p></div></div>
-    <div class="nfil" role="group" aria-label="Mostrar normas para">
-      <button type="button" class="nf" data-f="todas" aria-pressed="true">Todas</button>
-      <button type="button" class="nf" data-f="factura" aria-pressed="false">Cobro con factura</button>
-      <button type="button" class="nf" data-f="nomina" aria-pressed="false">Me contratan con nómina</button>
-    </div>
-    {GRUPOS.map(g => (
-      <section class="panel psec ngrupo" aria-labelledby={`ng-${g.id}`}>
-        <h3 class="h3" id={`ng-${g.id}`}>{g.titulo}</h3>
-        <p class="sub" style="margin:-6px 0 12px">{g.sub}</p>
-        {g.normas.map(n => (
-          <details class="norma" data-caso={n.caso}>
-            <summary><span>{n.titulo}</span><span class="ncaso">{CASO[n.caso]}</span></summary>
-            <div class="nbody">
-              <p>{n.texto}</p>
-              {n.hacer && <p class="nhacer"><b>Qué hacer:</b> {n.hacer}</p>}
-              <p class="nref"><a href={n.url} target="_blank" rel="noopener">{n.norma} <span aria-hidden="true">↗</span><span class="vh"> (abre el BOE)</span></a></p>
-            </div>
-          </details>
-        ))}
-      </section>
-    ))}
-    <p class="note nlegal">Esta guía resume normas generales del Estado para ayudarte a entender tu situación. No es asesoría fiscal ni laboral: las normas cambian y cada caso es distinto, así que confirma siempre con tu gestoría antes de decidir. Algunas comunidades autónomas tienen reglas propias.</p>
+    <GuiaNormas />
   </div>
-  <p class="legal">Las cifras son estimaciones orientativas para organizarte, no asesoría fiscal. Tu gestoría tiene la última palabra sobre lo que se declara y se paga. Solo cuenta los gastos que hayas apuntado en «Gastos».</p>
+  <p class="legal"><a href="#normas">Leyes que te afectan como artista</a> · Las cifras son estimaciones orientativas para organizarte, no asesoría fiscal. Tu gestoría tiene la última palabra sobre lo que se declara y se paga. Solo cuenta los gastos que hayas apuntado en «Gastos».</p>
 </main>
 <button type="button" class="fab" id="fab" aria-label="Añadir contrato">+</button>
 <dialog id="dlg">
@@ -1185,12 +1148,6 @@ function irA() {
   render();
 }
 window.addEventListener('hashchange', irA);
-document.querySelectorAll<HTMLButtonElement>('.nf').forEach(b => b.addEventListener('click', () => {
-  const f = b.dataset.f;
-  document.querySelectorAll('.nf').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-  document.querySelectorAll<HTMLElement>('.norma').forEach(n => { n.hidden = f !== 'todas' && n.dataset.caso !== f && n.dataset.caso !== 'todos'; });
-  document.querySelectorAll<HTMLElement>('.ngrupo').forEach(g => { g.hidden = !g.querySelector('.norma:not([hidden])'); });
-}));
 const diasHasta = (f: Date) => Math.round((new Date(f.getFullYear(), f.getMonth(), f.getDate()).getTime() - new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()).getTime()) / 864e5);
 const enDias = (n: number) => n === 0 ? 'hoy' : n === 1 ? 'mañana' : `en ${n} días`;
 const DIAS_PREP = 45; // ventana para avisar de viajes por reservar

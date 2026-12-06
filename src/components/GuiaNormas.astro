@@ -1,0 +1,58 @@
+---
+// Guía «Leyes que te afectan». Se usa en la app (/app#normas) y en la página pública /leyes.
+import { GRUPOS } from '../lib/normas';
+const CASO: Record<string, string> = { factura: 'Si facturas', nomina: 'Si te contratan', todos: 'Para todas' };
+---
+<div class="guia">
+<div class="nfil" role="group" aria-label="Mostrar normas para">
+  <button type="button" class="nf" data-f="todas" aria-pressed="true">Todas</button>
+  <button type="button" class="nf" data-f="factura" aria-pressed="false">Cobro con factura</button>
+  <button type="button" class="nf" data-f="nomina" aria-pressed="false">Me contratan con nómina</button>
+</div>
+{GRUPOS.map(g => (
+  <section class="panel psec ngrupo" aria-labelledby={`ng-${g.id}`}>
+    <h3 class="h3" id={`ng-${g.id}`}>{g.titulo}</h3>
+    <p class="sub" style="margin:-6px 0 12px">{g.sub}</p>
+    {g.normas.map(n => (
+      <details class="norma" data-caso={n.caso}>
+        <summary><span>{n.titulo}</span><span class="ncaso">{CASO[n.caso]}</span></summary>
+        <div class="nbody">
+          <p>{n.texto}</p>
+          {n.hacer && <p class="nhacer"><b>Qué hacer:</b> {n.hacer}</p>}
+          <p class="nref"><a href={n.url} target="_blank" rel="noopener">{n.norma} <span aria-hidden="true">↗</span><span class="vh"> (abre el BOE)</span></a></p>
+        </div>
+      </details>
+    ))}
+  </section>
+))}
+<p class="note nlegal">Esta guía resume normas generales del Estado para ayudarte a entender tu situación. No es asesoría fiscal ni laboral: las normas cambian y cada caso es distinto, así que confirma siempre con tu gestoría antes de decidir. Algunas comunidades autónomas tienen reglas propias.</p>
+</div>
+<style is:global>
+/* guía de normas */
+
+.nfil{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.nf{all:unset;box-sizing:border-box;cursor:pointer;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #D9DBD5;font-size:14px;font-weight:500;display:inline-flex;align-items:center;color:var(--ink);background:#fff}
+.nf[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.nf:focus-visible,.norma summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.norma{border-top:1px solid var(--line)}
+.norma:first-of-type{border-top:0}
+.norma summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;font-weight:500;min-height:44px}
+.norma summary::-webkit-details-marker{display:none}
+.norma summary::after{content:'+';font-size:20px;color:var(--soft);flex:none;width:20px;text-align:center}
+.norma[open] summary::after{content:'−'}
+.ncaso{margin-left:auto;font-size:12px;color:var(--soft);background:var(--surf);border-radius:999px;padding:3px 10px;white-space:nowrap;flex:none}
+.nbody{padding:0 0 16px;max-width:70ch}
+.nbody p{margin:0 0 10px}
+.nhacer{background:#FFF4B0;border-radius:10px;padding:10px 12px}
+.nref a{color:var(--ink);font-size:14px;text-underline-offset:3px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.nlegal{max-width:70ch;margin-top:8px}
+</style>
+<script>
+document.querySelectorAll<HTMLButtonElement>('.nf').forEach(b => b.addEventListener('click', () => {
+  const f = b.dataset.f;
+  document.querySelectorAll('.nf').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  document.querySelectorAll<HTMLElement>('.norma').forEach(n => { n.hidden = f !== 'todas' && n.dataset.caso !== f && n.dataset.caso !== 'todos'; });
+  document.querySelectorAll<HTMLElement>('.ngrupo').forEach(g => { g.hidden = !g.querySelector('.norma:not([hidden])'); });
+}));
+</script>
