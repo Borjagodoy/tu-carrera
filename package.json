@@ -4,13 +4,19 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/copiar-ocr.mjs",
     "dev": "astro dev",
+    "prebuild": "node scripts/copiar-ocr.mjs",
     "build": "astro build",
     "preview": "astro preview"
   },
   "dependencies": {
+    "@tesseract.js-data/spa": "^1.0.0",
     "astro": "^5.16.0",
     "jszip": "^3.10.1",
-    "pdf-lib": "^1.17.1"
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^5.7.284",
+    "tesseract.js": "^7.0.0",
+    "tesseract.js-core": "^7.0.0"
   }
 }

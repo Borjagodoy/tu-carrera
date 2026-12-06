@@ -6,3 +6,4 @@ dist/
 !.env.example
 .vercel/
 .DS_Store
+public/ocr/

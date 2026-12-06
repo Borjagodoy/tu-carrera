@@ -153,6 +153,7 @@ button.hc{cursor:pointer}button.hc:hover{transform:translateY(-2px)}button.hc:fo
 .sr{position:absolute;width:1px;height:1px;opacity:0}
 .drop{display:grid;gap:4px;place-items:center;border:2px dashed #D9DBD5;border-radius:16px;padding:22px 14px;text-align:center;cursor:pointer;background:#F3F4F1;position:relative}
 .drop.on{border-color:var(--wine2);background:var(--rose)}
+.glin .fields [data-k].auto{background-color:#FFF4B0!important}
 .drop b{color:var(--wine2)}
 .calc{align-self:start;position:sticky;top:0}
 #calcNeto{display:block;font-family:Onest,system-ui,sans-serif;font-size:clamp(34px,5vw,44px);color:var(--ok);line-height:1.1;margin:4px 0}
@@ -1501,7 +1502,9 @@ function nuevaLinea(d: any = {}) {
   fs.querySelectorAll<HTMLInputElement>('[data-k]').forEach(el => { const k = el.dataset.k!; if (k !== 'factura' && def[k] !== undefined) el.value = String(def[k]); });
   cat.addEventListener('change', () => { const c = CATS.find(c => c[0] === cat.value); if (c) (fs.querySelector('[data-k=ivaPct]') as HTMLSelectElement).value = String(c[2]); });
   const inp = fs.querySelector('[data-k=factura]') as HTMLInputElement, dz = fs.querySelector('.gdrop') as HTMLElement, dt = fs.querySelector('.gdt') as HTMLElement;
-  const pinta = () => { const f = inp.files?.[0]; dt.textContent = f ? `✓ ${f.name}` : TXT_DROP; };
+  const tocados = new Set<string>();
+  fs.querySelectorAll<HTMLInputElement>('[data-k]').forEach(el => el.addEventListener('input', () => { tocados.add(el.dataset.k!); el.classList.remove('auto'); }));
+  const pinta = () => { const f = inp.files?.[0]; dt.textContent = f ? `✓ ${f.name}` : TXT_DROP; if (f) autoRellena(fs, f, k => !tocados.has(k) && d[k] === undefined); };
   inp.addEventListener('change', pinta);
   ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, (e: Event) => { e.preventDefault(); dz.classList.add('on'); }));
   ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, () => dz.classList.remove('on')));
@@ -1510,6 +1513,30 @@ function nuevaLinea(d: any = {}) {
   (fs.querySelector('.gquita') as HTMLElement).onclick = () => { fs.remove(); numera(); };
   L.append(fs); numera();
   return fs;
+}
+// Lee la factura en el propio navegador y rellena solo los campos que la persona no ha tocado.
+async function autoRellena(fs: HTMLElement, f: File, libre: (k: string) => boolean) {
+  const gfa = fs.querySelector('.gfa') as HTMLElement, tok = {}; (fs as any)._ocr = tok;
+  const vigente = () => (fs as any)._ocr === tok && fs.isConnected;
+  gfa.textContent = 'Leyendo la factura…';
+  try {
+    const { leerFactura } = await import('../../lib/ocr');
+    const r = await leerFactura(f, (p, t) => { if (vigente()) gfa.textContent = p > 0 && p < 1 ? `${t} ${Math.round(p * 100)} %` : t; });
+    if (!vigente()) return;
+    const c = r.campos, puestos: string[] = [];
+    const pon = (k: string, v: any, nombre: string) => {
+      if (v == null || v === '' || !libre(k)) return;
+      const el = fs.querySelector(`[data-k=${k}]`) as HTMLInputElement | HTMLSelectElement;
+      if (el instanceof HTMLSelectElement && ![...el.options].some(o => o.value === String(v))) return;
+      el.value = String(v); el.classList.add('auto'); puestos.push(nombre);
+    };
+    pon('concepto', c.emisor, 'qué has pagado'); pon('fecha', c.fecha, 'la fecha'); pon('base', c.base, 'el importe');
+    pon('ivaPct', c.ivaPct, 'el IVA'); if (c.irpfPct) pon('irpfPct', c.irpfPct, 'la retención');
+    const y = (a: string[]) => a.length > 1 ? a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1] : a[0];
+    gfa.textContent = puestos.length
+      ? `Hemos leído ${y(puestos)} de la factura (marcado en amarillo). Revísalo antes de guardar.${r.cuadra === false ? ' Ojo: las cuentas de la factura no cuadran, mira bien el importe.' : ''}`
+      : 'No hemos podido leer los datos de esta factura. Rellénalos a mano.';
+  } catch { if (vigente()) gfa.textContent = 'No hemos podido leer esta factura. Rellena los datos a mano.'; }
 }
 function numera() {
   const ls = [...document.querySelectorAll<HTMLElement>('#gLineas .glin')];
