@@ -649,7 +649,7 @@ body[data-view=normas] .fab{display:none}
       <div class="gest"><div><b>Paquete para tu gestoría</b><span class="sub">Un archivo .zip con tus facturas, tus gastos con sus tickets y el resumen del trimestre.</span></div><div class="acts2"><select id="pqT" aria-label="Trimestre"><option value="0">1er trimestre</option><option value="1">2º trimestre</option><option value="2">3er trimestre</option><option value="3">4º trimestre</option></select><button type="button" class="btn2" id="pqGo">Descargar</button></div></div>
       <a class="gest nlink" href="#normas"><div><b>Leyes que te afectan</b><span class="sub">IVA del 10 %, retención del 7 %, paro de artistas, cotizar entre contratos… explicado en sencillo y con el enlace al BOE.</span></div><span class="btn3 sm">Ver la guía</span></a>
       <details class="opts"><summary>Ver los cuatro trimestres</summary>
-      <table class="stack"><thead><tr><th>Trimestre</th><th>Plazo para pagar</th><th class="r">IVA (303)</th><th class="r">IRPF (130)</th><th class="r">Total</th></tr></thead><tbody id="calBody"></tbody></table></details>
+      <table class="stack"><thead><tr><th>Trimestre</th><th>Plazo para pagar</th><th class="r">IVA (303)</th><th class="r">IRPF (130)</th><th class="r">Retenciones (111)</th><th class="r">Total</th></tr></thead><tbody id="calBody"></tbody></table></details>
     </div>
   </section>
 
@@ -686,13 +686,9 @@ body[data-view=normas] .fab{display:none}
           <label>Día de la factura<input name="fecha" type="date" required /></label>
           <label>Caché sin IVA<span class="eur"><input name="importe" type="number" min="0" step="0.01" inputmode="decimal" required placeholder="0" /></span></label>
           <label>Agencia<span class="pct"><input name="agenciaPct" type="number" min="0" max="100" step="0.5" inputmode="decimal" /></span></label>
+          <label>¿Tu factura lleva IVA?<select name="ivaPct"><option value="10">Sí, 10 % (teatros y promotores)</option><option value="21">Sí, 21 %</option><option value="0">No lleva IVA (extranjero o exento)</option></select></label>
+          <label>¿Te retienen IRPF?<select name="retencionPct"><option value="15">Sí, 15 %</option><option value="7">Sí, 7 % (primeros años)</option><option value="0">No (extranjero)</option></select></label>
           <label class="tg full"><input type="checkbox" name="cobrado" /><span class="sw"></span><span><b>Ya me han pagado</b><small>Si no, te recordaremos que está pendiente de cobro</small></span></label>
-          <details class="full opts"><summary>Opciones de la factura (normalmente no hace falta tocarlas)</summary>
-            <div class="fields" style="margin-top:10px">
-              <label>IVA<select name="ivaPct"><option value="10">10 % · teatros y promotores</option><option value="21">21 %</option><option value="0">Sin IVA · extranjero o exento</option></select></label>
-              <label>Retención de IRPF<select name="retencionPct"><option value="15">15 %</option><option value="7">7 % · primeros años</option><option value="0">Sin retención · extranjero</option></select></label>
-            </div>
-          </details>
         </div>
         <h4 class="step"><span>3</span>El viaje</h4>
         <div class="toggles">
@@ -765,9 +761,10 @@ body[data-view=normas] .fab{display:none}
       <label>Fecha de la factura<input name="fecha" type="date" required /></label>
       <label>Importe sin IVA<span class="eur"><input name="base" type="number" min="0" step="0.01" inputmode="decimal" required placeholder="0" /></span></label>
       <label>IVA de la factura<select name="ivaPct"><option value="21">21 %</option><option value="10">10 %</option><option value="4">4 %</option><option value="0">Sin IVA</option></select></label>
+      <label>¿La factura lleva retención de IRPF?<select name="irpfPct"><option value="0">No</option><option value="15">Sí, 15 %</option><option value="7">Sí, 7 %</option><option value="19">Sí, 19 % (alquiler)</option></select><small class="sub">Si te factura un profesional (repertorista, profesora…) con IRPF, tú ingresas esa retención a Hacienda.</small></label>
       <label>Parte que es de trabajo<span class="pct"><input name="deduciblePct" type="number" min="0" max="100" step="5" /></span><small class="sub">100 si es solo para tu trabajo.</small></label>
       <label>¿De qué concierto? (opcional)<select name="contratoId" id="gCon"></select></label>
-      <label class="drop full" id="gDrop"><input name="factura" type="file" accept="application/pdf,image/*" class="sr" /><b id="gDropTxt">Toca aquí para subir la factura (PDF o foto)</b><span class="lbl" id="gFacAct">Sin factura no se puede deducir.</span></label>
+      <label class="drop full" id="gDrop"><input name="factura" type="file" accept="application/pdf,image/jpeg,image/png" multiple class="sr" /><b id="gDropTxt">Arrastra aquí la factura o toca para elegirla. Puedes juntar varias (PDF o foto).</b><span class="lbl" id="gFacAct">Sin factura no se puede deducir.</span></label>
       <label class="full">Notas (opcional)<textarea name="notas"></textarea></label>
     </div>
     <div class="foot"><button type="button" class="ghost" id="gBorrar" hidden>Borrar</button><span style="flex:1"></span><button type="button" class="ghost" id="gCancel">Cancelar</button><button type="submit" class="btn2" id="gGuardar">Guardar gasto</button></div>
@@ -862,8 +859,8 @@ function calc(c: any, a: any) {
 }
 function calcG(x: any) {
   const base = +x.base || 0, ded = (x.deduciblePct === '' || x.deduciblePct === undefined ? 100 : +x.deduciblePct) / 100;
-  const iva = base * (+x.ivaPct || 0) / 100;
-  return { base, iva, total: base + iva, dedu: base * ded, ivaDed: iva * ded };
+  const iva = base * (+x.ivaPct || 0) / 100, ret = base * (+x.irpfPct || 0) / 100;
+  return { base, iva, ret, total: base + iva - ret, dedu: base * ded, ivaDed: iva * ded };
 }
 /** Limpio del año: lo ganado menos agencia, menos gastos, menos la reserva para la renta sobre (ganado − gastos deducibles). */
 function netoAnual(y: number) {
@@ -887,10 +884,10 @@ function plazos(y: number) {
 function hacienda(y: number) {
   const a = state.ajustes;
   const del = state.contratos.filter((c: any) => String(c.fecha).startsWith(String(y)));
-  const q = [0, 1, 2, 3].map(() => ({ ivaRep: 0, ivaSop: 0, rend: 0, ret: 0, ingresos: 0, conRet: 0 }));
+  const q = [0, 1, 2, 3].map(() => ({ ivaRep: 0, ivaSop: 0, rend: 0, ret: 0, ingresos: 0, conRet: 0, r111: 0 }));
   del.forEach((c: any) => { const k = calc(c, a), t = q[trim(c.fecha)]; t.ivaRep += k.iva; t.ivaSop += k.ivaAg; t.rend += k.rend; t.ret += k.ret; t.ingresos += k.base; if (k.ret > 0) t.conRet += k.base; });
   const gas = (state.gastos || []).filter((x: any) => String(x.fecha).startsWith(String(y)));
-  gas.forEach((x: any) => { const k = calcG(x), t = q[trim(x.fecha)]; t.ivaSop += k.ivaDed; t.rend -= k.dedu; });
+  gas.forEach((x: any) => { const k = calcG(x), t = q[trim(x.fecha)]; t.ivaSop += k.ivaDed; t.rend -= k.dedu; t.r111 += k.ret; });
   const totIng = q.reduce((s, t) => s + t.ingresos, 0), totRet = q.reduce((s, t) => s + t.conRet, 0);
   const exento = a.modelo130 === 'no' || (a.modelo130 === 'auto' && totIng > 0 && totRet / totIng >= 0.7);
   let accRend = 0, accRet = 0, pagado = 0;
@@ -899,7 +896,7 @@ function hacienda(y: number) {
     accRend += t.rend; accRet += t.ret;
     let irpf = 0;
     if (!exento) { irpf = Math.max(0, accRend * a.pago130Pct / 100 - accRet - pagado); pagado += irpf; }
-    return { iva, irpf, total: iva + irpf, compensar: Math.max(0, t.ivaSop - t.ivaRep), plazo: plazos(y)[i] };
+    return { iva, irpf, r111: t.r111, total: iva + irpf + t.r111, compensar: Math.max(0, t.ivaSop - t.ivaRep), plazo: plazos(y)[i] };
   });
   return { res, exento, pctRet: totIng ? totRet / totIng : 0, del, gas };
 }
@@ -964,7 +961,7 @@ function render() {
   const TB = $('#calBody'); TB.replaceChildren();
   h.res.forEach((r: any, i: number) => {
     const tr = document.createElement('tr'); if (i === qi && y === hoy.getFullYear()) tr.className = 'now'; else if (r.plazo.fecha < hoy) tr.className = 'past';
-    const celdas: [string, string, string][] = [['Trimestre', `T${i + 1}`, ''], ['Plazo', r.plazo.largo, ''], ['IVA (303)', eur0(r.iva), 'r'], ['IRPF (130)', h.exento ? 'No aplica' : eur0(r.irpf), 'r'], ['Total', eur0(r.total), 'r']];
+    const celdas: [string, string, string][] = [['Trimestre', `T${i + 1}`, ''], ['Plazo', r.plazo.largo, ''], ['IVA (303)', eur0(r.iva), 'r'], ['IRPF (130)', h.exento ? 'No aplica' : eur0(r.irpf), 'r'], ['Retenciones (111)', eur0(r.r111), 'r'], ['Total', eur0(r.total), 'r']];
     celdas.forEach(([l, v, c]) => { const td = document.createElement('td'); td.textContent = v; td.dataset.l = l; if (c) td.className = c; tr.append(td); });
     TB.append(tr);
   });
@@ -1383,24 +1380,44 @@ function abrirGasto(x: any = null, contratoId = '') {
   FG.reset(); gastoId = x ? x.id : null;
   $('#gCon').innerHTML = '<option value="">Ninguno</option>';
   [...state.contratos].sort((a: any, b: any) => dCon(b).localeCompare(dCon(a))).forEach((c: any) => { const o = document.createElement('option'); o.value = c.id; o.textContent = `${c.titulo} (${fCorta(dCon(c))})`; $('#gCon').append(o); });
-  const d = x || { fecha: hoyStr, categoria: contratoId ? 'viajes' : 'clases', ivaPct: contratoId ? 10 : 21, deduciblePct: 100, contratoId };
-  ['concepto', 'categoria', 'fecha', 'base', 'ivaPct', 'deduciblePct', 'contratoId', 'notas'].forEach(k => { if (d[k] !== undefined) FG.elements[k].value = d[k]; });
+  const d = x || { fecha: hoyStr, categoria: contratoId ? 'viajes' : 'clases', ivaPct: contratoId ? 10 : 21, irpfPct: 0, deduciblePct: 100, contratoId };
+  ['concepto', 'categoria', 'fecha', 'base', 'ivaPct', 'irpfPct', 'deduciblePct', 'contratoId', 'notas'].forEach(k => { if (d[k] !== undefined) FG.elements[k].value = d[k]; });
   $('#gTit').textContent = x ? 'Editar gasto' : 'Nuevo gasto'; $('#gBorrar').hidden = !x;
-  $('#gDropTxt').textContent = 'Toca aquí para subir la factura (PDF o foto)';
+  $('#gDropTxt').textContent = 'Arrastra aquí la factura o toca para elegirla. Puedes juntar varias (PDF o foto).';
   $('#gFacAct').textContent = x && x.facturaUrl ? 'Ya hay una factura guardada.' : 'Sin factura no se puede deducir.';
   $('#dlgG').showModal();
 }
 $('#gCat').addEventListener('change', () => { const c = CATS.find(c => c[0] === $('#gCat').value); if (c) FG.elements.ivaPct.value = String(c[2]); });
-FG.elements.factura.addEventListener('change', () => { const f = FG.elements.factura.files[0]; $('#gDropTxt').textContent = f ? `✓ ${f.name}` : 'Toca aquí para subir la factura (PDF o foto)'; });
+const muestraFac = () => { const fs = [...FG.elements.factura.files] as File[]; $('#gDropTxt').textContent = !fs.length ? 'Arrastra aquí la factura o toca para elegirla. Puedes juntar varias (PDF o foto).' : fs.length === 1 ? `✓ ${fs[0].name}` : `✓ ${fs.length} facturas: se guardarán juntas en un solo PDF`; };
+FG.elements.factura.addEventListener('change', muestraFac);
+const gDrop = $('#gDrop');
+['dragenter', 'dragover'].forEach(ev => gDrop.addEventListener(ev, (e: Event) => { e.preventDefault(); gDrop.classList.add('on'); }));
+['dragleave', 'drop'].forEach(ev => gDrop.addEventListener(ev, () => gDrop.classList.remove('on')));
+gDrop.addEventListener('drop', (e: DragEvent) => { e.preventDefault(); if (e.dataTransfer?.files.length) { FG.elements.factura.files = e.dataTransfer.files; muestraFac(); } });
+/** Junta varias facturas (PDF, JPG o PNG) en un único PDF. */
+async function juntaFacturas(fs: File[]): Promise<File> {
+  if (fs.length === 1) return fs[0];
+  const { PDFDocument } = await import('pdf-lib');
+  const out = await PDFDocument.create();
+  for (const f of fs) {
+    const b = new Uint8Array(await f.arrayBuffer());
+    if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) { const src = await PDFDocument.load(b, { ignoreEncryption: true }); (await out.copyPages(src, src.getPageIndices())).forEach(p => out.addPage(p)); }
+    else if (/png$/i.test(f.type) || /\.png$/i.test(f.name)) { const im = await out.embedPng(b); const pg = out.addPage([im.width, im.height]); pg.drawImage(im, { x: 0, y: 0, width: im.width, height: im.height }); }
+    else if (/jpe?g$/i.test(f.type) || /\.jpe?g$/i.test(f.name)) { const im = await out.embedJpg(b); const pg = out.addPage([im.width, im.height]); pg.drawImage(im, { x: 0, y: 0, width: im.width, height: im.height }); }
+    else throw new Error(`«${f.name}» no es PDF, JPG ni PNG`);
+  }
+  return new File([await out.save()], 'facturas.pdf', { type: 'application/pdf' });
+}
 $('#gNuevo').onclick = () => abrirGasto();
 $('#gCancel').onclick = () => $('#dlgG').close();
 FG.addEventListener('submit', async (e: Event) => {
   e.preventDefault(); if (!FG.reportValidity()) return;
   const x: any = Object.fromEntries(new FormData(FG) as any); delete x.factura;
-  x.base = +x.base || 0; x.ivaPct = +x.ivaPct || 0; x.deduciblePct = x.deduciblePct === '' ? 100 : +x.deduciblePct; x.id = gastoId || undefined;
-  const file: File | undefined = FG.elements.factura.files[0];
-  const btn = $('#gGuardar'); btn.disabled = true; btn.textContent = file ? 'Subiendo factura…' : 'Guardando…';
+  x.base = +x.base || 0; x.ivaPct = +x.ivaPct || 0; x.irpfPct = +x.irpfPct || 0; x.deduciblePct = x.deduciblePct === '' ? 100 : +x.deduciblePct; x.id = gastoId || undefined;
+  const fs = [...FG.elements.factura.files] as File[];
+  const btn = $('#gGuardar'); btn.disabled = true; btn.textContent = fs.length ? (fs.length > 1 ? 'Juntando facturas…' : 'Subiendo factura…') : 'Guardando…';
   try {
+    const file: File | undefined = fs.length ? await juntaFacturas(fs) : undefined;
     if (DEMO) { const id = gastoId || 'g' + Date.now(); const prev = state.gastos.find((g: any) => g.id === id) || {}; state.gastos = [...state.gastos.filter((g: any) => g.id !== id), { ...prev, ...x, id }]; demoSave(); render(); }
     else setData(await api('saveGasto', { gasto: x, file: file || null }));
     $('#dlgG').close(); toast('Gasto guardado');
