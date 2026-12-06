@@ -1,6 +1,6 @@
 /**
  * Conexión directa con Google Drive y Google Sheets desde el navegador.
- * Login con Google Identity Services (token OAuth en memoria, sin backend).
+ * Login con Google Identity Services. La sesión larga la guardan las funciones /api/auth (cookie cifrada).
  * Ámbito drive.file: la app solo ve las carpetas y archivos que ella misma crea.
  */
 const SCOPE = 'openid email profile https://www.googleapis.com/auth/drive.file';
@@ -29,30 +29,72 @@ function cargaGis(): Promise<void> {
   });
 }
 
+let codeClient: any = null;
+let servidor = true; // false si las funciones /api/auth no están configuradas: se usa el modo antiguo
+const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+function guarda(t: string, exp: number) {
+  token = t;
+  try { localStorage.setItem('mar-gtok', JSON.stringify({ t, exp: Date.now() + (exp - 60) * 1000 })); } catch {}
+}
+async function post(url: string, body?: any) {
+  const r = await fetch(url, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+  if (r.status === 501 || r.status === 404) { servidor = false; throw new Error('SIN_SERVIDOR'); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'auth');
+  return j;
+}
+function tieneDrive(scope: string) { return String(scope || '').split(' ').includes(DRIVE_SCOPE); }
+
 export async function iniciar(clientId: string) {
   await cargaGis();
-  tokenClient = (window as any).google.accounts.oauth2.initTokenClient({
+  const oauth2 = (window as any).google.accounts.oauth2;
+  tokenClient = oauth2.initTokenClient({
     client_id: clientId, scope: SCOPE,
     callback: (r: any) => {
       if (r.error) { pendingErr?.(new Error(r.error)); return; }
-      if (!(window as any).google.accounts.oauth2.hasGrantedAllScopes(r, 'https://www.googleapis.com/auth/drive.file')) { pendingErr?.(new Error('SIN_PERMISO_DRIVE')); return; }
-      token = r.access_token;
-      try { sessionStorage.setItem('mar-gtok', JSON.stringify({ t: token, exp: Date.now() + (r.expires_in - 60) * 1000 })); } catch {}
-      pending?.(token);
+      if (!oauth2.hasGrantedAllScopes(r, DRIVE_SCOPE)) { pendingErr?.(new Error('SIN_PERMISO_DRIVE')); return; }
+      guarda(r.access_token, r.expires_in); pending?.(token);
     },
     error_callback: (e: any) => pendingErr?.(new Error(e?.type || 'login')),
   });
-  try { const c = JSON.parse(sessionStorage.getItem('mar-gtok') || 'null'); if (c && c.exp > Date.now()) token = c.t; } catch {}
+  codeClient = oauth2.initCodeClient({
+    client_id: clientId, scope: SCOPE, ux_mode: 'popup',
+    callback: async (r: any) => {
+      if (r.error) { pendingErr?.(new Error(r.error)); return; }
+      if (!oauth2.hasGrantedAllScopes(r, DRIVE_SCOPE)) { pendingErr?.(new Error('SIN_PERMISO_DRIVE')); return; }
+      try {
+        const j = await post('/api/auth/login', { code: r.code });
+        guarda(j.access_token, j.expires_in);
+        // Google solo da el permiso de larga duración la primera vez: si falta, se pide otra vez el consentimiento.
+        if (j.sinRefresh && !sessionStorage.getItem('tc-reconsent')) { sessionStorage.setItem('tc-reconsent', '1'); codeClient.requestCode({ prompt: 'consent' }); return; }
+        pending?.(token);
+      } catch (e: any) {
+        if (e.message === 'SIN_SERVIDOR') { tokenClient.requestAccessToken({ prompt: 'select_account' }); return; }
+        pendingErr?.(e);
+      }
+    },
+    error_callback: (e: any) => pendingErr?.(new Error(e?.type || 'login')),
+  });
+  try { const c = JSON.parse(localStorage.getItem('mar-gtok') || 'null'); if (c && c.exp > Date.now()) token = c.t; } catch {}
 }
 
-/** Pide un token. Con interactivo=false intenta sin ventana (si ya dio permiso). */
+/** Abre la ventana de Google. Con servidor, la sesión queda guardada semanas. */
 export function login(interactivo = true): Promise<string> {
+  if (!interactivo) return renovar();
   return new Promise((ok, ko) => {
     pending = ok; pendingErr = ko;
-    tokenClient.requestAccessToken({ prompt: interactivo ? 'select_account' : '' });
+    if (servidor) codeClient.requestCode({ prompt: 'select_account' });
+    else tokenClient.requestAccessToken({ prompt: 'select_account' });
   });
 }
 export const conectado = () => !!token;
+
+/** Pide un token nuevo sin ventanas usando la sesión guardada. */
+async function renovar(): Promise<string> {
+  const j = await post('/api/auth/refresh');
+  if (!tieneDrive(j.scope)) throw new Error('SIN_PERMISO_DRIVE');
+  guarda(j.access_token, j.expires_in); return token;
+}
 
 /** Datos de la cuenta con la que ha entrado (nombre, correo, foto). */
 export async function perfil(): Promise<{ name?: string; email?: string; picture?: string }> {
@@ -63,24 +105,30 @@ export async function perfil(): Promise<{ name?: string; email?: string; picture
   } catch { return {}; }
 }
 
-/** Al volver a abrir la web: intenta entrar sin ventana con la última cuenta usada. */
-export function loginSilencioso(): Promise<string> {
-  return new Promise((ok, ko) => {
-    pending = ok; pendingErr = ko;
-    let hint = ''; try { hint = localStorage.getItem('mar-email') || ''; } catch {}
-    tokenClient.requestAccessToken({ prompt: '', login_hint: hint || undefined });
-    setTimeout(() => ko(new Error('timeout')), 8000);
-  });
+/** Al volver a abrir la web: entra sin ventanas con la sesión guardada. */
+export async function loginSilencioso(): Promise<string> {
+  try { return await renovar(); }
+  catch (e: any) {
+    if (e.message !== 'SIN_SERVIDOR') throw e;
+    // Sin servidor configurado: intento antiguo con ventana silenciosa.
+    return new Promise((ok, ko) => {
+      pending = ok; pendingErr = ko;
+      let hint = ''; try { hint = localStorage.getItem('mar-email') || ''; } catch {}
+      tokenClient.requestAccessToken({ prompt: '', login_hint: hint || undefined });
+      setTimeout(() => ko(new Error('timeout')), 8000);
+    });
+  }
 }
 export function salir() {
-  try { (window as any).google?.accounts?.oauth2?.revoke(token, () => {}); sessionStorage.removeItem('mar-gtok'); } catch {}
-  try { localStorage.removeItem('mar-email'); } catch {}
+  try { fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {}); } catch {}
+  try { (window as any).google?.accounts?.oauth2?.revoke(token, () => {}); } catch {}
+  try { localStorage.removeItem('mar-gtok'); sessionStorage.removeItem('mar-gtok'); localStorage.removeItem('mar-email'); } catch {}
   token = ''; ids = null;
 }
 
 async function g(url: string, init: RequestInit = {}, reintento = true): Promise<any> {
   const r = await fetch(url, { ...init, headers: { ...(init.headers || {}), Authorization: `Bearer ${token}` } });
-  if (r.status === 401 && reintento) { await login(false); return g(url, init, false); }
+  if (r.status === 401 && reintento) { await loginSilencioso(); return g(url, init, false); }
   if (!r.ok) { const t = await r.text(); throw new Error(`Google ${r.status}: ${t.slice(0, 160)}`); }
   return r.status === 204 ? null : r.json();
 }
