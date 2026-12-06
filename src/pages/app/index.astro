@@ -454,6 +454,13 @@ body.cargando main{opacity:.45;pointer-events:none;transition:opacity .2s}
 body[data-view=normas] .fab{display:none}
 @media(max-width:520px){.norma summary{display:grid;grid-template-columns:1fr auto;row-gap:6px}.ncaso{grid-row:2;grid-column:1;justify-self:start;margin:0}.norma summary::after{grid-row:1;grid-column:2}}
 .dlgS{border:1px solid var(--line);border-radius:16px;padding:24px;max-width:420px;width:calc(100% - 32px)}.dlgS::backdrop{background:#1F232855}.dlgS .ha{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.gcon{display:grid;gap:6px;font-weight:500;margin:4px 0 16px}
+.glin{border:0;margin:0 0 14px;padding:0}
+.glin:not(.sola){border:1px solid var(--line);border-radius:12px;padding:12px 14px 14px}
+.glin legend{display:flex;justify-content:space-between;align-items:center;width:100%;padding:0;font-weight:700}
+.glin.sola legend{display:none}
+.gquita{background:none!important;border:0!important;color:var(--soft)!important;min-height:32px!important;padding:0 6px!important;font-weight:500;text-decoration:underline}
+#gOtro{width:100%;margin-bottom:6px}
 </style>
 </head>
 <body data-client={CLIENT}>
@@ -759,23 +766,30 @@ body[data-view=normas] .fab{display:none}
 </dialog>
 
 <dialog id="dlgG">
-  <form class="dlg" id="formG" method="dialog">
+  <form class="dlg" id="formG" method="dialog" novalidate>
     <button type="button" class="x" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button>
     <h2 id="gTit">Nuevo gasto</h2>
-    <div class="fields">
-      <label class="full">¿Qué has pagado?<input name="concepto" required placeholder="Ej.: Clase con repertorista" /></label>
-      <label>Tipo de gasto<select name="categoria" id="gCat"></select></label>
-      <label>Fecha de la factura<input name="fecha" type="date" required /></label>
-      <label>Importe sin IVA<span class="eur"><input name="base" type="number" min="0" step="0.01" inputmode="decimal" required placeholder="0" /></span></label>
-      <label>IVA de la factura<select name="ivaPct"><option value="21">21 %</option><option value="10">10 %</option><option value="4">4 %</option><option value="0">Sin IVA</option></select></label>
-      <label>¿La factura lleva retención de IRPF?<select name="irpfPct"><option value="0">No</option><option value="15">Sí, 15 %</option><option value="7">Sí, 7 %</option><option value="19">Sí, 19 % (alquiler)</option></select><small class="sub">Si te factura un profesional (repertorista, profesora…) con IRPF, tú ingresas esa retención a Hacienda.</small></label>
-      <label>Parte que es de trabajo<span class="pct"><input name="deduciblePct" type="number" min="0" max="100" step="5" /></span><small class="sub">100 si es solo para tu trabajo.</small></label>
-      <label>¿De qué concierto? (opcional)<select name="contratoId" id="gCon"></select></label>
-      <label class="drop full" id="gDrop"><input name="factura" type="file" accept="application/pdf,image/jpeg,image/png" multiple class="sr" /><b id="gDropTxt">Arrastra aquí la factura o toca para elegirla. Puedes juntar varias (PDF o foto).</b><span class="lbl" id="gFacAct">Sin factura no se puede deducir.</span></label>
-      <label class="full">Notas (opcional)<textarea name="notas"></textarea></label>
-    </div>
+    <label class="gcon">¿De qué concierto es?<select name="contratoId" id="gCon"></select><small class="sub" id="gConAyuda">Si es de un concierto, puedes apuntar varios gastos de golpe: tren, hotel, taxi…</small></label>
+    <div id="gLineas"></div>
+    <button type="button" class="btn3" id="gOtro" hidden>+ Añadir otro gasto de este concierto</button>
     <div class="foot"><button type="button" class="ghost" id="gBorrar" hidden>Borrar</button><span style="flex:1"></span><button type="button" class="ghost" id="gCancel">Cancelar</button><button type="submit" class="btn2" id="gGuardar">Guardar gasto</button></div>
   </form>
+  <template id="tLinea">
+    <fieldset class="glin">
+      <legend><span class="gnum"></span><button type="button" class="gquita" aria-label="Quitar este gasto">Quitar</button></legend>
+      <div class="fields">
+        <label class="full">¿Qué has pagado?<input data-k="concepto" placeholder="Ej.: Tren Madrid–Segovia" /></label>
+        <label>Tipo de gasto<select data-k="categoria" class="gcat"></select></label>
+        <label>Fecha de la factura<input data-k="fecha" type="date" /></label>
+        <label>Importe sin IVA<span class="eur"><input data-k="base" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" /></span></label>
+        <label>IVA de la factura<select data-k="ivaPct"><option value="21">21 %</option><option value="10">10 %</option><option value="4">4 %</option><option value="0">Sin IVA</option></select></label>
+        <label>¿Lleva retención de IRPF?<select data-k="irpfPct"><option value="0">No</option><option value="15">Sí, 15 %</option><option value="7">Sí, 7 %</option><option value="19">Sí, 19 % (alquiler)</option></select><small class="sub">Si te factura un profesional con IRPF, tú ingresas esa retención a Hacienda.</small></label>
+        <label>Parte que es de trabajo<span class="pct"><input data-k="deduciblePct" type="number" min="0" max="100" step="5" /></span><small class="sub">100 si es solo para tu trabajo.</small></label>
+        <label class="drop full gdrop"><input data-k="factura" type="file" accept="application/pdf,image/jpeg,image/png" class="sr" /><b class="gdt">Arrastra aquí la factura o toca para elegirla (PDF o foto)</b><span class="lbl gfa">Sin factura no se puede deducir.</span></label>
+        <label class="full">Notas (opcional)<textarea data-k="notas"></textarea></label>
+      </div>
+    </fieldset>
+  </template>
 </dialog>
 
 <dialog id="dlgM">
@@ -1395,7 +1409,6 @@ async function gastosDesdeViaje(v: any) {
 const gastosDe = (id: string) => (state.gastos || []).filter((g: any) => g.contratoId === id);
 /* ---------- gastos ---------- */
 const CATS: [string, string, number][] = [['clases', 'Clases, repertorista o pianista', 21], ['agencia', 'Comisión de la agencia', 21], ['viajes', 'Viajes y transporte', 10], ['alojamiento', 'Alojamiento y comidas de trabajo', 10], ['vestuario', 'Vestuario y maquillaje de escena', 21], ['partituras', 'Partituras y material', 4], ['promocion', 'Fotos, vídeos, web y promoción', 21], ['gestoria', 'Gestoría y asesoría', 21], ['telefono', 'Teléfono e internet', 21], ['autonomos', 'Cuota de autónomos', 0], ['otros', 'Otros', 21]];
-$('#gCat').innerHTML = CATS.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
 const catTxt = (v: string) => (CATS.find(c => c[0] === v) || CATS[CATS.length - 1])[1];
 function gastos(y: number) {
   const h = hacienda(y), NA = netoAnual(y);
@@ -1419,53 +1432,69 @@ function gastos(y: number) {
   });
 }
 const FG = $('#formG'); let gastoId: string | null = null;
+const TXT_DROP = 'Arrastra aquí la factura o toca para elegirla (PDF o foto)';
+function nuevaLinea(d: any = {}) {
+  const L = $('#gLineas'), fr = ($('#tLinea') as HTMLTemplateElement).content.cloneNode(true) as DocumentFragment;
+  const fs = fr.querySelector('fieldset') as HTMLElement;
+  const cat = fs.querySelector('.gcat') as HTMLSelectElement; cat.innerHTML = CATS.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+  const conC = !!$('#gCon').value;
+  const def: any = { fecha: hoyStr, categoria: conC ? 'viajes' : 'clases', ivaPct: conC ? 10 : 21, irpfPct: 0, deduciblePct: 100, ...d };
+  fs.querySelectorAll<HTMLInputElement>('[data-k]').forEach(el => { const k = el.dataset.k!; if (k !== 'factura' && def[k] !== undefined) el.value = String(def[k]); });
+  cat.addEventListener('change', () => { const c = CATS.find(c => c[0] === cat.value); if (c) (fs.querySelector('[data-k=ivaPct]') as HTMLSelectElement).value = String(c[2]); });
+  const inp = fs.querySelector('[data-k=factura]') as HTMLInputElement, dz = fs.querySelector('.gdrop') as HTMLElement, dt = fs.querySelector('.gdt') as HTMLElement;
+  const pinta = () => { const f = inp.files?.[0]; dt.textContent = f ? `✓ ${f.name}` : TXT_DROP; };
+  inp.addEventListener('change', pinta);
+  ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, (e: Event) => { e.preventDefault(); dz.classList.add('on'); }));
+  ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, () => dz.classList.remove('on')));
+  dz.addEventListener('drop', (e: DragEvent) => { e.preventDefault(); const f = e.dataTransfer?.files; if (f?.length) { const t = new DataTransfer(); t.items.add(f[0]); inp.files = t.files; pinta(); } });
+  (fs.querySelector('.gfa') as HTMLElement).textContent = d.facturaUrl ? 'Ya hay una factura guardada. Sube otra solo si quieres cambiarla.' : 'Sin factura no se puede deducir.';
+  (fs.querySelector('.gquita') as HTMLElement).onclick = () => { fs.remove(); numera(); };
+  L.append(fs); numera();
+  return fs;
+}
+function numera() {
+  const ls = [...document.querySelectorAll<HTMLElement>('#gLineas .glin')];
+  ls.forEach((l, i) => { (l.querySelector('.gnum') as HTMLElement).textContent = ls.length > 1 ? `Gasto ${i + 1}` : ''; (l.querySelector('.gquita') as HTMLElement).hidden = ls.length < 2; l.classList.toggle('sola', ls.length < 2); });
+  $('#gGuardar').textContent = ls.length > 1 ? `Guardar ${ls.length} gastos` : 'Guardar gasto';
+}
+function pintaConGasto() { const c = !!$('#gCon').value; $('#gOtro').hidden = !c || !!gastoId; $('#gConAyuda').hidden = c || !!gastoId; }
 function abrirGasto(x: any = null, contratoId = '') {
-  FG.reset(); gastoId = x ? x.id : null;
-  $('#gCon').innerHTML = '<option value="">Ninguno</option>';
+  FG.reset(); gastoId = x ? x.id : null; $('#gLineas').replaceChildren();
+  $('#gCon').innerHTML = '<option value="">No, es un gasto general</option>';
   [...state.contratos].sort((a: any, b: any) => dCon(b).localeCompare(dCon(a))).forEach((c: any) => { const o = document.createElement('option'); o.value = c.id; o.textContent = `${c.titulo} (${fCorta(dCon(c))})`; $('#gCon').append(o); });
-  const d = x || { fecha: hoyStr, categoria: contratoId ? 'viajes' : 'clases', ivaPct: contratoId ? 10 : 21, irpfPct: 0, deduciblePct: 100, contratoId };
-  ['concepto', 'categoria', 'fecha', 'base', 'ivaPct', 'irpfPct', 'deduciblePct', 'contratoId', 'notas'].forEach(k => { if (d[k] !== undefined) FG.elements[k].value = d[k]; });
+  $('#gCon').value = x ? (x.contratoId || '') : contratoId;
+  nuevaLinea(x || {});
   $('#gTit').textContent = x ? 'Editar gasto' : 'Nuevo gasto'; $('#gBorrar').hidden = !x;
-  $('#gDropTxt').textContent = 'Arrastra aquí la factura o toca para elegirla. Puedes juntar varias (PDF o foto).';
-  $('#gFacAct').textContent = x && x.facturaUrl ? 'Ya hay una factura guardada.' : 'Sin factura no se puede deducir.';
-  $('#dlgG').showModal();
+  pintaConGasto(); $('#dlgG').showModal();
 }
-$('#gCat').addEventListener('change', () => { const c = CATS.find(c => c[0] === $('#gCat').value); if (c) FG.elements.ivaPct.value = String(c[2]); });
-const muestraFac = () => { const fs = [...FG.elements.factura.files] as File[]; $('#gDropTxt').textContent = !fs.length ? 'Arrastra aquí la factura o toca para elegirla. Puedes juntar varias (PDF o foto).' : fs.length === 1 ? `✓ ${fs[0].name}` : `✓ ${fs.length} facturas: se guardarán juntas en un solo PDF`; };
-FG.elements.factura.addEventListener('change', muestraFac);
-const gDrop = $('#gDrop');
-['dragenter', 'dragover'].forEach(ev => gDrop.addEventListener(ev, (e: Event) => { e.preventDefault(); gDrop.classList.add('on'); }));
-['dragleave', 'drop'].forEach(ev => gDrop.addEventListener(ev, () => gDrop.classList.remove('on')));
-gDrop.addEventListener('drop', (e: DragEvent) => { e.preventDefault(); if (e.dataTransfer?.files.length) { FG.elements.factura.files = e.dataTransfer.files; muestraFac(); } });
-/** Junta varias facturas (PDF, JPG o PNG) en un único PDF. */
-async function juntaFacturas(fs: File[]): Promise<File> {
-  if (fs.length === 1) return fs[0];
-  const { PDFDocument } = await import('pdf-lib');
-  const out = await PDFDocument.create();
-  for (const f of fs) {
-    const b = new Uint8Array(await f.arrayBuffer());
-    if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) { const src = await PDFDocument.load(b, { ignoreEncryption: true }); (await out.copyPages(src, src.getPageIndices())).forEach(p => out.addPage(p)); }
-    else if (/png$/i.test(f.type) || /\.png$/i.test(f.name)) { const im = await out.embedPng(b); const pg = out.addPage([im.width, im.height]); pg.drawImage(im, { x: 0, y: 0, width: im.width, height: im.height }); }
-    else if (/jpe?g$/i.test(f.type) || /\.jpe?g$/i.test(f.name)) { const im = await out.embedJpg(b); const pg = out.addPage([im.width, im.height]); pg.drawImage(im, { x: 0, y: 0, width: im.width, height: im.height }); }
-    else throw new Error(`«${f.name}» no es PDF, JPG ni PNG`);
-  }
-  return new File([await out.save()], 'facturas.pdf', { type: 'application/pdf' });
-}
+$('#gCon').addEventListener('change', pintaConGasto);
+$('#gOtro').onclick = () => { const l = nuevaLinea(); (l.querySelector('[data-k=concepto]') as HTMLInputElement).focus(); };
 $('#gNuevo').onclick = () => abrirGasto();
 $('#gCancel').onclick = () => $('#dlgG').close();
 FG.addEventListener('submit', async (e: Event) => {
-  e.preventDefault(); if (!FG.reportValidity()) return;
-  const x: any = Object.fromEntries(new FormData(FG) as any); delete x.factura;
-  x.base = +x.base || 0; x.ivaPct = +x.ivaPct || 0; x.irpfPct = +x.irpfPct || 0; x.deduciblePct = x.deduciblePct === '' ? 100 : +x.deduciblePct; x.id = gastoId || undefined;
-  const fs = [...FG.elements.factura.files] as File[];
-  const btn = $('#gGuardar'); btn.disabled = true; btn.textContent = fs.length ? (fs.length > 1 ? 'Juntando facturas…' : 'Subiendo factura…') : 'Guardando…';
+  e.preventDefault();
+  const ls = [...document.querySelectorAll<HTMLElement>('#gLineas .glin')];
+  const items: { x: any; file?: File }[] = [];
+  for (const l of ls) {
+    const v: any = {}; l.querySelectorAll<HTMLInputElement>('[data-k]').forEach(el => { if (el.dataset.k !== 'factura') v[el.dataset.k!] = el.value; });
+    const falta = !v.concepto.trim() ? '[data-k=concepto]' : !v.fecha ? '[data-k=fecha]' : !(+v.base > 0) ? '[data-k=base]' : '';
+    if (falta) { const el = l.querySelector(falta) as HTMLInputElement; el.focus(); toast(falta.includes('base') ? 'Pon el importe del gasto' : 'Rellena qué has pagado y la fecha'); return; }
+    v.base = +v.base || 0; v.ivaPct = +v.ivaPct || 0; v.irpfPct = +v.irpfPct || 0; v.deduciblePct = v.deduciblePct === '' ? 100 : +v.deduciblePct;
+    v.contratoId = $('#gCon').value; v.id = gastoId || undefined;
+    items.push({ x: v, file: (l.querySelector('[data-k=factura]') as HTMLInputElement).files?.[0] });
+  }
+  const btn = $('#gGuardar'); btn.disabled = true;
   try {
-    const file: File | undefined = fs.length ? await juntaFacturas(fs) : undefined;
-    if (DEMO) { const id = gastoId || 'g' + Date.now(); const prev = state.gastos.find((g: any) => g.id === id) || {}; state.gastos = [...state.gastos.filter((g: any) => g.id !== id), { ...prev, ...x, id }]; demoSave(); render(); }
-    else setData(await api('saveGasto', { gasto: x, file: file || null }));
-    $('#dlgG').close(); toast('Gasto guardado');
+    for (let i = 0; i < items.length; i++) {
+      const { x, file } = items[i];
+      btn.textContent = items.length > 1 ? `Guardando ${i + 1} de ${items.length}…` : file ? 'Subiendo factura…' : 'Guardando…';
+      if (DEMO) { const id = x.id || 'g' + Date.now() + i; const prev = state.gastos.find((g: any) => g.id === id) || {}; state.gastos = [...state.gastos.filter((g: any) => g.id !== id), { ...prev, ...x, id }]; demoSave(); }
+      else setData(await api('saveGasto', { gasto: x, file: file || null }));
+    }
+    if (DEMO) render();
+    $('#dlgG').close(); toast(items.length > 1 ? `${items.length} gastos guardados` : 'Gasto guardado');
   } catch (err: any) { toast('No se pudo guardar: ' + err.message); }
-  finally { btn.disabled = false; btn.textContent = 'Guardar gasto'; }
+  finally { btn.disabled = false; numera(); }
 });
 let gArm = false;
 $('#gBorrar').onclick = async () => {
