@@ -5,7 +5,7 @@
  */
 const SCOPE = 'openid email profile https://www.googleapis.com/auth/drive.file';
 const NOMBRE = 'Gestión de carrera';
-const CAB = ['id', 'creado', 'titulo', 'cliente', 'fecha', 'importe', 'agenciaPct', 'ivaPct', 'retencionPct', 'pdfUrl', 'pdfId', 'notas', 'fechaConcierto', 'ciudad', 'alojamiento', 'desplazamiento', 'cobrado', 'fechaCobro', 'tipo', 'repertorio', 'debut', 'clienteNif', 'clienteDir', 'clienteEmail', 'facNum', 'facUrl', 'facId', 'modalidad', 'ssPct', 'diasCot'];
+const CAB = ['id', 'creado', 'titulo', 'cliente', 'fecha', 'importe', 'agenciaPct', 'ivaPct', 'retencionPct', 'pdfUrl', 'pdfId', 'notas', 'fechaConcierto', 'ciudad', 'alojamiento', 'desplazamiento', 'cobrado', 'fechaCobro', 'tipo', 'repertorio', 'debut', 'clienteNif', 'clienteDir', 'clienteEmail', 'facNum', 'facUrl', 'facId', 'modalidad', 'ssPct', 'diasCot', 'nominas'];
 export const CAB_GASTO = ['id', 'fecha', 'concepto', 'categoria', 'base', 'ivaPct', 'deduciblePct', 'contratoId', 'facturaUrl', 'facturaId', 'notas', 'irpfPct'];
 export const CAB_VIAJE = ['contratoId', 'alojEstado', 'hotel', 'direccion', 'entrada', 'salida', 'alojLocalizador', 'alojPrecio', 'alojPaga', 'transEstado', 'transTipo', 'ida', 'vuelta', 'transLocalizador', 'transPrecio', 'transPaga', 'notas'];
 export const AJUSTES_DEF: Record<string, number | string> = { ivaPct: 10, retencionPct: 15, irpfEstimadoPct: 15, ivaAgenciaPct: 21, agenciaPct: 10, pago130Pct: 20, modelo130: 'auto', metaConciertos: 0, metaIngresos: 0, metaDebuts: 0, fNombre: '', fNif: '', fDir: '', fEmail: '', fIban: '', repDeseos: '', pNombre: '', pVoz: '', pCiudad: '', pTel: '', pWeb: '', agenciaNombre: '' };
@@ -226,6 +226,7 @@ export async function getData() {
     const o: any = {}; CAB.forEach((k, i) => (o[k] = r[i] ?? ''));
     NUM.forEach(k => (o[k] = Number(o[k]) || 0));
     o.fecha = String(o.fecha); o.fechaConcierto = String(o.fechaConcierto || '');
+    try { o.nominas = o.nominas ? JSON.parse(o.nominas) : []; } catch { o.nominas = []; }
     return o;
   });
   const viajes = await filas('Viajes', CAB_VIAJE, ['alojPrecio', 'transPrecio']);
@@ -249,7 +250,7 @@ async function subirPdf(file: File, anio: string, nombre: string) {
   return { pdfId: r.id as string, pdfUrl: r.webViewLink as string };
 }
 
-export async function saveContract(c: any, file?: File | null, facFile?: File | null) {
+export async function saveContract(c: any, file?: File | null, facFile?: File | null, nomFiles?: (File | null)[]) {
   await preparar();
   const filas = await leer('Contratos!A:A');
   const id = c.id || crypto.randomUUID();
@@ -264,8 +265,17 @@ export async function saveContract(c: any, file?: File | null, facFile?: File | 
     const up = await subirPdf(facFile, nom ? `Nóminas ${y}` : `Facturas ${y}`, nom ? `Nómina · ${c.titulo || 'Contrato'}.${ext}` : `Factura ${c.facNum || ''} · ${c.titulo || 'Contrato'}.${ext}`);
     c.facUrl = up.pdfUrl; c.facId = up.pdfId;
   }
+  // Varias nóminas (y el finiquito) por contrato: cada una con su archivo en «Nóminas <año>».
+  const noms: any[] = Array.isArray(c.nominas) ? c.nominas : [];
+  for (let i = 0; i < noms.length; i++) {
+    const f = nomFiles?.[i]; if (!f) continue;
+    const n = noms[i], y = String(n.fecha || c.fecha || '').slice(0, 4) || String(new Date().getFullYear());
+    const ext = (f.name.split('.').pop() || 'pdf').toLowerCase();
+    const up = await subirPdf(f, `Nóminas ${y}`, `${n.tipo === 'finiquito' ? 'Finiquito' : 'Nómina'} ${n.fecha || ''} · ${c.titulo || 'Contrato'}.${ext}`);
+    n.url = up.pdfUrl; n.fileId = up.pdfId;
+  }
   const fila = [id, prev[1] || new Date().toISOString(), c.titulo || '', c.cliente || '', c.fecha || '', Number(c.importe) || 0, Number(c.agenciaPct) || 0,
-    Number(c.ivaPct) || 0, Number(c.retencionPct) || 0, pdfUrl, pdfId, c.notas || '', c.fechaConcierto || '', c.ciudad || '', c.alojamiento || 'no', c.desplazamiento || 'no', c.cobrado || 'no', c.fechaCobro || '', c.tipo || '', c.repertorio || '', c.debut || 'no', c.clienteNif || '', c.clienteDir || '', c.clienteEmail || '', c.facNum || prev[24] || '', c.facUrl || prev[25] || '', c.facId || prev[26] || ''];
+    Number(c.ivaPct) || 0, Number(c.retencionPct) || 0, pdfUrl, pdfId, c.notas || '', c.fechaConcierto || '', c.ciudad || '', c.alojamiento || 'no', c.desplazamiento || 'no', c.cobrado || 'no', c.fechaCobro || '', c.tipo || '', c.repertorio || '', c.debut || 'no', c.clienteNif || '', c.clienteDir || '', c.clienteEmail || '', c.facNum || prev[24] || '', c.facUrl || prev[25] || '', c.facId || prev[26] || '', c.modalidad || 'factura', c.ssPct ?? '', c.diasCot ?? '', noms.length ? JSON.stringify(noms) : ''];
   const n = idx > 0 ? idx + 1 : Math.max(filas.length, 1) + 1;
   await escribir(`Contratos!A${n}:${col(CAB.length)}${n}`, [fila]);
   return getData();
