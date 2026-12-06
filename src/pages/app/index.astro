@@ -192,6 +192,9 @@ legend{font-family:Onest,system-ui,sans-serif;font-weight:600;font-size:20px;pad
 .meter{height:14px;border-radius:999px;background:var(--rose);overflow:hidden}
 .meter i{display:block;height:100%;border-radius:999px;background:var(--ink);transition:width .6s ease}
 .meter i.done{background:var(--ok)}
+.sbig{margin:6px 0 8px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.sbig b{font-size:clamp(36px,6vw,52px);line-height:1;background:var(--mark);padding:2px 8px;border-radius:8px}.sbig span{font-size:18px;color:var(--soft)}
+.lnd{display:inline-block;width:18px;border-top:2px dashed var(--ink);vertical-align:middle;margin-right:6px}.lnd.sol{border-top-style:solid;border-top-width:3px}.lnd.gr{border-top:3px solid #B9BDB4}
+.h4{font-size:16px;font-weight:700}.sueldo .note a{color:var(--ink);font-weight:600}
 .hbars{display:grid;gap:10px}
 .hb{display:grid;grid-template-columns:9em minmax(0,1fr) 2.5em;gap:10px;align-items:center;font-size:14px}
 .hb .bar{height:12px;border-radius:999px;background:var(--wine2)}
@@ -620,6 +623,23 @@ body[data-view=normas] .fab{display:none}
       <h3 class="h3">Objetivos de <span id="crAnio"></span></h3>
       <div id="crMetas" class="metas"></div>
     </section>
+    <section class="panel sueldo" id="crSueldo" style="margin:0 0 18px" hidden>
+      <span class="lbl">Si te pusieras un sueldo con tus contratos de <span class="crY"></span></span>
+      <p class="sbig"><b class="num" id="sMes">—</b> <span>al mes</span></p>
+      <p class="sub" id="sCalc" style="margin:0"></p>
+      <p id="sColchon" style="margin:10px 0 0"></p>
+      <p class="note">Estimación con tus contratos y tu perfil, según la fecha de cada contrato. No es asesoría fiscal. Puedes ocultarla en <a href="#perfil">Perfil</a>.</p>
+    </section>
+    <section class="panel" style="margin:0 0 18px">
+      <h3 class="h3" style="margin:0">Cómo va <span class="crY"></span>, mes a mes</h3>
+      <p class="sub" id="crIngSub" style="margin:4px 0 0"></p>
+      <div class="kpis" id="crIngK" style="margin:14px 0"></div>
+      <div class="leg"><span><i class="dot" style="background:var(--ink)"></i>Ya hecho</span><span><i class="dot" style="background:#B9BDB4"></i>Firmado, por llegar</span><span id="crLegS" hidden><i class="lnd"></i>Tu sueldo estimado</span></div>
+      <div class="fig" id="figM" style="min-height:240px" role="img" aria-label="Lo limpio que ganas cada mes"><svg id="chartM"></svg></div>
+      <h4 class="h4" style="margin:22px 0 6px">Acumulado del año, frente a <span id="crYAnt"></span></h4>
+      <div class="leg"><span><i class="lnd sol"></i><span class="crY"></span></span><span><i class="lnd gr"></i><span id="crYAnt2"></span></span></div>
+      <div class="fig" id="figAc" style="min-height:210px" role="img" aria-label="Lo ganado acumulado frente al año anterior"><svg id="chartAc"></svg></div>
+    </section>
     <div class="two">
       <section class="panel"><h3 class="h3">Actuaciones por año</h3><div class="fig" id="figC" style="min-height:220px"><svg id="chartC"></svg></div></section>
       <section class="panel"><h3 class="h3">Qué cantas</h3><div id="crTipos" class="hbars"></div></section>
@@ -698,6 +718,10 @@ body[data-view=normas] .fab{display:none}
           <label>Actuaciones<input name="metaConciertos" type="number" min="0" step="1" inputmode="numeric" /></label>
           <label>Ingresos<span class="eur"><input name="metaIngresos" type="number" min="0" step="100" inputmode="numeric" /></span></label>
           <label>Debuts<input name="metaDebuts" type="number" min="0" step="1" inputmode="numeric" /></label>
+        </div></section>
+      <section class="panel psec"><div class="ph"><span class="hci"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><div><h3 class="h3">Qué ves en Carrera</h3><p class="sub">Elige qué cifras quieres ver.</p></div></div>
+        <div class="fields">
+          <label class="full">Sueldo mensual estimado<select name="verSueldo"><option value="si">Sí, enséñame cuánto podría cobrar al mes</option><option value="no">No, prefiero no verlo</option></select><small class="sub">Reparte en 12 meses lo que te queda limpio de los contratos del año.</small></label>
         </div></section>
       <section class="panel psec"><div class="ph"><span class="hci"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l3-4h12l3 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 7h18"/></svg></span><div><h3 class="h3">Tu cuenta y tus datos</h3><p class="sub" id="pCuenta">Todo se guarda en tu Google Drive. Solo tú tienes acceso.</p></div></div>
         <div class="acts2"><a class="btn3" id="driveBtn" target="_blank" rel="noopener" hidden>Abrir mi carpeta de Drive</a><a class="btn3" id="hojaBtn" target="_blank" rel="noopener" hidden>Abrir la hoja de cálculo</a><button type="button" class="btn3" id="salir" hidden>Cerrar sesión</button></div>
@@ -956,7 +980,7 @@ const CLIENT = document.body.dataset.client || '';
 const DEMO = !CLIENT;
 const eur = (n: number) => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: n % 1 ? 2 : 0 }).format(n || 0);
 const eur0 = (n: number) => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n || 0);
-const AJ_DEF = { ivaPct: 10, retencionPct: 15, irpfEstimadoPct: 15, ivaAgenciaPct: 21, agenciaPct: 10, pago130Pct: 20, modelo130: 'auto', metaConciertos: 0, metaIngresos: 0, metaDebuts: 0, fNombre: '', fNif: '', fDir: '', fEmail: '', fIban: '', repDeseos: '', pNombre: '', pVoz: '', pCiudad: '', pTel: '', pWeb: '', agenciaNombre: '' };
+const AJ_DEF = { ivaPct: 10, retencionPct: 15, irpfEstimadoPct: 15, ivaAgenciaPct: 21, agenciaPct: 10, pago130Pct: 20, modelo130: 'auto', metaConciertos: 0, metaIngresos: 0, metaDebuts: 0, fNombre: '', fNif: '', fDir: '', fEmail: '', fIban: '', repDeseos: '', pNombre: '', pVoz: '', pCiudad: '', pTel: '', pWeb: '', agenciaNombre: '', verSueldo: 'si' };
 let state: any = { contratos: [], viajes: [], gastos: [], ajustes: { ...AJ_DEF } };
 let editId: string | null = null;
 const hoy = new Date();
@@ -1259,10 +1283,15 @@ function drawChart(res: any[], qi: number) {
 const ro = new ResizeObserver(() => drawChart(hacienda(+$('#anio').value).res, (() => { const y = +$('#anio').value; return y === hoy.getFullYear() ? trim(hoyStr) : y < hoy.getFullYear() ? 3 : 0; })()));
 ro.observe($('#fig'));
 
-function anual(y: number) {
-  const a = state.ajustes, h = hacienda(y), m = Array.from({ length: 12 }, () => ({ neto: 0, irpf: 0, ag: 0, base: 0 }));
+/** Por mes del año: limpio, renta, agencia, base y gastos (por la fecha de cada contrato y de cada gasto). */
+function mesesNeto(y: number) {
+  const a = state.ajustes, h = hacienda(y), m = Array.from({ length: 12 }, () => ({ neto: 0, irpf: 0, ag: 0, base: 0, gas: 0 }));
   h.del.forEach((c: any) => { const k = calc(c, a), t = m[+String(c.fecha).slice(5, 7) - 1]; if (!t) return; t.neto += k.neto; t.irpf += k.reservaIrpf; t.ag += k.comision; t.base += k.base; });
-  h.gas.forEach((x: any) => { const k = calcG(x), t = m[+String(x.fecha).slice(5, 7) - 1]; if (!t) return; t.neto -= k.total - k.dedu * a.irpfEstimadoPct / 100; t.irpf -= k.dedu * a.irpfEstimadoPct / 100; (t as any).gas = ((t as any).gas || 0) + k.total; });
+  h.gas.forEach((x: any) => { const k = calcG(x), t = m[+String(x.fecha).slice(5, 7) - 1]; if (!t) return; t.neto -= k.total - k.dedu * a.irpfEstimadoPct / 100; t.irpf -= k.dedu * a.irpfEstimadoPct / 100; t.gas += k.total; });
+  return m;
+}
+function anual(y: number) {
+  const a = state.ajustes, h = hacienda(y), m = mesesNeto(y);
   const NA = netoAnual(y);
   const tot = { neto: NA.neto, irpf: NA.renta, ag: NA.ag, base: NA.base, gas: NA.gastos };
   const prev = hacienda(y - 1).del.reduce((s: number, c: any) => s + calc(c, a).neto, 0);
@@ -1805,6 +1834,7 @@ function carrera(y: number) {
   $('#crLugSub').textContent = paises.size ? `${[...paises].join(', ')}` : 'Añade la ciudad en tus contratos.';
   const Lg = $('#crLug'); Lg.replaceChildren();
   Object.entries(cnt).sort((x, z) => z[1] - x[1]).forEach(([k, n]) => { const c = document.createElement('span'); c.className = 'chip2'; c.textContent = k; const sm = document.createElement('small'); sm.textContent = '×' + n; c.append(sm); Lg.append(c); });
+  ingresosAnio(y);
   porAnio = {}; all.forEach((c: any) => { const yy = dCon(c).slice(0, 4); if (yy) porAnio[yy] = (porAnio[yy] || 0) + 1; });
   drawCarrera();
 }
@@ -1817,6 +1847,62 @@ function drawCarrera() {
   s.innerHTML = `<line x1="0" x2="${W}" y1="${H - pb}" y2="${H - pb}" stroke="var(--line)"/>` + ys.map((yy, i) => { const x = step * i + (step - bw) / 2, v = porAnio[yy], cur = yy === $('#anio').value; return `<rect x="${x}" y="${yv(v)}" width="${bw}" height="${H - pb - yv(v)}" rx="6" fill="${cur ? 'var(--wine)' : '#B9BDB4'}"/><text x="${x + bw / 2}" y="${yv(v) - 6}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">${v}</text><text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle" font-size="12" fill="var(--soft)">${yy}</text>`; }).join('');
 }
 const roC = new ResizeObserver(() => drawCarrera()); roC.observe($('#figC'));
+/* Cómo va el año y sueldo mensual estimado */
+let ingD: any = null;
+function ingresosAnio(y: number) {
+  // Los meses se ajustan para sumar lo mismo que el limpio del año (la renta se calcula sobre el año entero).
+  const ajusta = (l: any[], tot: number) => { const s = l.reduce((x, t) => x + t.neto, 0); if (s > 0 && tot > 0) l.forEach(t => (t.neto *= tot / s)); return l; };
+  const NA = netoAnual(y), h = hacienda(y), m = ajusta(mesesNeto(y), NA.neto), mp = ajusta(mesesNeto(y - 1), netoAnual(y - 1).neto);
+  const hasta = y < hoy.getFullYear() ? 11 : y > hoy.getFullYear() ? -1 : hoy.getMonth();
+  const porLlegar = m.reduce((s, t, i) => s + (i > hasta ? t.neto : 0), 0);
+  document.querySelectorAll('.crY').forEach(e => (e.textContent = String(y)));
+  $('#crYAnt').textContent = $('#crYAnt2').textContent = String(y - 1);
+  const prev = mp.reduce((s, t) => s + t.neto, 0);
+  $('#crIngSub').textContent = !NA.base ? 'Aún no tienes contratos este año.' : `Lo que te queda limpio cada mes, después de agencia, gastos y lo que apartas para Hacienda.` + (prev > 0 ? ` ${NA.neto >= prev ? 'Vas por encima' : 'Vas por debajo'} de ${y - 1} (${eur0(prev)} en todo el año).` : '');
+  const K = [['Facturado (sin IVA)', eur0(NA.base)], ['Limpio para ti', eur0(NA.neto)], ['Firmado, por llegar', eur0(Math.max(0, porLlegar))]];
+  $('#crIngK').innerHTML = K.map(([l, v]) => `<div class="kpi"><span class="lbl">${l}</span><b class="num">${v}</b></div>`).join('');
+  const ver = state.ajustes.verSueldo !== 'no' && NA.neto > 0, sal = NA.neto / 12;
+  $('#crSueldo').hidden = state.ajustes.verSueldo === 'no'; $('#crLegS').hidden = !ver;
+  if (NA.neto > 0) {
+    $('#sMes').textContent = eur0(sal);
+    $('#sCalc').textContent = `Con ${h.del.length} contrato${h.del.length === 1 ? '' : 's'} has facturado ${eur0(NA.base)}. Después de agencia, gastos${h.del.some(esNom) ? ', Seguridad Social' : ''} y lo que apartas para la renta, te quedan ${eur0(NA.neto)}. Repartido en 12 meses.`;
+    let run = 0, min = 0, mi = 0; m.forEach((t, i) => { run += t.neto - sal; if (run < min - 0.5) { min = run; mi = i; } });
+    $('#sColchon').textContent = min < 0 ? `Como no cobras lo mismo cada mes, para pagarte esto todos los meses necesitas empezar el año con unos ${eur0(-min)} ahorrados. El mes más justo sería ${MLARGO[mi]}.` : 'Con lo que entra cada mes puedes pagártelo todos los meses sin tirar de ahorros.';
+  } else { $('#sMes').textContent = '—'; $('#sCalc').textContent = 'Añade los contratos del año y aquí verás cuánto podrías cobrar cada mes.'; $('#sColchon').textContent = ''; }
+  ingD = { m, mp, hasta, sal: ver ? sal : 0 };
+  drawIng();
+}
+function drawIng() {
+  if (!ingD) return; const { m, mp, hasta, sal } = ingD;
+  const s = $('#chartM'), W = s.clientWidth, H = s.clientHeight;
+  if (W) {
+    const pb = 26, pt = 22, max = Math.max(100, sal, ...m.map((t: any) => t.neto)) * 1.15, step = W / 12, bw = Math.min(40, step * 0.62);
+    const yv = (v: number) => (H - pb) - v / max * (H - pt - pb);
+    let g = `<line x1="0" x2="${W}" y1="${H - pb}" y2="${H - pb}" stroke="var(--line)"/>`;
+    m.forEach((t: any, i: number) => {
+      const x = step * i + (step - bw) / 2, v = Math.max(0, t.neto);
+      if (v) g += `<rect x="${x}" y="${yv(v)}" width="${bw}" height="${Math.max(1, H - pb - yv(v))}" rx="4" fill="${i <= hasta ? 'var(--ink)' : '#B9BDB4'}"><title>${MLARGO[i]}: ${eur0(t.neto)}</title></rect>`;
+      if (v && W > 520) g += `<text x="${x + bw / 2}" y="${yv(v) - 6}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">${eur0(v).replace(/\s?€/, '')}</text>`;
+      g += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--soft)">${W < 420 ? MESES[i][0].toUpperCase() : MESES[i]}</text>`;
+    });
+    if (sal) { const ys = yv(sal), tx = `Sueldo ${eur0(sal)}`, tw = tx.length * 7 + 12; g += `<line x1="0" x2="${W}" y1="${ys}" y2="${ys}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 5"/><rect x="${W - tw}" y="${ys - 22}" width="${tw}" height="20" rx="4" fill="#FFE45C"/><text x="${W - tw / 2}" y="${ys - 8}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">${tx}</text>`; }
+    s.innerHTML = g;
+  }
+  const s2 = $('#chartAc'), W2 = s2.clientWidth, H2 = s2.clientHeight; if (!W2) return;
+  const acc = (l: any[]) => { let r = 0; return l.map(t => (r += t.neto)); }, a = acc(m), b = acc(mp);
+  const pl = 8, pr = 8, pb = 26, pt = 26, max = Math.max(100, ...a, ...b) * 1.1, step = (W2 - pl - pr) / 11;
+  const X = (i: number) => pl + step * i, Y = (v: number) => (H2 - pb) - Math.max(0, v) / max * (H2 - pt - pb);
+  const path = (l: number[], from = 0, to = 11) => l.slice(from, to + 1).map((v, j) => `${j ? 'L' : 'M'}${X(from + j).toFixed(1)},${Y(v).toFixed(1)}`).join('');
+  let g = `<line x1="0" x2="${W2}" y1="${H2 - pb}" y2="${H2 - pb}" stroke="var(--line)"/>`;
+  [0.5, 1].forEach(f => { const v = max / 1.1 * f; g += `<line x1="0" x2="${W2}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="2" y="${Y(v) - 4}" font-size="11" fill="var(--soft)">${eur0(v)}</text>`; });
+  if (b[11] > 0) g += `<path d="${path(b)}" fill="none" stroke="#B9BDB4" stroke-width="3" stroke-linejoin="round"/>`;
+  if (hasta >= 0) g += `<path d="${path(a, 0, hasta)}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>`;
+  if (hasta < 11) g += `<path d="${path(a, Math.max(0, hasta))}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 5"/>`;
+  const fin = a[11], tx = eur0(fin), tw = tx.length * 7.5 + 12; g += `<circle cx="${X(11)}" cy="${Y(fin)}" r="4" fill="var(--ink)"/><rect x="${X(11) - tw}" y="${Y(fin) - 26}" width="${tw}" height="20" rx="4" fill="#FFE45C"/><text x="${X(11) - tw / 2}" y="${Y(fin) - 12}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">${tx}</text>`;
+  MESES.forEach((n, i) => { if (W2 < 420 && i % 2) return; g += `<text x="${X(i)}" y="${H2 - 8}" text-anchor="${i === 0 ? 'start' : i === 11 ? 'end' : 'middle'}" font-size="12" fill="var(--soft)">${W2 < 420 ? n[0].toUpperCase() : n}</text>`; });
+  s2.innerHTML = g;
+}
+const roI = new ResizeObserver(() => drawIng()); roI.observe($('#figM')); roI.observe($('#figAc'));
 const FM = $('#formM');
 $('#metasBtn').onclick = () => { ['metaConciertos', 'metaIngresos', 'metaDebuts'].forEach(k => (FM.elements[k].value = state.ajustes[k] || 0)); $('#dlgM').showModal(); };
 $('#mCancel').onclick = () => $('#dlgM').close();
