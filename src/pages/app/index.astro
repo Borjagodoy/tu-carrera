@@ -494,6 +494,26 @@ body[data-view=normas] .fab{display:none}
   #drop + .adj, .adj + .drop { margin-top: 8px; }
 
   @media (max-width: 480px) { .dlg .foot { flex-wrap: nowrap; } .dlg .foot button { min-width: 0; padding-inline: 10px; } .dlg .foot #borrar, .dlg .foot #gBorrar { flex: 0 1 auto; } }
+
+  .gbar { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: end; margin: 0 0 14px; }
+  .gbar label { min-width: 0; }
+  .gbar .gbus { flex: 1 1 220px; }
+  .gbar #gPlegar { margin-left: auto; }
+  #gRes { margin: -4px 0 12px; }
+  .gq, .gm { border: 0; }
+  .gq > summary, .gm > summary { list-style: none; cursor: pointer; display: flex; align-items: baseline; gap: 10px; padding: 10px 2px; border-bottom: 1px solid var(--line); }
+  .gq > summary::-webkit-details-marker, .gm > summary::-webkit-details-marker { display: none; }
+  .gq > summary::before, .gm > summary::before { content: '›'; display: inline-block; width: 12px; transition: transform .15s; color: var(--soft); }
+  .gq[open] > summary::before, .gm[open] > summary::before { transform: rotate(90deg); }
+  .gq > summary .gt > b { font-size: 17px; }
+  .gt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-width: 0; }
+  .gq > summary .num, .gm > summary .num { margin-left: auto; white-space: nowrap; }
+  .gq > summary .sub, .gm > summary .sub { min-width: 0; }
+  .gm { margin-left: 14px; }
+  .gm > summary { border-bottom-style: dashed; }
+  .gm > .list { padding: 12px 0 6px; }
+  @media (max-width: 600px) { .gbar label { flex: 1 1 45%; } .gbar .gbus { flex-basis: 100%; } .gbar #gPlegar { margin-left: 0; } .gm { margin-left: 6px; } }
+  @media (prefers-reduced-motion: reduce) { .gq > summary::before, .gm > summary::before { transition: none; } }
 </style>
 </head>
 <body data-client={CLIENT}>
@@ -623,6 +643,14 @@ body[data-view=normas] .fab{display:none}
       <div class="hc"><span class="lbl">IVA que recuperas</span><b class="num" id="gIva" style="color:var(--ok)">0 €</b><span class="sub">Se resta del IVA a pagar (303)</span></div>
       <div class="hc"><span class="lbl">Te ahorras en la renta (aprox.)</span><b class="num" id="gAhorro" style="color:var(--ok)">0 €</b><span class="sub">Al restar estos gastos de lo que ganas</span></div>
     </div>
+    <div class="gbar">
+      <label>Ejercicio<select id="gAnio"></select></label>
+      <label class="gbus">Buscar<input id="gBus" type="search" placeholder="Concepto, concierto, notas…" /></label>
+      <label>Tipo<select id="gFil"><option value="">Todos</option></select></label>
+      <label>Mostrar<select id="gEst"><option value="">Todos</option><option value="sinfac">Les falta la factura</option><option value="con">De un concierto</option><option value="gen">Generales</option></select></label>
+      <button type="button" class="btn3 sm" id="gPlegar">Plegar todo</button>
+    </div>
+    <p class="sub" id="gRes" hidden></p>
     <div class="list" id="gLista"></div>
   </div>
   <div class="view" data-view="perfil" hidden>
@@ -1519,14 +1547,59 @@ const gastosDe = (id: string) => (state.gastos || []).filter((g: any) => g.contr
 /* ---------- gastos ---------- */
 const CATS: [string, string, number][] = [['clases', 'Clases, repertorista o pianista', 21], ['agencia', 'Comisión de la agencia', 21], ['viajes', 'Viajes y transporte', 10], ['alojamiento', 'Alojamiento y comidas de trabajo', 10], ['vestuario', 'Vestuario y maquillaje de escena', 21], ['partituras', 'Partituras y material', 4], ['promocion', 'Fotos, vídeos, web y promoción', 21], ['gestoria', 'Gestoría y asesoría', 21], ['telefono', 'Teléfono e internet', 21], ['autonomos', 'Cuota de autónomos', 0], ['otros', 'Otros', 21]];
 const catTxt = (v: string) => (CATS.find(c => c[0] === v) || CATS[CATS.length - 1])[1];
+const gAbiertos = new Set<string>(), gPlegados = new Set<string>();
 function gastos(y: number) {
   const h = hacienda(y), NA = netoAnual(y);
   let tot = 0, iva = 0; h.gas.forEach((x: any) => { const k = calcG(x); tot += k.total; iva += k.ivaDed; });
   $('#gTot').textContent = eur0(tot); $('#gN').textContent = `${h.gas.length} gasto${h.gas.length === 1 ? '' : 's'} en ${y}`;
   $('#gIva').textContent = eur0(iva); $('#gAhorro').textContent = eur0(NA.ahorro);
+  // Barra: ejercicio (el mismo año que arriba), búsqueda y filtros
+  const GA = $('#gAnio') as HTMLSelectElement; GA.innerHTML = ($('#anio') as HTMLSelectElement).innerHTML; GA.value = String(y);
+  const GF = $('#gFil') as HTMLSelectElement; if (GF.options.length <= 1) CATS.forEach(([v, t]) => GF.add(new Option(t, v)));
+  const q = (($('#gBus') as HTMLInputElement).value || '').trim().toLowerCase(), fc = GF.value, fe = ($('#gEst') as HTMLSelectElement).value;
+  const filtrando = !!(q || fc || fe);
+  const vis = h.gas.filter((x: any) => {
+    const con = state.contratos.find((c: any) => c.id === x.contratoId);
+    if (q && !`${x.concepto} ${catTxt(x.categoria)} ${x.notas || ''} ${con?.titulo || ''} ${con?.cliente || ''}`.toLowerCase().includes(q)) return false;
+    if (fc && x.categoria !== fc) return false;
+    if (fe === 'sinfac' && /^https:\/\//.test(x.facturaUrl || '')) return false;
+    if (fe === 'con' && !con) return false;
+    if (fe === 'gen' && con) return false;
+    return true;
+  });
+  const R = $('#gRes'); R.hidden = !filtrando;
+  if (filtrando) R.textContent = `${vis.length} de ${h.gas.length} gastos, ${eur(vis.reduce((t: number, x: any) => t + calcG(x).total, 0))} en total.`;
   const L = $('#gLista'); L.replaceChildren();
-  if (!h.gas.length) { const e = document.createElement('div'); e.className = 'empty panel'; e.textContent = 'Aún no hay gastos este año. Clases, viajes, vestuario, partituras… todo lo que pagas por tu trabajo cuenta.'; L.append(e); return; }
-  [...h.gas].sort((a: any, b: any) => String(b.fecha).localeCompare(String(a.fecha))).forEach((x: any) => {
+  if (!h.gas.length || !vis.length) { const e = document.createElement('div'); e.className = 'empty panel'; e.textContent = h.gas.length ? 'Ningún gasto coincide con la búsqueda o los filtros.' : `Aún no hay gastos en ${y}. Clases, viajes, vestuario, partituras… todo lo que pagas por tu trabajo cuenta.`; L.append(e); return; }
+  // Agrupados por trimestre y mes, lo más reciente arriba. Se recuerda lo que has plegado.
+  const ord = [...vis].sort((a: any, b: any) => String(b.fecha).localeCompare(String(a.fecha)));
+  const yAct = y === hoy.getFullYear(), mesHoy = hoyStr.slice(0, 7);
+  const recienteQ = trim(ord[0].fecha), recienteM = String(ord[0].fecha).slice(0, 7);
+  const grupo = (cls: string, key: string, tit: string, items: any[], defAbierto: boolean, extra = '') => {
+    const d = document.createElement('details'); d.className = cls; d.dataset.k = key;
+    d.open = filtrando || (gPlegados.has(key) ? false : gAbiertos.has(key) ? true : defAbierto);
+    d.addEventListener('toggle', () => { if (d.open) { gAbiertos.add(key); gPlegados.delete(key); } else { gPlegados.add(key); gAbiertos.delete(key); } });
+    const t = items.reduce((s: number, x: any) => s + calcG(x).total, 0);
+    const sm = document.createElement('summary'); sm.innerHTML = '<span class="gt"><b></b><span class="sub"></span></span><b class="num"></b>';
+    sm.querySelector('b')!.textContent = tit; sm.querySelector('.sub')!.textContent = `${extra}${items.length} gasto${items.length === 1 ? '' : 's'}`; sm.querySelector('.num')!.textContent = eur(t);
+    d.append(sm); return d;
+  };
+  const QN = ['1.er trimestre', '2.º trimestre', '3.er trimestre', '4.º trimestre'], QM = ['Enero a marzo', 'Abril a junio', 'Julio a septiembre', 'Octubre a diciembre'];
+  [3, 2, 1, 0].forEach(qi => {
+    const enQ = ord.filter((x: any) => trim(x.fecha) === qi); if (!enQ.length) return;
+    const dq = grupo('gq', `${y}-T${qi}`, QN[qi], enQ, yAct ? qi === trim(hoyStr) || qi === recienteQ : qi === recienteQ, `${QM[qi]}, `);
+    const meses = [...new Set(enQ.map((x: any) => String(x.fecha).slice(0, 7)))];
+    meses.forEach(m => {
+      const enM = enQ.filter((x: any) => String(x.fecha).startsWith(m));
+      const nm = MLARGO[+m.slice(5, 7) - 1]; const dm = grupo('gm', m, nm[0].toUpperCase() + nm.slice(1), enM, m === mesHoy || m === recienteM);
+      const box = document.createElement('div'); box.className = 'list'; enM.forEach((x: any) => box.append(itemGasto(x))); dm.append(box); dq.append(dm);
+    });
+    L.append(dq);
+  });
+  $('#gPlegar').textContent = L.querySelector('details:not([open])') ? 'Desplegar todo' : 'Plegar todo';
+}
+function itemGasto(x: any) {
+  {
     const k = calcG(x), el = document.createElement('article'); el.className = 'item';
     el.innerHTML = '<div><h3></h3><div class="meta"></div></div><div class="neto"><span class="lbl">Total</span><b class="num" style="color:var(--ink)"></b></div><div class="row"></div>';
     el.querySelector('h3')!.textContent = x.concepto;
@@ -1537,9 +1610,16 @@ function gastos(y: number) {
     if (x.facturaUrl && /^https:\/\//.test(x.facturaUrl)) { const a = document.createElement('a'); a.href = x.facturaUrl; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Ver factura'; row.append(a); }
     else { const s2 = document.createElement('span'); s2.className = 'pill pend'; s2.textContent = 'Falta la factura'; row.append(s2); }
     const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Editar'; b.onclick = () => abrirGasto(x); row.append(b);
-    L.append(el);
-  });
+    return el;
+  }
 }
+const repintaG = () => gastos(+$('#anio').value);
+$('#gBus').addEventListener('input', repintaG); $('#gFil').addEventListener('change', repintaG); $('#gEst').addEventListener('change', repintaG);
+$('#gAnio').addEventListener('change', () => { const a = $('#anio') as HTMLSelectElement; a.value = ($('#gAnio') as HTMLSelectElement).value; a.dispatchEvent(new Event('change')); });
+$('#gPlegar').onclick = () => {
+  const ds = [...$('#gLista').querySelectorAll('details')] as HTMLDetailsElement[], abrir2 = ds.some(d => !d.open);
+  ds.forEach(d => { d.open = abrir2; }); $('#gPlegar').textContent = abrir2 ? 'Plegar todo' : 'Desplegar todo';
+};
 const FG = $('#formG'); let gastoId: string | null = null;
 const TXT_DROP = 'Arrastra aquí la factura o toca para elegirla (PDF o foto)';
 function nuevaLinea(d: any = {}) {
