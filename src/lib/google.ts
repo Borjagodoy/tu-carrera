@@ -5,7 +5,7 @@
  */
 const SCOPE = 'openid email profile https://www.googleapis.com/auth/drive.file';
 const NOMBRE = 'Gestión de carrera';
-const CAB = ['id', 'creado', 'titulo', 'cliente', 'fecha', 'importe', 'agenciaPct', 'ivaPct', 'retencionPct', 'pdfUrl', 'pdfId', 'notas', 'fechaConcierto', 'ciudad', 'alojamiento', 'desplazamiento', 'cobrado', 'fechaCobro', 'tipo', 'repertorio', 'debut', 'clienteNif', 'clienteDir', 'clienteEmail', 'facNum', 'facUrl', 'facId', 'modalidad', 'ssPct', 'diasCot', 'nominas'];
+const CAB = ['id', 'creado', 'titulo', 'cliente', 'fecha', 'importe', 'agenciaPct', 'ivaPct', 'retencionPct', 'pdfUrl', 'pdfId', 'notas', 'fechaConcierto', 'ciudad', 'alojamiento', 'desplazamiento', 'cobrado', 'fechaCobro', 'tipo', 'repertorio', 'debut', 'clienteNif', 'clienteDir', 'clienteEmail', 'facNum', 'facUrl', 'facId', 'modalidad', 'ssPct', 'diasCot', 'nominas', 'ensayoIni', 'ensayoFin', 'calendario', 'calIds'];
 export const CAB_GASTO = ['id', 'fecha', 'concepto', 'categoria', 'base', 'ivaPct', 'deduciblePct', 'contratoId', 'facturaUrl', 'facturaId', 'notas', 'irpfPct'];
 export const CAB_VIAJE = ['contratoId', 'alojEstado', 'hotel', 'direccion', 'entrada', 'salida', 'alojLocalizador', 'alojPrecio', 'alojPaga', 'transEstado', 'transTipo', 'ida', 'vuelta', 'transLocalizador', 'transPrecio', 'transPaga', 'notas'];
 export const AJUSTES_DEF: Record<string, number | string> = { ivaPct: 10, retencionPct: 15, irpfEstimadoPct: 15, ivaAgenciaPct: 21, agenciaPct: 10, pago130Pct: 20, modelo130: 'auto', metaConciertos: 0, metaIngresos: 0, metaDebuts: 0, fNombre: '', fNif: '', fDir: '', fEmail: '', fIban: '', repDeseos: '', pNombre: '', pVoz: '', pCiudad: '', pTel: '', pWeb: '', agenciaNombre: '' };
@@ -33,8 +33,13 @@ function cargaGis(): Promise<void> {
 let codeClient: any = null;
 let servidor = true; // false si las funciones /api/auth no están configuradas: se usa el modo antiguo
 const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
-function guarda(t: string, exp: number) {
+/** Calendario: permiso aparte, solo se pide cuando la artista marca «Añadir a mi calendario». */
+const CAL_SCOPE = 'https://www.googleapis.com/auth/calendar.events';
+let calClient: any = null, calTok = '', calCad = 0;
+let calOk: (() => void) | null = null, calKo: ((e: Error) => void) | null = null;
+function guarda(t: string, exp: number, scope = '') {
   token = t; caduca = Date.now() + (exp - 60) * 1000;
+  if (String(scope).split(' ').includes(CAL_SCOPE)) { calTok = t; calCad = caduca; }
   try { localStorage.setItem('mar-gtok', JSON.stringify({ t, exp: caduca })); } catch {}
 }
 async function post(url: string, body?: any) {
@@ -54,7 +59,7 @@ export async function iniciar(clientId: string) {
     callback: (r: any) => {
       if (r.error) { pendingErr?.(new Error(r.error)); return; }
       if (!oauth2.hasGrantedAllScopes(r, DRIVE_SCOPE)) { pendingErr?.(new Error('SIN_PERMISO_DRIVE')); return; }
-      guarda(r.access_token, r.expires_in); pending?.(token);
+      guarda(r.access_token, r.expires_in, r.scope); pending?.(token);
     },
     error_callback: (e: any) => pendingErr?.(new Error(e?.type || 'login')),
   });
@@ -65,7 +70,7 @@ export async function iniciar(clientId: string) {
       if (!oauth2.hasGrantedAllScopes(r, DRIVE_SCOPE)) { pendingErr?.(new Error('SIN_PERMISO_DRIVE')); return; }
       try {
         const j = await post('/api/auth/login', { code: r.code });
-        guarda(j.access_token, j.expires_in);
+        guarda(j.access_token, j.expires_in, j.scope);
         // Google solo da el permiso de larga duración la primera vez: si falta, se pide otra vez el consentimiento.
         if (j.sinRefresh && !sessionStorage.getItem('tc-reconsent')) { sessionStorage.setItem('tc-reconsent', '1'); codeClient.requestCode({ prompt: 'consent' }); return; }
         pending?.(token);
@@ -76,6 +81,17 @@ export async function iniciar(clientId: string) {
     },
     error_callback: (e: any) => pendingErr?.(new Error(e?.type || 'login')),
   });
+  calClient = oauth2.initTokenClient({
+    client_id: clientId, scope: CAL_SCOPE, include_granted_scopes: true,
+    callback: (r: any) => {
+      if (r.error || !oauth2.hasGrantedAllScopes(r, CAL_SCOPE)) { calKo?.(new Error('SIN_PERMISO_CALENDARIO')); return; }
+      calTok = r.access_token; calCad = Date.now() + (r.expires_in - 60) * 1000;
+      try { localStorage.setItem('tc-cal', JSON.stringify({ t: calTok, exp: calCad })); } catch {}
+      calOk?.();
+    },
+    error_callback: () => calKo?.(new Error('SIN_PERMISO_CALENDARIO')),
+  });
+  try { const c = JSON.parse(localStorage.getItem('tc-cal') || 'null'); if (c && c.exp > Date.now()) { calTok = c.t; calCad = c.exp; } } catch {}
   try { const c = JSON.parse(localStorage.getItem('mar-gtok') || 'null'); if (c && c.exp > Date.now()) { token = c.t; caduca = c.exp; } } catch {}
 }
 
@@ -94,7 +110,7 @@ export const conectado = () => !!token;
 async function renovar(): Promise<string> {
   const j = await post('/api/auth/refresh');
   if (!tieneDrive(j.scope)) throw new Error('SIN_PERMISO_DRIVE');
-  guarda(j.access_token, j.expires_in); return token;
+  guarda(j.access_token, j.expires_in, j.scope); return token;
 }
 
 /** Datos de la cuenta con la que ha entrado (nombre, correo, foto). */
@@ -123,7 +139,8 @@ export async function loginSilencioso(): Promise<string> {
 export function salir() {
   try { fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {}); } catch {}
   try { (window as any).google?.accounts?.oauth2?.revoke(token, () => {}); } catch {}
-  try { localStorage.removeItem('mar-gtok'); sessionStorage.removeItem('mar-gtok'); localStorage.removeItem('mar-email'); } catch {}
+  try { localStorage.removeItem('mar-gtok'); sessionStorage.removeItem('mar-gtok'); localStorage.removeItem('mar-email'); localStorage.removeItem('tc-cal'); } catch {}
+  calTok = ''; calCad = 0;
   token = ''; ids = null;
 }
 
@@ -275,7 +292,7 @@ export async function saveContract(c: any, file?: File | null, facFile?: File | 
     n.url = up.pdfUrl; n.fileId = up.pdfId;
   }
   const fila = [id, prev[1] || new Date().toISOString(), c.titulo || '', c.cliente || '', c.fecha || '', Number(c.importe) || 0, Number(c.agenciaPct) || 0,
-    Number(c.ivaPct) || 0, Number(c.retencionPct) || 0, pdfUrl, pdfId, c.notas || '', c.fechaConcierto || '', c.ciudad || '', c.alojamiento || 'no', c.desplazamiento || 'no', c.cobrado || 'no', c.fechaCobro || '', c.tipo || '', c.repertorio || '', c.debut || 'no', c.clienteNif || '', c.clienteDir || '', c.clienteEmail || '', c.facNum || prev[24] || '', c.facUrl || prev[25] || '', c.facId || prev[26] || '', c.modalidad || 'factura', c.ssPct ?? '', c.diasCot ?? '', noms.length ? JSON.stringify(noms) : ''];
+    Number(c.ivaPct) || 0, Number(c.retencionPct) || 0, pdfUrl, pdfId, c.notas || '', c.fechaConcierto || '', c.ciudad || '', c.alojamiento || 'no', c.desplazamiento || 'no', c.cobrado || 'no', c.fechaCobro || '', c.tipo || '', c.repertorio || '', c.debut || 'no', c.clienteNif || '', c.clienteDir || '', c.clienteEmail || '', c.facNum || prev[24] || '', c.facUrl || prev[25] || '', c.facId || prev[26] || '', c.modalidad || 'factura', c.ssPct ?? '', c.diasCot ?? '', noms.length ? JSON.stringify(noms) : '', c.ensayoIni || '', c.ensayoFin || '', c.calendario || 'no', c.calIds || ''];
   const n = idx > 0 ? idx + 1 : Math.max(filas.length, 1) + 1;
   await escribir(`Contratos!A${n}:${col(CAB.length)}${n}`, [fila]);
   return getData();
@@ -330,4 +347,47 @@ export async function descargar(id: string): Promise<Blob> {
   if (r.status === 401) { caduca = 0; await asegura(); r = await fetch(`${DRIVE}/${id}?alt=media`, { headers: { Authorization: `Bearer ${token}` } }); }
   if (!r.ok) throw new Error('No se pudo descargar un archivo de Drive');
   return r.blob();
+}
+
+/* ---------- Google Calendar ---------- */
+export const calListo = () => !!calTok && Date.now() < calCad;
+/** Pide (o renueva) el permiso del calendario. Llamar dentro del clic: Google abre una ventana. */
+export function permisoCalendario(): Promise<void> {
+  if (calListo()) return Promise.resolve();
+  return new Promise((ok, ko) => {
+    calOk = ok; calKo = ko;
+    let hint = ''; try { hint = localStorage.getItem('mar-email') || ''; } catch {}
+    calClient.requestAccessToken({ prompt: '', login_hint: hint || undefined });
+  });
+}
+const CAL = 'https://www.googleapis.com/calendar/v3/calendars/primary/events';
+async function gc(url: string, method = 'GET', body?: any): Promise<any> {
+  if (!calListo()) throw new Error('SIN_PERMISO_CALENDARIO');
+  const r = await fetch(url, { method, headers: { Authorization: `Bearer ${calTok}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  if (r.status === 404 || r.status === 410) return null;
+  if (!r.ok) { const t = await r.text(); throw new Error(`Google ${r.status}: ${t.slice(0, 160)}`); }
+  return r.status === 204 ? null : r.json();
+}
+const masDia = (f: string, n = 1) => { const d = new Date(f + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+/** Crea, actualiza o quita el concierto y la semana de ensayos en el calendario principal.
+ *  Devuelve los ids de los eventos ('' si ya no hay ninguno). */
+export async function sincronizaCalendario(c: any): Promise<string> {
+  let prev: any = {}; try { prev = JSON.parse(c.calIds || '{}') || {}; } catch {}
+  const quiere = c.calendario === 'si', dia = c.fechaConcierto || c.fecha;
+  const det = [c.cliente, c.repertorio, 'Creado desde Tu carrera'].filter(Boolean).join('\n');
+  const evs: Record<string, any> = {};
+  if (quiere && dia) evs.c = { summary: `🎶 ${c.titulo}`, location: c.ciudad || '', description: det, start: { date: dia }, end: { date: masDia(dia) }, transparency: 'opaque' };
+  if (quiere && c.ensayoIni) {
+    const fin = c.ensayoFin && c.ensayoFin >= c.ensayoIni ? c.ensayoFin : c.ensayoIni;
+    evs.e = { summary: `Ensayos · ${c.titulo}`, location: c.ciudad || '', description: det, start: { date: c.ensayoIni }, end: { date: masDia(fin) }, transparency: 'opaque' };
+  }
+  const out: Record<string, string> = {};
+  for (const k of ['c', 'e']) {
+    const id = prev[k], ev = evs[k];
+    if (ev) {
+      const r = (id && await gc(`${CAL}/${encodeURIComponent(id)}`, 'PUT', ev)) || await gc(CAL, 'POST', ev);
+      if (r?.id) out[k] = r.id;
+    } else if (id) await gc(`${CAL}/${encodeURIComponent(id)}`, 'DELETE');
+  }
+  return Object.keys(out).length ? JSON.stringify(out) : '';
 }

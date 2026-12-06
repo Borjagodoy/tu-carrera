@@ -775,6 +775,13 @@ body[data-view=normas] .fab{display:none}
               <label class="tg full"><input type="checkbox" name="debut" /><span class="sw"></span><span><b>Es un debut</b><small>Un papel, un teatro o un país nuevo para ti</small></span></label>
             </div>
           </details>
+          <details class="full opts" id="ensOpt"><summary>¿Tienes semana de ensayos?</summary>
+            <div class="fields" style="margin-top:10px">
+              <label>Primer día de ensayo<input name="ensayoIni" type="date" /></label>
+              <label>Último día de ensayo<input name="ensayoFin" type="date" /></label>
+            </div>
+          </details>
+          <label class="tg full"><input type="checkbox" name="calendario" /><span class="sw"></span><span><b>Añadirlo a mi calendario</b><small id="calTxt">El concierto y los ensayos aparecerán en tu Google Calendar</small></span></label>
         </div>
         <h4 class="step"><span>2</span>El dinero</h4>
         <fieldset class="modo full"><legend>¿Cómo te pagan?</legend>
@@ -2065,13 +2072,27 @@ function gcalUrl(c: any) {
   const det = [c.cliente, c.repertorio, 'Creado desde Tu carrera'].filter(Boolean).join('\n');
   return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent('🎶 ' + c.titulo)}&dates=${d8(dCon(c))}/${d8(dCon(c), 1)}&location=${encodeURIComponent(c.ciudad || '')}&details=${encodeURIComponent(det)}`;
 }
-$('#icsBtn').onclick = () => {
-  const esc2 = (t: string) => String(t || '').replace(/[\;,]/g, m => '\\' + m).replace(/\n/g, '\\n');
+const esc2 = (t: string) => String(t || '').replace(/[\;,]/g, m => '\\' + m).replace(/\n/g, '\\n');
+/** Eventos .ics de un contrato: el concierto y, si la hay, la semana de ensayos. */
+function icsDe(c: any): string[] {
   const ev: string[] = [];
-  state.contratos.forEach((c: any) => { if (!dCon(c)) return; ev.push('BEGIN:VEVENT', `UID:${c.id}@tu-carrera`, `DTSTAMP:${d8(hoyStr)}T000000Z`, `DTSTART;VALUE=DATE:${d8(dCon(c))}`, `DTEND;VALUE=DATE:${d8(dCon(c), 1)}`, `SUMMARY:${esc2('🎶 ' + c.titulo)}`, `LOCATION:${esc2(c.ciudad)}`, `DESCRIPTION:${esc2([c.cliente, c.repertorio].filter(Boolean).join(', '))}`, 'END:VEVENT'); });
+  if (dCon(c)) ev.push('BEGIN:VEVENT', `UID:${c.id}@tu-carrera`, `DTSTAMP:${d8(hoyStr)}T000000Z`, `DTSTART;VALUE=DATE:${d8(dCon(c))}`, `DTEND;VALUE=DATE:${d8(dCon(c), 1)}`, `SUMMARY:${esc2('🎶 ' + c.titulo)}`, `LOCATION:${esc2(c.ciudad)}`, `DESCRIPTION:${esc2([c.cliente, c.repertorio].filter(Boolean).join(', '))}`, 'END:VEVENT');
+  if (c.ensayoIni) ev.push('BEGIN:VEVENT', `UID:${c.id}-ensayos@tu-carrera`, `DTSTAMP:${d8(hoyStr)}T000000Z`, `DTSTART;VALUE=DATE:${d8(c.ensayoIni)}`, `DTEND;VALUE=DATE:${d8(c.ensayoFin || c.ensayoIni, 1)}`, `SUMMARY:${esc2('Ensayos · ' + c.titulo)}`, `LOCATION:${esc2(c.ciudad)}`, 'END:VEVENT');
+  return ev;
+}
+function descargaIcs(cs: any[], nombreF: string, extra: string[] = []) {
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Tu carrera//ES', 'CALSCALE:GREGORIAN', ...cs.flatMap(icsDe), ...extra, 'END:VCALENDAR'].join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = nombreF; document.body.append(a); a.click(); a.remove();
+}
+function calError(m: string) {
+  if (/SIN_PERMISO_CALENDARIO/.test(m)) return 'No se añadió al calendario: hace falta que aceptes el permiso de Google Calendar.';
+  if (/has not been used|SERVICE_DISABLED|is disabled/i.test(m)) return 'No se añadió al calendario: falta activar la API de Google Calendar en Google Cloud.';
+  return 'No se pudo añadir al calendario. Vuelve a guardarlo para intentarlo.';
+}
+$('#icsBtn').onclick = () => {
+  const ev: string[] = [];
   [hoy.getFullYear() - 1, hoy.getFullYear()].forEach(yy => plazos(yy).forEach((p, i) => { const f = ymd(p.fecha); ev.push('BEGIN:VEVENT', `UID:hacienda-${yy}-${i}@tu-carrera`, `DTSTAMP:${d8(hoyStr)}T000000Z`, `DTSTART;VALUE=DATE:${d8(f)}`, `DTEND;VALUE=DATE:${d8(f, 1)}`, `SUMMARY:${esc2(`Último día: IVA e IRPF T${i + 1} ${yy}`)}`, 'BEGIN:VALARM', 'TRIGGER:-P5D', 'ACTION:DISPLAY', 'DESCRIPTION:Pagar a Hacienda', 'END:VALARM', 'END:VEVENT'); }));
-  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Tu carrera//ES', 'CALSCALE:GREGORIAN', ...ev, 'END:VCALENDAR'].join('\r\n');
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = 'mis-conciertos.ics'; document.body.append(a); a.click(); a.remove();
+  descargaIcs(state.contratos, 'mis-conciertos.ics', ev);
   toast('Calendario descargado: ábrelo para añadirlo a tu móvil o a Google Calendar');
 };
 
@@ -2103,7 +2124,7 @@ FP.addEventListener('submit', async (e: Event) => {
 const F = $('#form');
 function vals() {
   const d: any = Object.fromEntries(new FormData(F) as any); const nom = d.modalidad === 'nomina';
-  const r: any = { ...d, modalidad: nom ? 'nomina' : 'factura', alojamiento: d.alojamiento ? 'si' : 'no', desplazamiento: d.desplazamiento ? 'si' : 'no', cobrado: d.cobrado ? 'si' : 'no', debut: d.debut ? 'si' : 'no', importe: +d.importe || 0, agenciaPct: +d.agenciaPct || 0, ivaPct: nom ? 0 : +d.ivaPct, retencionPct: nom ? (d.retNom === '' ? 2 : +d.retNom) : +d.retencionPct, ssPct: nom ? (d.ssPct === '' ? SS_NOM : +d.ssPct) : '', diasCot: nom && d.diasCot !== '' ? +d.diasCot : '', nominas: nom ? leeNoms() : [] };
+  const r: any = { ...d, modalidad: nom ? 'nomina' : 'factura', alojamiento: d.alojamiento ? 'si' : 'no', desplazamiento: d.desplazamiento ? 'si' : 'no', cobrado: d.cobrado ? 'si' : 'no', debut: d.debut ? 'si' : 'no', calendario: d.calendario ? 'si' : 'no', ensayoFin: d.ensayoIni ? (d.ensayoFin && d.ensayoFin >= d.ensayoIni ? d.ensayoFin : d.ensayoIni) : '', importe: +d.importe || 0, agenciaPct: +d.agenciaPct || 0, ivaPct: nom ? 0 : +d.ivaPct, retencionPct: nom ? (d.retNom === '' ? 2 : +d.retNom) : +d.retencionPct, ssPct: nom ? (d.ssPct === '' ? SS_NOM : +d.ssPct) : '', diasCot: nom && d.diasCot !== '' ? +d.diasCot : '', nominas: nom ? leeNoms() : [] };
   delete r.retNom; return r;
 }
 function pintaCalc() {
@@ -2124,6 +2145,11 @@ function pintaCalc() {
   $('#calcPct').textContent = k.base ? `De cada 100 € ${k.nomina ? 'brutos' : 'del caché'}, ${Math.round(k.neto / k.base * 100)} son para ti.` : 'Escribe el caché y verás cuánto te queda.';
 }
 F.addEventListener('input', pintaCalc);
+F.elements.ensayoIni.addEventListener('change', () => {
+  const ini = F.elements.ensayoIni.value, fin = F.elements.ensayoFin as HTMLInputElement, con = F.elements.fechaConcierto.value;
+  fin.min = ini || '';
+  if (ini && (!fin.value || fin.value < ini)) { const d = new Date(ini + 'T12:00:00'); d.setDate(d.getDate() + 6); let f = ymd(d); if (con && con > ini && con <= f) { const c2 = new Date(con + 'T12:00:00'); c2.setDate(c2.getDate() - 1); f = ymd(c2); } fin.value = f; }
+});
 F.elements.fechaConcierto.addEventListener('change', () => { if (!editId) F.elements.fecha.value = F.elements.fechaConcierto.value; });
 const dropEl = $('#drop');
 ['dragenter', 'dragover'].forEach(ev => dropEl.addEventListener(ev, (e: Event) => { e.preventDefault(); dropEl.classList.add('on'); }));
@@ -2240,7 +2266,10 @@ function abrir(c: any = null) {
   F.reset(); editId = c ? c.id : null; tocadosC.clear(); ocrC++; F.querySelectorAll('.auto').forEach(x => x.classList.remove('auto'));
   const a = state.ajustes, d = c || { fecha: hoyStr, agenciaPct: a.agenciaPct, ivaPct: a.ivaPct, retencionPct: a.retencionPct };
   F.elements.alojamiento.checked = d.alojamiento === 'si'; F.elements.desplazamiento.checked = d.desplazamiento === 'si'; F.elements.cobrado.checked = d.cobrado === 'si'; F.elements.debut.checked = d.debut === 'si';
-  ['titulo', 'cliente', 'ciudad', 'tipo', 'repertorio', 'fechaConcierto', 'fecha', 'importe', 'agenciaPct', 'ivaPct', 'retencionPct', 'notas', 'diasCot'].forEach(k => { if (d[k] !== undefined) F.elements[k].value = d[k]; });
+  F.elements.calendario.checked = c ? c.calendario === 'si' : localStorage.getItem('tc-calendario') === 'si';
+  ($('#ensOpt') as HTMLDetailsElement).open = !!d.ensayoIni;
+  ['titulo', 'cliente', 'ciudad', 'tipo', 'repertorio', 'fechaConcierto', 'fecha', 'importe', 'agenciaPct', 'ivaPct', 'retencionPct', 'notas', 'diasCot', 'ensayoIni', 'ensayoFin'].forEach(k => { if (d[k] !== undefined) F.elements[k].value = d[k]; });
+  F.elements.ensayoFin.min = F.elements.ensayoIni.value || '';
   const nomC = esNom(d); (F.querySelector(`input[name=modalidad][value=${nomC ? 'nomina' : 'factura'}]`) as HTMLInputElement).checked = true;
   F.elements.retNom.value = nomC ? d.retencionPct : 2; F.elements.ssPct.value = nomC && d.ssPct !== '' && d.ssPct !== undefined ? d.ssPct : SS_NOM;
   if (!nomC) { if (!['10', '21', '0'].includes(String(F.elements.ivaPct.value))) F.elements.ivaPct.value = a.ivaPct; }
@@ -2269,6 +2298,12 @@ F.addEventListener('submit', async (e: Event) => {
   e.preventDefault();
   if (!F.reportValidity()) return;
   const v: any = vals(); delete v.pdf; delete v.facFile; v.id = editId || undefined;
+  try { localStorage.setItem('tc-calendario', v.calendario); } catch {}
+  // El permiso del calendario se pide ya, dentro del clic, porque Google abre una ventana.
+  const prevCal = state.contratos.find((c: any) => c.id === editId);
+  const usaCal = !DEMO && (v.calendario === 'si' || !!prevCal?.calIds);
+  const pCal: Promise<void> | null = usaCal ? G.permisoCalendario() : null;
+  pCal?.catch(() => {});
   const nomFiles: (File | null)[] = v.modalidad === 'nomina' ? [...NL.querySelectorAll('.nrow')].filter((fs: any) => { const b = +(fs.querySelector('[data-n=bruto]') as HTMLInputElement).value; return b > 0 || fs._prev.url || (fs.querySelector('[data-n=fecha]') as HTMLInputElement).value; }).map((fs: any) => (fs.querySelector('input[type=file]') as HTMLInputElement).files?.[0] || null) : [];
   const facFile: File | undefined = F.elements.facFile.files[0];
   const facNum = String(v.facNumPrev || '').trim(); delete v.facNumPrev;
@@ -2284,10 +2319,17 @@ F.addEventListener('submit', async (e: Event) => {
       state.contratos = editId ? state.contratos.map((x: any) => x.id === editId ? c : x) : [...state.contratos, c];
       demoSave(); render();
     } else {
+      let avisoCal = '';
+      if (pCal) {
+        try { await pCal; v.calIds = await G.sincronizaCalendario({ ...(prevC || {}), ...v }); }
+        catch (ec: any) { v.calIds = prevC?.calIds || ''; avisoCal = calError(ec.message); }
+      }
       setData(await api('saveContract', { contrato: { ...(prevC || {}), ...v }, file: file || null, facFile: facFile || null, nomFiles }));
+      if (avisoCal) { $('#dlg').close(); toast('Contrato guardado. ' + avisoCal); $('#anio').value = String(v.fecha).slice(0, 4); render(); return; }
     }
     $('#anio').value = String(v.fecha).slice(0, 4); render();
-    $('#dlg').close(); toast('Contrato guardado');
+    if (DEMO && v.calendario === 'si') descargaIcs([{ ...v, id: editId || 'nuevo' }], 'concierto.ics');
+    $('#dlg').close(); toast(v.calendario === 'si' ? (DEMO ? 'Contrato guardado. Abre el archivo descargado para pasarlo a tu calendario' : 'Contrato guardado y añadido a tu calendario') : 'Contrato guardado');
   } catch (err: any) { toast('No se pudo guardar: ' + err.message); }
   finally { btn.disabled = false; btn.textContent = 'Guardar contrato'; }
 });
@@ -2297,7 +2339,10 @@ $('#borrar').onclick = async () => {
   const b = $('#borrar');
   if (!borrarArmado) { borrarArmado = true; b.textContent = '¿Seguro? Pulsa otra vez'; setTimeout(() => { borrarArmado = false; b.textContent = 'Borrar'; }, 4000); return; }
   borrarArmado = false; b.textContent = 'Borrar';
+  const cb = state.contratos.find((c: any) => c.id === editId);
+  const pCalB = !DEMO && cb?.calIds ? G.permisoCalendario() : null; pCalB?.catch(() => {});
   try {
+    if (pCalB) { try { await pCalB; await G.sincronizaCalendario({ ...cb, calendario: 'no' }); } catch {} }
     if (DEMO) { state.contratos = state.contratos.filter((c: any) => c.id !== editId); demoSave(); render(); }
     else setData(await api('deleteContract', { id: editId }));
     $('#dlg').close(); toast('Contrato borrado (el PDF sigue en Drive)');
