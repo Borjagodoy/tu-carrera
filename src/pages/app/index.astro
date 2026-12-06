@@ -596,9 +596,15 @@ body[data-view=normas] .fab{display:none}
   <div class="listh"><h2>Contratos</h2>
     <div class="acts2">
       <div class="seg" role="tablist" aria-label="Vista"><button type="button" role="tab" id="vLista" aria-selected="true">Lista</button><button type="button" role="tab" id="vCal" aria-selected="false">Calendario</button></div>
-      <input id="buscar" type="search" placeholder="Buscar…" aria-label="Buscar" />
     </div>
   </div>
+  <div class="gbar" id="cBar">
+    <label class="gbus">Buscar<input id="buscar" type="search" placeholder="Concierto, teatro, ciudad…" /></label>
+    <label>Mostrar<select id="cEst"><option value="">Todos</option><option value="fut">Próximos</option><option value="pas">Ya hechos</option><option value="sincob">Sin cobrar</option><option value="sinfac">Sin factura</option></select></label>
+    <label>Mes<select id="cMes"><option value="">Todos</option></select></label>
+    <label>Orden<select id="cOrd"><option value="desc">Más recientes primero</option><option value="asc">Más antiguos primero</option></select></label>
+  </div>
+  <p class="sub" id="cRes" hidden></p>
   <div class="list" id="lista"></div>
   <section class="panel" id="calView" hidden aria-labelledby="mesTit">
     <div class="calh"><button type="button" class="nav" id="mesPrev" aria-label="Mes anterior">‹</button><h3 id="mesTit"></h3><button type="button" class="nav" id="mesNext" aria-label="Mes siguiente">›</button><button type="button" class="hoyb" id="mesHoy">Hoy</button><button type="button" class="ghost" id="icsBtn" style="min-height:44px">Pasar a mi calendario</button></div>
@@ -1169,10 +1175,27 @@ function pintaNominas(h: any) {
   B.append(d);
 }
 function lista(del: any[]) {
-  const q = ($('#buscar').value || '').toLowerCase();
-  const items = del.filter(c => !q || `${c.titulo} ${c.cliente} ${c.ciudad} ${c.repertorio} ${c.notas}`.toLowerCase().includes(q)).sort((x, z) => dCon(z).localeCompare(dCon(x)));
+  const q = ($('#buscar').value || '').trim().toLowerCase(), fe = ($('#cEst') as HTMLSelectElement).value, ord = ($('#cOrd') as HTMLSelectElement).value;
+  // Meses con contratos este año, en orden del calendario
+  const CM = $('#cMes') as HTMLSelectElement, mSel = CM.value;
+  const meses = [...new Set(del.map(c => dCon(c).slice(0, 7)).filter(m => /^\d{4}-\d{2}$/.test(m)))].sort();
+  CM.replaceChildren(new Option('Todos', '')); meses.forEach(m => { const nm = MLARGO[+m.slice(5, 7) - 1]; CM.add(new Option(nm[0].toUpperCase() + nm.slice(1), m)); });
+  CM.value = meses.includes(mSel) ? mSel : '';
+  const fm = CM.value, filtrando = !!(q || fe || fm);
+  const items = del.filter(c => {
+    if (q && !`${c.titulo} ${c.cliente} ${c.ciudad} ${c.repertorio} ${c.notas}`.toLowerCase().includes(q)) return false;
+    if (fm && !dCon(c).startsWith(fm)) return false;
+    const pas = dCon(c) <= hoyStr;
+    if (fe === 'fut' && pas) return false;
+    if (fe === 'pas' && !pas) return false;
+    if (fe === 'sincob' && (!pas || c.cobrado === 'si')) return false;
+    if (fe === 'sinfac' && (c.facNum || esNom(c))) return false;
+    return true;
+  }).sort((x, z) => ord === 'asc' ? dCon(x).localeCompare(dCon(z)) : dCon(z).localeCompare(dCon(x)));
+  const R = $('#cRes'); R.hidden = !filtrando;
+  if (filtrando) R.textContent = `${items.length} de ${del.length} contratos.`;
   const L = $('#lista'); L.replaceChildren();
-  if (!items.length) { const e = document.createElement('div'); e.className = 'empty panel'; e.textContent = q ? 'Ningún contrato coincide con la búsqueda.' : 'Aún no hay contratos este año. Pulsa «+ Añadir contrato» para crear el primero.'; L.append(e); return; }
+  if (!items.length) { const e = document.createElement('div'); e.className = 'empty panel'; e.textContent = filtrando ? 'Ningún contrato coincide con la búsqueda o los filtros.' : 'Aún no hay contratos este año. Pulsa «+ Añadir contrato» para crear el primero.'; L.append(e); return; }
   items.forEach(c => L.append(tarjetaContrato(c)));
 }
 const MES3 = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
@@ -1284,7 +1307,7 @@ const dCon = (c: any) => String(c.fechaConcierto || c.fecha || '');
 const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 function setVista(v: string) {
   vista = v; $('#vLista').setAttribute('aria-selected', String(v === 'lista')); $('#vCal').setAttribute('aria-selected', String(v === 'cal'));
-  $('#lista').hidden = v !== 'lista'; $('#calView').hidden = v !== 'cal'; $('#buscar').hidden = v !== 'lista';
+  $('#lista').hidden = v !== 'lista'; $('#calView').hidden = v !== 'cal'; $('#cBar').hidden = v !== 'lista'; $('#cRes').hidden = v !== 'lista' || !$('#cRes').textContent;
   try { localStorage.setItem('mar-vista', v); } catch {}
   if (v === 'cal') calendario();
 }
@@ -1613,6 +1636,10 @@ function itemGasto(x: any) {
     return el;
   }
 }
+const repintaC = () => lista(hacienda(+$('#anio').value).del);
+['#cEst', '#cMes'].forEach(s2 => $(s2).addEventListener('change', repintaC));
+$('#cOrd').addEventListener('change', () => { try { localStorage.setItem('tc-orden', ($('#cOrd') as HTMLSelectElement).value); } catch {} repintaC(); });
+try { const o = localStorage.getItem('tc-orden'); if (o === 'asc' || o === 'desc') ($('#cOrd') as HTMLSelectElement).value = o; } catch {}
 const repintaG = () => gastos(+$('#anio').value);
 $('#gBus').addEventListener('input', repintaG); $('#gFil').addEventListener('change', repintaG); $('#gEst').addEventListener('change', repintaG);
 $('#gAnio').addEventListener('change', () => { const a = $('#anio') as HTMLSelectElement; a.value = ($('#gAnio') as HTMLSelectElement).value; a.dispatchEvent(new Event('change')); });
