@@ -322,6 +322,53 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 .prepl li.on{color:var(--ink)}.prepl li.on::before{border-color:var(--wine);border-top-color:transparent;animation:sp 1s linear infinite}
 .prepl li.ok{color:var(--ok)}.prepl li.ok::before{background:var(--ok);border-color:var(--ok);animation:none}
 @media (prefers-reduced-motion:reduce){.spin,.prepl li.on::before{animation:none}}
+.hero2{position:relative;background:linear-gradient(135deg,#fff 0%,#fbeef2 100%);border:1px solid var(--line);border-radius:24px;padding:22px 24px;margin-bottom:18px;box-shadow:0 14px 40px #6d1a3614}
+.hero2 .hx{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.hero2 .cd{font-weight:700;color:var(--wine);background:#fff;border:1px solid #e6cfd7;border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
+.hero2 h2{font-size:clamp(24px,3.4vw,34px);margin:0 0 4px}
+.hb2{display:flex;gap:16px;align-items:flex-start}
+.dt.big{width:68px;height:72px;flex:none;border-radius:18px;background:var(--wine);color:#fff;display:grid;place-content:center;text-align:center;line-height:1}
+.dt.big b{font-family:Fraunces,Georgia,serif;font-size:30px}.dt.big span{font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-top:4px}
+.ht{min-width:0;flex:1}.hs{margin:0 0 10px}
+.sts{display:flex;flex-wrap:wrap;gap:8px}
+.st{display:inline-flex;align-items:center;gap:6px;padding:5px 12px 5px 9px;border-radius:999px;font-size:14px;font-weight:600}
+.st .ic{width:16px;height:16px}.st.ok{background:#e3f1ea;color:var(--ok)}.st.pend{background:#fdecd2;color:#8a4b00}
+.ha{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.home2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;margin-bottom:18px}
+.home2 .panel{margin:0}
+.lnk{color:var(--wine2);font-weight:600;text-decoration:none;font-size:15px}
+.todo,.agenda{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.todo li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;border-radius:16px;background:var(--bg);border:1px solid var(--line)}
+.todo li.hot{border-color:#f0c48a;background:#fff8ee}
+.todo .ti{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--rose);color:var(--wine2)}
+.todo li.hot .ti{background:#fdecd2;color:#8a4b00}
+.todo b{display:block;line-height:1.3}.todo .sub{font-size:14px;display:block;line-height:1.35}
+.todo li.empty,.agenda li.empty{display:block;text-align:center;padding:18px}
+.todo li.empty b{font-size:17px;margin-bottom:2px}.todo li.more2{display:block;text-align:center;color:var(--soft);font-size:14px;background:none;border:0;padding:4px}
+.agi{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;border-radius:16px;border:1px solid transparent}
+.agi:hover,.agi:focus-visible{background:var(--bg);border-color:var(--line)}
+.agi .dt{width:48px;height:50px;border-radius:14px;background:var(--rose);color:var(--wine);display:grid;place-content:center;text-align:center;line-height:1}
+.agi .dt b{font-family:Fraunces,Georgia,serif;font-size:20px}.agi .dt span{font-size:11px;text-transform:uppercase;margin-top:2px}
+.agt b{display:block;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.agt .sub{font-size:14px}
+.agic{display:flex;gap:6px}.mini{width:28px;height:28px;border-radius:9px;display:grid;place-items:center}.mini .ic{width:16px;height:16px}
+.mini.ok{background:#e3f1ea;color:var(--ok)}.mini.pend{background:#fdecd2;color:#8a4b00}
+.money{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.mt{all:unset;box-sizing:border-box;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:2px;text-decoration:none;color:inherit}
+.mt:hover,.mt:focus-visible{border-color:#e6cfd7;box-shadow:0 8px 24px #6d1a3612}
+.mt b{font-family:Fraunces,Georgia,serif;font-size:24px}.mt .sub{font-size:13.5px}
+details.yr>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+details.yr>summary::-webkit-details-marker{display:none}
+details.yr>summary::after{content:"Ver ▾";color:var(--wine2);font-weight:600;font-size:15px}
+details.yr[open]>summary::after{content:"Ocultar ▴"}
+details.yr[open]>summary{margin-bottom:14px}
+@media(max-width:860px){.home2{grid-template-columns:1fr}}
+@media(max-width:700px){
+ .hero2{padding:18px}.dt.big{width:58px;height:62px}.dt.big b{font-size:26px}
+ .ha>*{flex:1 1 100%}
+ .money{grid-template-columns:1fr 1fr;gap:10px}.money .mt:last-child{grid-column:1/-1}
+ .mt{padding:12px 14px}.mt b{font-size:20px}
+ .todo li{grid-template-columns:auto minmax(0,1fr);}.todo li>button{grid-column:2;justify-self:start}
+}
 </style>
 </head>
 <body data-client={CLIENT}>
@@ -360,14 +407,27 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
       <div><h3 class="h3" style="margin:0">Primeros pasos</h3><p class="sub" style="margin:4px 0 0">Tres cosas y tendrás tu carrera en orden.</p></div>
       <ol class="steps" id="onbSteps"></ol>
     </section>
-    <div class="cards">
-      <button type="button" class="hc" id="cConc"><span class="hci" style="background:#e3f1ea;color:var(--ok)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span><span class="lbl">Tu próximo concierto</span><b id="pcTit">—</b><span id="pcCuando" class="sub"></span></button>
-      <button type="button" class="hc" id="cHac"><span class="hci"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="lbl">Próximo pago a Hacienda</span><b class="num" id="phTot">—</b><span id="phCuando" class="sub"></span></button>
-      <button type="button" class="hc" id="cCobro"><span class="hci" style="background:#fdecd2;color:#8a4b00"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M7 9v.01M17 15v.01"/></svg></span><span class="lbl">Te deben</span><b class="num" id="pdTot">0 €</b><span id="pdSub" class="sub"></span></button>
-      <div class="hc"><span class="hci" style="background:#fbf0d9;color:#8a5a00"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></span><span class="lbl">Este año llevas ganado</span><b class="num" id="pgNeto" style="color:var(--ok)">—</b><span id="pgSub" class="sub"></span></div>
+    <section class="hero2" id="hero" aria-labelledby="heroT"></section>
+
+    <div class="home2">
+      <section class="panel" aria-labelledby="pendT">
+        <div class="listh"><h2 id="pendT" class="h3" style="margin:0">Para tenerlo todo listo</h2><span class="lbl" id="pendN"></span></div>
+        <ul class="todo" id="pendL"></ul>
+      </section>
+      <section class="panel" aria-labelledby="agT">
+        <div class="listh"><h2 id="agT" class="h3" style="margin:0">Tu agenda</h2><a href="#contratos" class="lnk" id="agVer">Ver todos</a></div>
+        <ul class="agenda" id="agL"></ul>
+      </section>
     </div>
-  <section class="panel" aria-labelledby="aTit" style="margin-bottom:28px">
-    <div class="listh"><h2 id="aTit">Tu año</h2><span class="lbl" id="aSub"></span></div>
+
+    <div class="money">
+      <button type="button" class="mt" id="cCobro"><span class="lbl">Te deben</span><b class="num" id="pdTot">0 €</b><span id="pdSub" class="sub"></span></button>
+      <button type="button" class="mt" id="cHac"><span class="lbl">Próximo pago a Hacienda</span><b class="num" id="phTot">—</b><span id="phCuando" class="sub"></span></button>
+      <a href="#carrera" class="mt"><span class="lbl">Este año llevas ganado</span><b class="num" id="pgNeto" style="color:var(--ok)">—</b><span id="pgSub" class="sub"></span></a>
+    </div>
+
+  <details class="panel yr" style="margin-bottom:28px">
+    <summary><h2 id="aTit" class="h3" style="margin:0;display:inline">Tu año en números</h2> <span class="lbl" id="aSub"></span></summary>
     <div class="reparto" id="reparto" aria-label="Reparto de lo facturado"></div>
     <div class="leg"><span><i class="dot" style="background:var(--ok)"></i>Limpio para ti</span><span><i class="dot" style="background:var(--irpf)"></i>Renta (IRPF)</span><span><i class="dot" style="background:var(--iva)"></i>Agencia</span><span><i class="dot" style="background:#c9a36a"></i>Gastos</span></div>
     <div class="fig" id="figA" role="img" aria-label="Ganancias por mes"><svg id="chartA"></svg></div>
@@ -376,7 +436,7 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
       <div class="kpi"><span class="lbl">Caché medio (sin IVA)</span><b class="num" id="aMed"></b></div>
       <div class="kpi"><span class="lbl">Mejor mes</span><b id="aMejor"></b></div>
     </div>
-  </section>
+  </details>
 
   <div class="kpis" hidden>
     <div class="kpi"><span class="lbl">Facturado en el año (sin IVA)</span><b class="num" id="kFact"></b></div>
@@ -851,7 +911,9 @@ function tarjetaContrato(c: any) {
   if (c.debut === 'si') pill('Debut', 'deb');
   if (pasado) pill(c.cobrado === 'si' ? 'Cobrado' : 'Sin cobrar', c.cobrado === 'si' ? 'ok' : 'pend'); else pill('Próximo', 'nx');
   if (c.facNum) pill(`Factura ${c.facNum}`, 'nx');
-  fe.querySelector('.ccN b')!.textContent = eur0(k.neto);
+  const gC = gastosDe(c.id).reduce((t: number, g: any) => t + calcG(g).base, 0);
+  fe.querySelector('.ccN b')!.textContent = eur0(k.neto - gC);
+  if (gC) fe.querySelector('.ccN small')!.textContent = `limpio, tras ${eur0(gC)} de gastos`;
   el.append(fe);
   // Una sola acción sugerida + menú con el resto
   const ac = document.createElement('div'); ac.className = 'ccA';
@@ -867,6 +929,7 @@ function tarjetaContrato(c: any) {
   if (pasado && c.cobrado !== 'si') { item('Ya me han pagado', () => marcarCobrado(c)); item('Recordar el pago por correo', undefined, mailCobro(c)); }
   if (!pasado) item('Añadir a Google Calendar', undefined, gcalUrl(c));
   if (c.alojamiento === 'si' || c.desplazamiento === 'si') item('Organizar el viaje', () => { location.hash = 'viajes'; abrirViaje(c); });
+  item(gastosDe(c.id).length ? `Apuntar otro gasto (${gastosDe(c.id).length} apuntado${gastosDe(c.id).length > 1 ? 's' : ''})` : 'Apuntar un gasto de este concierto', () => abrirGasto(null, c.id));
   ac.append(mm); el.append(ac);
   return el;
 }
@@ -996,22 +1059,112 @@ function irA() {
 window.addEventListener('hashchange', irA);
 const diasHasta = (f: Date) => Math.round((new Date(f.getFullYear(), f.getMonth(), f.getDate()).getTime() - new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()).getTime()) / 864e5);
 const enDias = (n: number) => n === 0 ? 'hoy' : n === 1 ? 'mañana' : `en ${n} días`;
+const DIAS_PREP = 45; // ventana para avisar de viajes por reservar
+const svg = (d: string) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const IC = {
+  aloj: svg('<path d="M3 18v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7M3 14h18M7 9V6h10v3"/>'),
+  trans: svg('<path d="M5 17h14l-1-8H6zM8 17v3M16 17v3M6 9l2-5h8l2 5"/>'),
+  euro: svg('<path d="M17 6.5A6.5 6.5 0 1 0 17 17.5M4 10h9M4 14h9"/>'),
+  doc: svg('<path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>'),
+  bank: svg('<path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/>'),
+  pin: svg('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'),
+};
+const fLarga = (iso: string) => { const d = new Date(iso + 'T12:00:00'); return isNaN(+d) ? '' : d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }); };
+function estadoViaje(c: any) {
+  const v = viajeDe(c.id);
+  return {
+    aloj: c.alojamiento === 'si' ? (v.alojEstado === 'reservado' ? 'ok' : 'pend') : 'no',
+    trans: c.desplazamiento === 'si' ? (v.transEstado === 'reservado' ? 'ok' : 'pend') : 'no',
+  };
+}
+function chip(ic: string, txt: string, cls: string) { const e = document.createElement('span'); e.className = 'st ' + cls; e.innerHTML = ic; e.append(txt); return e; }
 function inicio() {
   const h = hoy.getHours();
   $('#saludo').textContent = `${h < 14 ? 'Buenos días' : h < 21 ? 'Buenas tardes' : 'Buenas noches'}${nombre ? ', ' + nombre : ''}`;
   const t = hoy.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
   $('#hoyTxt').textContent = t[0].toUpperCase() + t.slice(1);
-  const prox = state.contratos.filter((c: any) => dCon(c) >= hoyStr).sort((a: any, b: any) => dCon(a).localeCompare(dCon(b)))[0];
-  if (prox) { const f = new Date(dCon(prox) + 'T12:00:00'); $('#pcTit').textContent = prox.titulo; $('#pcCuando').textContent = `${f.toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}, ${enDias(diasHasta(f))}${prox.cliente ? ' · ' + prox.cliente : ''}`; }
-  else { $('#pcTit').textContent = 'Ninguno a la vista'; $('#pcCuando').textContent = 'Añade tu próximo contrato y aparecerá aquí.'; }
+  const futuros = state.contratos.filter((c: any) => dCon(c) >= hoyStr).sort((a: any, b: any) => dCon(a).localeCompare(dCon(b)));
+
+  /* --- Lo próximo --- */
+  const H = $('#hero'); H.replaceChildren();
+  const prox = futuros[0];
+  if (prox) {
+    const f = new Date(dCon(prox) + 'T12:00:00'), n = diasHasta(f), ev = estadoViaje(prox);
+    H.innerHTML = `<div class="hx"><span class="lbl">Tu próximo concierto</span><span class="cd"></span></div>
+      <div class="hb2"><div class="dt big"><b></b><span></span></div><div class="ht"><h2 id="heroT"></h2><p class="sub hs"></p><div class="sts"></div></div></div>
+      <div class="ha"></div>`;
+    H.querySelector('.cd')!.textContent = n === 0 ? '¡Es hoy!' : n === 1 ? 'Mañana' : `Faltan ${n} días`;
+    H.querySelector('.dt b')!.textContent = String(f.getDate());
+    H.querySelector('.dt span')!.textContent = f.toLocaleDateString('es-ES', { month: 'short' }).replace('.', '');
+    H.querySelector('h2')!.textContent = prox.titulo || 'Concierto';
+    H.querySelector('.hs')!.textContent = [fLarga(dCon(prox)), ciudad(prox), prox.cliente].filter(Boolean).join(' · ');
+    const sts = H.querySelector('.sts')!;
+    if (ev.aloj !== 'no') sts.append(chip(IC.aloj, ev.aloj === 'ok' ? 'Alojamiento reservado' : 'Alojamiento por reservar', ev.aloj));
+    if (ev.trans !== 'no') sts.append(chip(IC.trans, ev.trans === 'ok' ? 'Viaje reservado' : 'Viaje por reservar', ev.trans));
+    if (ev.aloj === 'no' && ev.trans === 'no') sts.append(chip(IC.pin, 'Sin viaje que organizar', 'ok'));
+    const ha = H.querySelector('.ha')!;
+    const b1 = document.createElement('button'); b1.type = 'button'; b1.className = 'btn2';
+    if (ev.aloj === 'pend' || ev.trans === 'pend') { b1.textContent = 'Organizar el viaje'; b1.onclick = () => abrirViaje(prox); }
+    else { b1.textContent = 'Ver el contrato'; b1.onclick = () => abrir(prox); }
+    const b2 = document.createElement('a'); b2.className = 'btn3'; b2.textContent = 'Añadir a mi calendario'; b2.href = gcalUrl(prox); b2.target = '_blank'; b2.rel = 'noopener';
+    ha.append(b1, b2);
+  } else {
+    H.innerHTML = `<div class="hx"><span class="lbl">Tu próximo concierto</span></div><h2 id="heroT">Aún no hay conciertos a la vista</h2><p class="sub">Cuando cierres un bolo, añádelo y aquí verás cuánto falta y qué te queda por organizar.</p><div class="ha"><button type="button" class="btn2">+ Añadir contrato</button></div>`;
+    (H.querySelector('.ha button') as HTMLElement).onclick = () => abrir();
+  }
+
+  /* --- Para tenerlo todo listo --- */
+  type T = { ic: string; txt: string; sub: string; urg: number; cls: string; acc: string; fn: () => void };
+  const tareas: T[] = [];
+  futuros.forEach((c: any) => {
+    const n = diasHasta(new Date(dCon(c) + 'T12:00:00')), ev = estadoViaje(c);
+    if (n > DIAS_PREP) return;
+    const cuando = `${c.titulo}${ciudad(c) ? ' · ' + ciudad(c) : ''} · ${enDias(n)}`;
+    if (ev.aloj === 'pend') tareas.push({ ic: IC.aloj, txt: 'Reservar alojamiento', sub: cuando, urg: n, cls: n <= 14 ? 'hot' : '', acc: 'Organizar', fn: () => abrirViaje(c) });
+    if (ev.trans === 'pend') tareas.push({ ic: IC.trans, txt: 'Reservar el viaje', sub: cuando, urg: n, cls: n <= 14 ? 'hot' : '', acc: 'Organizar', fn: () => abrirViaje(c) });
+  });
+  state.contratos.filter((c: any) => dCon(c) < hoyStr && c.cobrado !== 'si').forEach((c: any) => {
+    const n = diasHasta(new Date(dCon(c) + 'T12:00:00'));
+    if (!c.facNum) tareas.push({ ic: IC.doc, txt: 'Enviar la factura', sub: `${c.titulo} · cantaste hace ${-n} días`, urg: n, cls: '', acc: 'Crear factura', fn: () => abrirFactura(c) });
+    else tareas.push({ ic: IC.euro, txt: `Cobrar ${eur0(calc(c, state.ajustes).ingreso)}`, sub: `${c.titulo} · factura ${c.facNum}`, urg: n, cls: n < -60 ? 'hot' : '', acc: 'Ya me han pagado', fn: () => marcarCobrado(c) });
+  });
   const yA = hoy.getFullYear(), qi = trim(hoyStr);
-  const cand = [...hacienda(yA - 1).res.map((r: any) => r), ...hacienda(yA).res].find((r: any) => diasHasta(r.plazo.fecha) >= 0 && r.total > 0);
+  const cand = [...hacienda(yA - 1).res, ...hacienda(yA).res].find((r: any) => diasHasta(r.plazo.fecha) >= 0 && r.total > 0);
+  if (cand && diasHasta(cand.plazo.fecha) <= 30) tareas.push({ ic: IC.bank, txt: `Pagar a Hacienda ${eur0(cand.total)}`, sub: `IVA e IRPF del trimestre · hasta el ${cand.plazo.corto}`, urg: diasHasta(cand.plazo.fecha), cls: diasHasta(cand.plazo.fecha) <= 7 ? 'hot' : '', acc: 'Ver', fn: () => { location.hash = 'hacienda'; } });
+  tareas.sort((a, b) => a.urg - b.urg);
+  const L = $('#pendL'); L.replaceChildren();
+  $('#pendN').textContent = tareas.length ? `${tareas.length} pendiente${tareas.length > 1 ? 's' : ''}` : '';
+  if (!tareas.length) { const li = document.createElement('li'); li.className = 'empty'; li.innerHTML = '<b>Todo en orden ✨</b><span class="sub">No tienes nada pendiente en las próximas semanas.</span>'; L.append(li); }
+  tareas.slice(0, 6).forEach(tk => {
+    const li = document.createElement('li'); if (tk.cls) li.className = tk.cls;
+    const i = document.createElement('span'); i.className = 'ti'; i.innerHTML = tk.ic;
+    const tx = document.createElement('div'); const b = document.createElement('b'); b.textContent = tk.txt; const sp = document.createElement('span'); sp.className = 'sub'; sp.textContent = tk.sub; tx.append(b, sp);
+    const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'btn3 sm'; bt.textContent = tk.acc; bt.onclick = tk.fn;
+    li.append(i, tx, bt); L.append(li);
+  });
+  if (tareas.length > 6) { const li = document.createElement('li'); li.className = 'more2'; li.textContent = `Y ${tareas.length - 6} más en Viajes y Contratos.`; L.append(li); }
+
+  /* --- Tu agenda --- */
+  const A = $('#agL'); A.replaceChildren();
+  const prox6 = futuros.slice(prox ? 1 : 0, (prox ? 1 : 0) + 5);
+  if (!prox6.length) { const li = document.createElement('li'); li.className = 'empty'; li.innerHTML = `<span class="sub">${prox ? 'No hay más conciertos después de este. ¡A por el siguiente!' : 'Tu agenda está libre.'}</span>`; A.append(li); }
+  prox6.forEach((c: any) => {
+    const f = new Date(dCon(c) + 'T12:00:00'), ev = estadoViaje(c);
+    const li = document.createElement('li'); const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'agi'; bt.onclick = () => abrir(c);
+    const dt = document.createElement('span'); dt.className = 'dt'; const db = document.createElement('b'); db.textContent = String(f.getDate()); const dm = document.createElement('span'); dm.textContent = f.toLocaleDateString('es-ES', { month: 'short' }).replace('.', ''); dt.append(db, dm);
+    const tx = document.createElement('span'); tx.className = 'agt'; const b = document.createElement('b'); b.textContent = c.titulo || 'Concierto'; const sp = document.createElement('span'); sp.className = 'sub'; sp.textContent = [ciudad(c), enDias(diasHasta(f))].filter(Boolean).join(' · '); tx.append(b, sp);
+    const ic = document.createElement('span'); ic.className = 'agic';
+    (['aloj', 'trans'] as const).forEach(k => { if (ev[k] !== 'no') { const e = document.createElement('span'); e.className = 'mini ' + ev[k]; e.innerHTML = IC[k]; e.title = (k === 'aloj' ? 'Alojamiento' : 'Viaje') + (ev[k] === 'ok' ? ' reservado' : ' por reservar'); ic.append(e); } });
+    bt.append(dt, tx, ic); li.append(bt); A.append(li);
+  });
+
+  /* --- Dinero --- */
   if (cand) { $('#phTot').textContent = eur0(cand.total); $('#phCuando').textContent = `Hasta el ${cand.plazo.corto}, ${enDias(diasHasta(cand.plazo.fecha))}`; }
-  else { $('#phTot').textContent = '0 €'; $('#phCuando').textContent = `Por ahora no tienes nada pendiente (trimestre ${qi + 1}).`; }
-  const y = +$('#anio').value; const NA = netoAnual(y), n = NA.neto, b = NA.base;
-  $('#pgNeto').textContent = eur0(n); $('#pgSub').textContent = b ? `limpio, de ${eur0(b)} de cachés en ${y}` : `Aún no hay contratos en ${y}.`;
+  else { $('#phTot').textContent = '0 €'; $('#phCuando').textContent = `Nada pendiente (trimestre ${qi + 1}).`; }
+  const y = +$('#anio').value; const NA = netoAnual(y), nn = NA.neto, bb = NA.base;
+  $('#pgNeto').textContent = eur0(nn); $('#pgSub').textContent = bb ? `limpio, de ${eur0(bb)} en cachés` : `Aún nada en ${y}.`;
 }
-$('#cConc').onclick = () => { location.hash = 'contratos'; setVista('cal'); };
+document.querySelector('details.yr')?.addEventListener('toggle', () => render());
 $('#cHac').onclick = () => { location.hash = 'hacienda'; };
 $('#fab').onclick = () => abrir();
 
@@ -1080,10 +1233,35 @@ FV.addEventListener('submit', async (e: Event) => {
   try {
     if (DEMO) { state.viajes = [...(state.viajes || []).filter((x: any) => x.contratoId !== viajeId), v]; demoSave(); render(); }
     else setData(await api('saveViaje', { viaje: v }));
-    $('#dlgV').close(); toast('Viaje guardado');
+    const n = await gastosDesdeViaje(v);
+    $('#dlgV').close(); toast(n ? 'Viaje guardado y apuntado en tus gastos' : 'Viaje guardado');
   } catch (err: any) { toast('No se pudo guardar: ' + err.message); }
 });
 
+/** Lo que pagas tú del alojamiento y del viaje se apunta solo como gasto del concierto. */
+async function gastosDesdeViaje(v: any) {
+  const c = state.contratos.find((x: any) => x.id === v.contratoId); if (!c) return 0;
+  const items: [string, string, any, string, boolean, string, string][] = [
+    ['aloj', 'alojamiento', v.alojPrecio, v.alojPaga, c.alojamiento === 'si', `Alojamiento${v.hotel ? ' · ' + v.hotel : ''}`, String(v.entrada || '').slice(0, 10)],
+    ['trans', 'viajes', v.transPrecio, v.transPaga, c.desplazamiento === 'si', `Viaje${v.transTipo ? ' en ' + v.transTipo : ''}`, String(v.ida || '').slice(0, 10)],
+  ];
+  let hechos = 0;
+  for (const [k, cat, precioTxt, paga, activo, concepto, fecha] of items) {
+    const id = `auto-${k}-${c.id}`, prev = state.gastos.find((g: any) => g.id === id);
+    const precio = +String(precioTxt || '').replace(',', '.') || 0;
+    if (activo && paga === 'yo' && precio > 0) {
+      const g: any = { ...(prev || {}), id, fecha: fecha || dCon(c), concepto: `${concepto} · ${c.titulo}`, categoria: cat, base: Math.round(precio / 1.1 * 100) / 100, ivaPct: 10, deduciblePct: 100, contratoId: c.id, notas: 'Apuntado desde el viaje (precio con IVA del 10 % incluido). Sube la factura para poder deducirlo.' };
+      if (DEMO) { state.gastos = [...state.gastos.filter((x: any) => x.id !== id), g]; demoSave(); render(); }
+      else setData(await api('saveGasto', { gasto: g, file: null }));
+      hechos++;
+    } else if (prev) {
+      if (DEMO) { state.gastos = state.gastos.filter((x: any) => x.id !== id); demoSave(); render(); }
+      else setData(await api('deleteGasto', { id }));
+    }
+  }
+  return hechos;
+}
+const gastosDe = (id: string) => (state.gastos || []).filter((g: any) => g.contratoId === id);
 /* ---------- gastos ---------- */
 const CATS: [string, string, number][] = [['clases', 'Clases, repertorista o pianista', 21], ['viajes', 'Viajes y transporte', 10], ['alojamiento', 'Alojamiento y comidas de trabajo', 10], ['vestuario', 'Vestuario y maquillaje de escena', 21], ['partituras', 'Partituras y material', 4], ['promocion', 'Fotos, vídeos, web y promoción', 21], ['gestoria', 'Gestoría y asesoría', 21], ['telefono', 'Teléfono e internet', 21], ['autonomos', 'Cuota de autónomos', 0], ['otros', 'Otros', 21]];
 $('#gCat').innerHTML = CATS.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
@@ -1110,11 +1288,11 @@ function gastos(y: number) {
   });
 }
 const FG = $('#formG'); let gastoId: string | null = null;
-function abrirGasto(x: any = null) {
+function abrirGasto(x: any = null, contratoId = '') {
   FG.reset(); gastoId = x ? x.id : null;
   $('#gCon').innerHTML = '<option value="">Ninguno</option>';
   [...state.contratos].sort((a: any, b: any) => dCon(b).localeCompare(dCon(a))).forEach((c: any) => { const o = document.createElement('option'); o.value = c.id; o.textContent = `${c.titulo} (${fCorta(dCon(c))})`; $('#gCon').append(o); });
-  const d = x || { fecha: hoyStr, categoria: 'clases', ivaPct: 21, deduciblePct: 100 };
+  const d = x || { fecha: hoyStr, categoria: contratoId ? 'viajes' : 'clases', ivaPct: contratoId ? 10 : 21, deduciblePct: 100, contratoId };
   ['concepto', 'categoria', 'fecha', 'base', 'ivaPct', 'deduciblePct', 'contratoId', 'notas'].forEach(k => { if (d[k] !== undefined) FG.elements[k].value = d[k]; });
   $('#gTit').textContent = x ? 'Editar gasto' : 'Nuevo gasto'; $('#gBorrar').hidden = !x;
   $('#gDropTxt').textContent = 'Toca aquí para subir la factura (PDF o foto)';
