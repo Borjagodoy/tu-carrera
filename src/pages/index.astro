@@ -92,20 +92,28 @@ header .btn{min-height:40px;padding:0 16px;font-size:15px}
 .calc{background:var(--sf);border-radius:20px;padding:26px}
 .calc h2{font-size:20px;letter-spacing:-.01em;max-width:none}
 .calc .sub{color:var(--soft);font-size:15px;margin:4px 0 20px}
-.fields{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:12px}
-@media (max-width:420px){.fields{grid-template-columns:1fr 1fr}.fields label:first-child{grid-column:1/-1}}
-.fields label{display:grid;gap:6px;font-size:14px;font-weight:500}
-.fields .in{display:flex;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:0 12px}
-.fields .in:focus-within{border-color:var(--ink)}
-.fields input{all:unset;width:100%;min-width:0;height:46px;font:500 18px Onest,sans-serif}
-.fields .u{color:var(--soft)}
-.rows{margin:20px 0 0;display:grid;gap:8px;font-size:15px}
+.base{display:grid;gap:6px;font-size:14px;font-weight:500}
+.in{display:flex;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:0 12px}
+.in:focus-within{border-color:var(--ink)}
+.in input{all:unset;width:100%;min-width:0;height:46px;font:500 18px Onest,sans-serif}
+.in .u{color:var(--soft)}
+.opts{margin-top:14px;display:grid;gap:6px}
+.opt{display:grid;grid-template-columns:auto 1fr 96px;align-items:center;gap:10px;font-size:15px}
+.opt input[type=checkbox]{width:18px;height:18px;accent-color:var(--ink);margin:0}
+.opt small{display:block;color:var(--soft);font-size:12.5px;line-height:1.3}
+.opt .in{padding:0 10px}.opt .in input{height:36px;font-size:15px}
+.opt.off .in{opacity:.4}
+.rows{margin:18px 0 0;display:grid;gap:7px;font-size:15px;border-top:1px solid var(--line);padding-top:14px}
 .rows div{display:flex;justify-content:space-between;gap:12px}
+.rows div[hidden]{display:none}
 .rows dt{color:var(--soft)}
-.rows dd{margin:0;font-variant-numeric:tabular-nums}
-.res{display:flex;justify-content:space-between;align-items:baseline;border-top:1.5px solid var(--ink);margin-top:14px;padding-top:14px}
+.rows dt small{display:block;font-size:12.5px}
+.rows dd{margin:0;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rows .pos{color:var(--ok)}
+.res{display:flex;justify-content:space-between;align-items:baseline;border-top:1.5px solid var(--ink);margin-top:12px;padding-top:12px}
 .res span{font-weight:500}
 .res b{font-size:clamp(34px,5vw,44px);letter-spacing:-.03em;color:var(--ok);font-variant-numeric:tabular-nums}
+.tot{font-size:14px;color:var(--soft);margin-top:6px}
 .calc .note{font-size:13px;color:var(--soft);margin-top:12px}
 
 /* vídeo de la app */
@@ -205,18 +213,25 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 
       <form class="calc" aria-labelledby="t-calc" onsubmit="return false">
         <h2 id="t-calc">¿Cuánto te queda de un contrato?</h2>
-        <p class="sub">Pon el caché de tu próximo contrato y tus porcentajes.</p>
-        <div class="fields">
-          <label>Caché sin IVA<span class="in"><input id="cache" inputmode="decimal" value="1500" aria-describedby="calc-note" /><span class="u">€</span></span></label>
-          <label>Agencia<span class="in"><input id="ag" inputmode="decimal" value="15" /><span class="u">%</span></span></label>
-          <label>IRPF<span class="in"><input id="irpf" inputmode="decimal" value="15" /><span class="u">%</span></span></label>
+        <p class="sub">Marca lo que aplica a tu caso y verás el dinero que te queda después de Hacienda.</p>
+        <label class="base">Caché sin IVA<span class="in"><input id="cache" inputmode="decimal" value="2000" /><span class="u">€</span></span></label>
+        <div class="opts">
+          <label class="opt"><input type="checkbox" id="k-iva" checked /><span>IVA<small>10 % con teatros y promotores; 21 % en otros casos</small></span><span class="in"><input id="v-iva" inputmode="decimal" value="10" aria-label="IVA en %" /><span class="u">%</span></span></label>
+          <label class="opt"><input type="checkbox" id="k-ret" checked /><span>Retención de IRPF<small>15 %, o 7 % tus tres primeros años</small></span><span class="in"><input id="v-ret" inputmode="decimal" value="15" aria-label="Retención en %" /><span class="u">%</span></span></label>
+          <label class="opt"><input type="checkbox" id="k-ag" checked /><span>Agencia<small>Te factura su comisión más un 21 % de IVA</small></span><span class="in"><input id="v-ag" inputmode="decimal" value="15" aria-label="Comisión de agencia en %" /><span class="u">%</span></span></label>
+          <label class="opt"><input type="checkbox" id="k-gas" /><span>Gastos del contrato<small>Viaje, hotel, partituras, sin IVA</small></span><span class="in"><input id="v-gas" inputmode="decimal" value="300" aria-label="Gastos en euros" /><span class="u">€</span></span></label>
+          <label class="opt"><input type="checkbox" id="k-ren" checked /><span>Calcular la renta anual<small>Lo que ganarás en el año, aproximado</small></span><span class="in"><input id="v-ren" inputmode="decimal" value="30000" aria-label="Ingresos del año en euros" /><span class="u">€</span></span></label>
         </div>
-        <dl class="rows">
-          <div><dt>Agencia</dt><dd id="o-ag">−225 €</dd></div>
-          <div><dt id="l-renta">IRPF (15 %)</dt><dd id="o-renta">−191 €</dd></div>
+        <dl class="rows" aria-live="polite">
+          <div><dt>Te ingresan<small id="s-cobro"></small></dt><dd id="o-cobro" class="pos"></dd></div>
+          <div id="r-ag"><dt>Pagas a la agencia<small id="s-ag"></small></dt><dd id="o-ag"></dd></div>
+          <div id="r-iva"><dt>IVA del trimestre<small>Modelo 303</small></dt><dd id="o-iva"></dd></div>
+          <div id="r-gas"><dt>Gastos</dt><dd id="o-gas"></dd></div>
+          <div id="r-ren"><dt><span id="l-ren">En la renta de junio</span><small id="s-ren">Lo que falta por pagar tras la retención</small></dt><dd id="o-ren"></dd></div>
         </dl>
-        <div class="res" aria-live="polite"><span>Te queda limpio</span><b id="o-neto">1.084 €</b></div>
-        <p class="note" id="calc-note">Estimación orientativa. No es asesoría fiscal.</p>
+        <div class="res"><span>Te queda limpio</span><b id="o-neto"></b></div>
+        <p class="tot" id="o-tot"></p>
+        <p class="note" id="calc-note">Estimación con la escala general del IRPF; cada comunidad cambia algo. No incluye la cuota de autónomos. No es asesoría fiscal.</p>
       </form>
     </div>
   </section>
@@ -336,17 +351,42 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
     const v = parseFloat((document.getElementById(id) as HTMLInputElement).value.replace(/\./g, '').replace(',', '.'));
     return Number.isFinite(v) && v > 0 ? v : 0;
   };
-  const set = (id: string, t: string) => { (document.getElementById(id) as HTMLElement).textContent = t; };
+  const on = (id: string) => (document.getElementById('k-' + id) as HTMLInputElement).checked;
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const set = (id: string, t: string) => { $(id).textContent = t; };
+  const pct = (id: string) => (on(id) ? Math.min(num('v-' + id), 100) / 100 : 0);
+  // Escala general del IRPF (estatal + autonómica tipo), con el mínimo personal de 5.550 €
+  // y el 5 % de gastos de difícil justificación (máximo 2.000 €) de la estimación directa simplificada.
+  const TR: [number, number][] = [[12450, .19], [20200, .24], [35200, .30], [60000, .37], [300000, .45], [Infinity, .47]];
+  const cuota = (x: number) => { let t = 0, prev = 0; for (const [lim, r] of TR) { if (x <= prev) break; t += (Math.min(x, lim) - prev) * r; prev = lim; } return t; };
+  const impuesto = (rend: number) => { const base = Math.max(0, rend - Math.min(rend * .05, 2000)); return Math.max(0, cuota(base) - cuota(5550)); };
+  const m = (v: number) => `${v < 0 ? '−' : ''}${eur.format(Math.abs(Math.round(v)))} €`;
   function calc() {
-    const c = num('cache'), ag = c * Math.min(num('ag'), 100) / 100;
-    const ir = Math.min(num('irpf'), 100);
-    const renta = (c - ag) * ir / 100;
-    set('l-renta', `IRPF (${eur.format(ir)} %)`);
-    set('o-ag', `−${eur.format(ag)} €`);
-    set('o-renta', `−${eur.format(renta)} €`);
-    set('o-neto', `${eur.format(c - ag - renta)} €`);
+    const c = num('cache');
+    const iva = c * pct('iva'), ret = c * pct('ret');
+    const com = c * pct('ag'), ivaCom = com * .21;
+    const gas = on('gas') ? num('v-gas') : 0;
+    const iva303 = on('iva') ? iva - ivaCom : 0;
+    const rend = Math.max(0, c - com - gas - (on('iva') ? 0 : ivaCom));
+    let irpf = ret;
+    if (on('ren')) { const anual = Math.max(num('v-ren'), rend); irpf = impuesto(anual) - impuesto(anual - rend); }
+    const renta = irpf - ret;
+    const neto = c + iva - ret - (com + ivaCom) - iva303 - gas - renta;
+    set('o-cobro', m(c + iva - ret));
+    set('s-cobro', [on('iva') ? `+${m(iva)} de IVA` : '', on('ret') ? `−${m(ret)} de retención` : ''].filter(Boolean).join(', '));
+    $('r-ag').hidden = !on('ag'); set('o-ag', m(-(com + ivaCom))); set('s-ag', `${m(com)} + ${m(ivaCom)} de IVA`);
+    $('r-iva').hidden = !on('iva'); set('o-iva', m(-iva303));
+    $('r-gas').hidden = !on('gas'); set('o-gas', m(-gas));
+    $('r-ren').hidden = !on('ren');
+    set('o-ren', renta >= 0 ? m(-renta) : `+${m(-renta)}`);
+    $('o-ren').className = renta < 0 ? 'pos' : '';
+    set('l-ren', renta >= 0 ? 'En la renta de junio' : 'Te devuelven en la renta');
+    set('s-ren', renta >= 0 ? 'Lo que falta por pagar tras la retención' : 'Te retuvieron más de lo que te toca');
+    set('o-neto', m(neto));
+    set('o-tot', on('ren') || on('ret') ? `De este contrato, Hacienda se queda en total ${m(irpf)} de IRPF (${eur.format(rend ? irpf / rend * 100 : 0)} % de lo que ganas).` : '');
+    document.querySelectorAll<HTMLElement>('.opt').forEach((o) => o.classList.toggle('off', !(o.querySelector('input[type=checkbox]') as HTMLInputElement).checked));
   }
-  ['cache', 'ag', 'irpf'].forEach((id) => document.getElementById(id)!.addEventListener('input', calc));
+  document.querySelector('.calc')!.addEventListener('input', calc);
   calc();
 
   const v = document.getElementById('demo') as HTMLVideoElement;
