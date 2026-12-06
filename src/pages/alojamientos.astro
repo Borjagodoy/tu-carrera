@@ -1,0 +1,122 @@
+---
+// Alojamientos recomendados por otros artistas. Se abre desde «Viajes» con ?ciudad=…
+import { ALOJ_FORM } from '../lib/alojamientos';
+---
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Alojamientos recomendados por artistas · Tu carrera</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<meta name="theme-color" content="#ffffff" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&display=swap" rel="stylesheet" />
+<style is:global>
+:root{color-scheme:light;--bg:#fff;--surf:#F3F4F1;--ink:#1F2328;--soft:#5B6168;--line:#E3E5E0;--hl:#FFE45C}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 Onest,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2{margin:0;letter-spacing:-.025em;line-height:1.1}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:72px;gap:12px}
+.logo{font-weight:700;font-size:20px;letter-spacing:-.02em;text-decoration:none;color:var(--ink)}
+.logo span{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--hl);margin-left:3px;box-shadow:inset 0 0 0 1.5px var(--ink)}
+.btn,.btn2{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--ink);color:var(--ink);background:#fff;text-decoration:none;font:500 15px Onest,system-ui,sans-serif;cursor:pointer}
+.btn2{background:var(--ink);color:#fff}
+.btn2[aria-disabled=true]{background:var(--surf);color:var(--soft);border-color:var(--line);cursor:default}
+main{padding:16px 0 56px}
+h1{font-size:clamp(28px,5vw,42px)}
+h1 mark{background:linear-gradient(transparent 55%,var(--hl) 55%);color:inherit;padding:0 2px}
+.intro{color:var(--soft);margin:10px 0 20px;max-width:60ch}
+.bar{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-bottom:8px}
+.bar label{display:grid;gap:4px;font-size:14px;color:var(--soft);flex:1;min-width:200px;max-width:320px}
+select{height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;font:400 16px Onest,system-ui,sans-serif;color:var(--ink);background:#fff}
+.res{font-size:14px;color:var(--soft);margin:8px 0 16px}
+.aviso{background:var(--surf);border-radius:12px;padding:12px 14px;font-size:14px;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.al{border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.al h2{font-size:20px}
+.al .sub{font-size:14px;color:var(--soft)}
+.al .cerca{font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.al blockquote{margin:0;font-size:15px;border-left:3px solid var(--hl);padding-left:10px}
+.al blockquote small{display:block;color:var(--soft);font-size:13px}
+.pie{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto;padding-top:6px;flex-wrap:wrap}
+.precio{font-weight:700}
+.rec{font-size:13px;background:var(--hl);border-radius:6px;padding:1px 8px;font-weight:500;align-self:flex-start}
+.cta{margin-top:28px;border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.cta p{margin:4px 0 0;color:var(--soft);font-size:14px}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;font-size:14px;color:var(--soft)}
+footer a{color:inherit}
+@media (max-width:420px){.bar label{max-width:none}.pie .btn2{width:100%}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="/">tu carrera<span aria-hidden="true"></span></a><a class="btn" href="/app/#viajes">Volver a mis viajes</a></div></header>
+<main><div class="wrap">
+  <h1>Alojamientos <mark>recomendados</mark> por artistas</h1>
+  <p class="intro">Casas y pisos donde otros cantantes han dormido bien: cerca del teatro, tranquilos y, muchas veces, donde se puede calentar la voz.</p>
+  <div class="bar"><label>Ciudad<select id="ciudad"><option value="">Todas las ciudades</option></select></label></div>
+  <p class="res" id="res" aria-live="polite"></p>
+  <p class="aviso" id="aviso" hidden>Por ahora son <b>ejemplos</b> para que veas cómo funcionará. Muy pronto estarán las casas que recomienden otros artistas.</p>
+  <div class="grid" id="lista"></div>
+  <section class="cta">
+    <div><b>¿Conoces un buen sitio?</b><p>Recomiéndalo en un minuto. Lo revisamos y aparecerá aquí para el resto.</p></div>
+    {ALOJ_FORM ? <a class="btn2" href={ALOJ_FORM} target="_blank" rel="noopener">Recomendar un alojamiento</a> : <span class="btn2" aria-disabled="true">Muy pronto</span>}
+  </section>
+</div></main>
+<footer><div class="wrap"><a href="/">Tu carrera</a> · Las recomendaciones son de otros artistas: la reserva y el pago se hacen directamente con el alojamiento.</div></footer>
+<script>
+import { ALOJ_CSV, EJEMPLO, desdeCSV, norm, type Aloj } from '../lib/alojamientos';
+const $ = (s: string) => document.querySelector(s) as HTMLElement;
+const sel = $('#ciudad') as HTMLSelectElement;
+const pedida = new URLSearchParams(location.search).get('ciudad') || '';
+let datos: Aloj[] = EJEMPLO, esEjemplo = true;
+
+const el = (tag: string, cls = '', txt = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
+function tarjeta(a: Aloj) {
+  const c = el('article', 'al');
+  c.append(el('span', 'rec', a.recomiendan === 1 ? 'Lo recomienda 1 artista' : `Lo recomiendan ${a.recomiendan} artistas`));
+  const h = el('div'); h.append(el('h2', '', a.nombre), el('span', 'sub', [a.tipo, a.zona, a.ciudad].filter(Boolean).join(' · ')));
+  c.append(h);
+  if (a.cerca) c.append(el('span', 'cerca', a.cerca));
+  if (a.ventajas.length) { const ch = el('div', 'chips'); a.ventajas.forEach(v => ch.append(el('span', 'chip', v))); c.append(ch); }
+  if (a.cita) { const q = el('blockquote', '', `«${a.cita}»`); if (a.quien) q.append(el('small', '', a.quien)); c.append(q); }
+  const pie = el('div', 'pie');
+  pie.append(el('span', 'precio', a.precio ? `≈ ${a.precio} € / noche` : ''));
+  if (/^https?:\/\//i.test(a.contacto)) { const b = el('a', 'btn2', 'Contactar y reservar') as HTMLAnchorElement; b.href = a.contacto; b.target = '_blank'; b.rel = 'noopener nofollow'; pie.append(b); }
+  else if (a.contacto) pie.append(el('span', 'sub', a.contacto));
+  else { const b = el('span', 'btn2', 'Ejemplo'); b.setAttribute('aria-disabled', 'true'); pie.append(b); }
+  c.append(pie);
+  return c;
+}
+function pinta() {
+  const ciudad = sel.value, L = $('#lista');
+  const lista = ciudad ? datos.filter(a => norm(a.ciudad) === ciudad) : datos;
+  L.replaceChildren(...lista.map(tarjeta));
+  const nom = sel.selectedOptions[0]?.textContent || '';
+  $('#res').textContent = ciudad ? `${lista.length} sitio${lista.length === 1 ? '' : 's'} en ${nom}` : `${datos.length} sitios en ${sel.options.length - 1} ciudades`;
+  $('#aviso').hidden = !esEjemplo;
+  const u = new URL(location.href); ciudad ? u.searchParams.set('ciudad', nom) : u.searchParams.delete('ciudad'); history.replaceState(null, '', u);
+}
+function opciones() {
+  const vistas = new Map<string, string>();
+  datos.forEach(a => { const k = norm(a.ciudad); if (!vistas.has(k)) vistas.set(k, a.ciudad.split(',')[0].trim()); });
+  sel.replaceChildren(new Option('Todas las ciudades', ''), ...[...vistas].sort((a, b) => a[1].localeCompare(b[1], 'es')).map(([k, n]) => new Option(n, k)));
+  const k = norm(pedida);
+  if (k && vistas.has(k)) sel.value = k;
+  else if (k) $('#res').dataset.falta = pedida;
+}
+function inicio() {
+  opciones(); pinta();
+  const falta = $('#res').dataset.falta;
+  if (falta) $('#res').textContent = `Aún no hay recomendaciones en ${falta}. Te enseñamos el resto; si conoces un sitio allí, recomiéndalo abajo.`;
+}
+sel.addEventListener('change', () => { delete $('#res').dataset.falta; pinta(); });
+inicio();
+if (ALOJ_CSV) fetch(ALOJ_CSV).then(r => (r.ok ? r.text() : Promise.reject())).then(t => { const d = desdeCSV(t); if (d.length) { datos = d; esEjemplo = false; inicio(); } }).catch(() => {});
+</script>
+</body>
+</html>

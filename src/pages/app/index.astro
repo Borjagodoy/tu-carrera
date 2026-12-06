@@ -181,6 +181,9 @@ legend{font-family:Onest,system-ui,sans-serif;font-weight:600;font-size:20px;pad
 .vjb{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
 .vjb .hci{margin:0;width:40px;height:40px;flex:none}
 .vjb b{display:block}
+.btn3.alrec{margin:4px 0 10px;white-space:normal;text-align:center;max-width:100%;height:auto;padding-block:6px}
+.vjb>div{min-width:0}
+.vjb .alrec{margin:8px 0 0}
 .pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;margin-left:6px}
 .pill.deb{background:#efe4fb;color:#5b2a91}.pill.pend{background:#FFF4B0;color:#1F2328}.pill.ok{background:#dff1e8;color:var(--ok)}
 .pasados summary{cursor:pointer;font-weight:600;color:var(--wine2);margin-top:22px;min-height:44px;display:flex;align-items:center}
@@ -828,6 +831,7 @@ body[data-view=normas] .fab{display:none}
     <div class="form2">
       <fieldset id="fsAloj"><legend>Alojamiento</legend>
         <div class="seg seg2" data-name="alojEstado"><button type="button" data-v="pendiente">Por reservar</button><button type="button" data-v="reservado">Reservado</button></div>
+        <a class="btn3 sm alrec" id="vAlojRec" href="/alojamientos" target="_blank" rel="noopener">Ver casas recomendadas por otros artistas</a>
         <div class="fields">
           <label class="full">Hotel o casa<input name="hotel" placeholder="Nombre del alojamiento" /></label>
           <label class="full">Dirección<input name="direccion" /></label>
@@ -952,6 +956,7 @@ const $ = (s: string) => document.querySelector(s) as any;
 import * as G from '../../lib/google';
 import { crearFactura, siguienteNumero } from '../../lib/factura';
 import JSZip from 'jszip';
+import { urlAloj } from '../../lib/alojamientos';
 const CLIENT = document.body.dataset.client || '';
 const DEMO = !CLIENT;
 const eur = (n: number) => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: n % 1 ? 2 : 0 }).format(n || 0);
@@ -1506,7 +1511,9 @@ function pintaViajes(L: HTMLElement, lista: any[]) {
       const det = document.createElement('span'); det.className = 'sub';
       det.textContent = tipo === 'aloj' ? [v.hotel, v.entrada && `${fCorta(v.entrada)} – ${fCorta(v.salida)}`, v.alojLocalizador && `Reserva ${v.alojLocalizador}`].filter(Boolean).join(', ') || 'Aún sin datos'
         : [({ tren: 'Tren', avion: 'Avión', coche: 'Coche', bus: 'Autobús', otro: 'Otro' } as any)[v.transTipo] || '', v.ida && `Ida ${fCorta(v.ida)}`, v.vuelta && `Vuelta ${fCorta(v.vuelta)}`, v.transLocalizador && `Loc. ${v.transLocalizador}`].filter(Boolean).join(', ') || 'Aún sin datos';
-      t.append(tt, det); b.append(i, t); row.append(b);
+      t.append(tt, det);
+      if (tipo === 'aloj' && !ok && dCon(c) >= hoyStr) { const a = document.createElement('a'); a.className = 'btn3 sm alrec'; a.href = urlAloj(c.ciudad); a.target = '_blank'; a.rel = 'noopener'; a.textContent = c.ciudad ? `Casas recomendadas en ${String(c.ciudad).split(',')[0]}` : 'Casas recomendadas por artistas'; t.append(a); }
+      b.append(i, t); row.append(b);
     };
     bloque('aloj', c.alojamiento === 'si'); bloque('trans', c.desplazamiento === 'si');
     const bx = document.createElement('div'); bx.className = 'acts2';
@@ -1525,6 +1532,7 @@ function abrirViaje(c: any) {
   G_CAB_VIAJE.forEach(k => { if (FV.elements[k] && v[k] !== undefined && v[k] !== '') FV.elements[k].value = v[k]; });
   if (!v.entrada && dCon(c)) { const d = new Date(dCon(c) + 'T12:00:00'); d.setDate(d.getDate() - 1); FV.elements.entrada.value = ymd(d); d.setDate(d.getDate() + 2); FV.elements.salida.value = ymd(d); }
   setSeg('alojEstado', v.alojEstado || 'pendiente'); setSeg('transEstado', v.transEstado || 'pendiente');
+  const rec = $('#vAlojRec') as HTMLAnchorElement; rec.href = urlAloj(c.ciudad); rec.textContent = c.ciudad ? `Ver casas recomendadas por otros artistas en ${String(c.ciudad).split(',')[0]}` : 'Ver casas recomendadas por otros artistas';
   $('#fsAloj').hidden = c.alojamiento !== 'si'; $('#fsTrans').hidden = c.desplazamiento !== 'si';
   $('#vGastoNota').textContent = 'Si lo pagas tú, guárdalo también en «Gastos» con su factura: así cuenta para Hacienda.';
   $('#dlgV').showModal();
