@@ -153,7 +153,7 @@ button.hc{cursor:pointer}button.hc:hover{transform:translateY(-2px)}button.hc:fo
 .sr{position:absolute;width:1px;height:1px;opacity:0}
 .drop{display:grid;gap:4px;place-items:center;border:2px dashed #D9DBD5;border-radius:16px;padding:22px 14px;text-align:center;cursor:pointer;background:#F3F4F1;position:relative}
 .drop.on{border-color:var(--wine2);background:var(--rose)}
-.glin .fields [data-k].auto{background-color:#FFF4B0!important}
+.glin .fields [data-k].auto,#form .auto{background-color:#FFF4B0!important}
 .drop b{color:var(--wine2)}
 .calc{align-self:start;position:sticky;top:0}
 #calcNeto{display:block;font-family:Onest,system-ui,sans-serif;font-size:clamp(34px,5vw,44px);color:var(--ok);line-height:1.1;margin:4px 0}
@@ -1890,9 +1890,55 @@ F.elements.fechaConcierto.addEventListener('change', () => { if (!editId) F.elem
 const dropEl = $('#drop');
 ['dragenter', 'dragover'].forEach(ev => dropEl.addEventListener(ev, (e: Event) => { e.preventDefault(); dropEl.classList.add('on'); }));
 ['dragleave', 'drop'].forEach(ev => dropEl.addEventListener(ev, () => dropEl.classList.remove('on')));
-dropEl.addEventListener('drop', (e: DragEvent) => { e.preventDefault(); if (e.dataTransfer?.files.length) { F.elements.pdf.files = e.dataTransfer.files; muestraPdf(); } });
+dropEl.addEventListener('drop', (e: DragEvent) => { e.preventDefault(); if (e.dataTransfer?.files.length) { F.elements.pdf.files = e.dataTransfer.files; muestraPdf(); leeContrato(e.dataTransfer.files[0]); } });
 function muestraPdf() { const f = F.elements.pdf.files[0]; $('#dropTxt').textContent = f ? `✓ ${f.name}` : 'Toca aquí o arrastra el PDF'; }
-F.elements.pdf.addEventListener('change', muestraPdf);
+F.elements.pdf.addEventListener('change', () => { muestraPdf(); const f = F.elements.pdf.files[0]; if (f) leeContrato(f); });
+/* Lectura automática (en el navegador) del contrato y de la factura ya emitida: rellena lo que la persona no ha tocado. */
+const tocadosC = new Set<string>(); let ocrC = 0;
+F.addEventListener('input', (e: Event) => { const t = e.target as HTMLInputElement; if (e.isTrusted && t.name) { tocadosC.add(t.name); t.classList.remove('auto'); } });
+function ponC(k: string, v: any): boolean {
+  if (v == null || v === '' || tocadosC.has(k)) return false;
+  const el = F.elements[k] as HTMLInputElement | HTMLSelectElement;
+  if (editId && el.value && !(el instanceof HTMLSelectElement)) return false;
+  if (el instanceof HTMLSelectElement && ![...el.options].some(o => o.value === String(v))) return false;
+  el.value = String(v); el.classList.add('auto'); return true;
+}
+const listaY = (a: string[]) => a.length > 1 ? a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1] : a[0];
+async function leeOcr(aviso: HTMLElement, rellena: (ocr: typeof import('../../lib/ocr')) => Promise<string[]>) {
+  const tok = ++ocrC, antes = aviso.textContent; aviso.textContent = 'Leyendo el documento…';
+  try {
+    const ocr = await import('../../lib/ocr');
+    const puestos = await rellena(ocr);
+    if (tok !== ocrC || !$('#dlg').open) return;
+    pintaCalc();
+    aviso.textContent = puestos.length ? `Hemos leído ${listaY(puestos)} (marcado en amarillo). Revísalo antes de guardar.` : (antes || '') + ' No hemos encontrado datos que rellenar.';
+  } catch { if (tok === ocrC) aviso.textContent = antes || ''; }
+}
+const progC = (el: string) => (p: number, t: string) => { $(el).textContent = p > 0 && p < 1 ? `${t} ${Math.round(p * 100)} %` : t; };
+function leeContrato(f: File) {
+  leeOcr($('#pdfActual'), async ocr => {
+    const { campos: c } = await ocr.leerContrato(f, progC('#pdfActual'));
+    const p: string[] = [];
+    if (c.nomina && !tocadosC.has('modalidad') && !editId) { (F.querySelector('input[name=modalidad][value=nomina]') as HTMLInputElement).checked = true; p.push('que es con nómina'); }
+    if (ponC('cliente', c.cliente)) p.push('quién te contrata');
+    if (ponC('fechaConcierto', c.fechaConcierto)) { p.push('el día'); if (!editId && !tocadosC.has('fecha')) F.elements.fecha.value = c.fechaConcierto; }
+    if (ponC('importe', c.importe)) p.push(c.nomina ? 'el bruto' : 'el caché');
+    if (!c.nomina) { if (ponC('ivaPct', c.ivaPct)) p.push('el IVA'); if (ponC('retencionPct', c.retencionPct)) p.push('la retención'); }
+    return p;
+  });
+}
+function leeFacEmitida(f: File) {
+  leeOcr($('#facActual'), async ocr => {
+    const { campos: c } = await ocr.leerFactura(f, progC('#facActual'));
+    const p: string[] = [];
+    if (ponC('facNumPrev', c.numero)) p.push('el número');
+    if (ponC('fecha', c.fecha)) p.push('el día de la factura');
+    if (ponC('importe', c.base)) p.push('el caché');
+    if (ponC('ivaPct', c.ivaPct)) p.push('el IVA');
+    if (ponC('retencionPct', c.irpfPct)) p.push('la retención');
+    return p;
+  });
+}
 /* ---------- varias nóminas por contrato (mensuales y finiquito) ---------- */
 const NL = $('#nomL');
 function numeraN() { NL.querySelectorAll('.nrow').forEach((f, i) => { const t = (f.querySelector('[data-n=tipo]') as HTMLSelectElement).value; f.querySelector('.nnum')!.textContent = `${t === 'finiquito' ? 'Finiquito' : 'Nómina'} ${i + 1}`; }); $('#nomAdd').textContent = NL.children.length ? '+ Añadir otra nómina o el finiquito' : '+ Añadir nómina o finiquito'; }
@@ -1943,7 +1989,7 @@ async function leeNom(fs: HTMLElement, f: File) {
 F.elements.importe.addEventListener('input', (e: Event) => { if (e.isTrusted) delete (F.elements.importe as HTMLInputElement).dataset.auto; });
 $('#nomAdd').onclick = () => { const fs = nuevaNom(); (fs.querySelector('[data-n=fecha]') as HTMLInputElement).focus(); };
 function abrir(c: any = null) {
-  F.reset(); editId = c ? c.id : null;
+  F.reset(); editId = c ? c.id : null; tocadosC.clear(); ocrC++; F.querySelectorAll('.auto').forEach(x => x.classList.remove('auto'));
   const a = state.ajustes, d = c || { fecha: hoyStr, agenciaPct: a.agenciaPct, ivaPct: a.ivaPct, retencionPct: a.retencionPct };
   F.elements.alojamiento.checked = d.alojamiento === 'si'; F.elements.desplazamiento.checked = d.desplazamiento === 'si'; F.elements.cobrado.checked = d.cobrado === 'si'; F.elements.debut.checked = d.debut === 'si';
   ['titulo', 'cliente', 'ciudad', 'tipo', 'repertorio', 'fechaConcierto', 'fecha', 'importe', 'agenciaPct', 'ivaPct', 'retencionPct', 'notas', 'diasCot'].forEach(k => { if (d[k] !== undefined) F.elements[k].value = d[k]; });
@@ -1963,7 +2009,7 @@ function abrir(c: any = null) {
 }
 {
   const fd = $('#facDrop'), fi = F.elements.facFile as HTMLInputElement;
-  const pinta = () => { const f = fi.files?.[0]; $('#facDropTxt').textContent = f ? `✓ ${f.name}` : 'Arrastra aquí la factura que ya enviaste o toca para elegirla'; };
+  const pinta = () => { const f = fi.files?.[0]; $('#facDropTxt').textContent = f ? `✓ ${f.name}` : 'Arrastra aquí la factura que ya enviaste o toca para elegirla'; if (f && F.dataset.mod !== 'nomina') leeFacEmitida(f); };
   fi.addEventListener('change', pinta);
   ['dragenter', 'dragover'].forEach(ev => fd.addEventListener(ev, (e: Event) => { e.preventDefault(); e.stopPropagation(); fd.classList.add('on'); }));
   ['dragleave', 'drop'].forEach(ev => fd.addEventListener(ev, () => fd.classList.remove('on')));
