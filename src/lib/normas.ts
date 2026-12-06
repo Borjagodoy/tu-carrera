@@ -75,7 +75,7 @@ export const GRUPOS: Grupo[] = [
         texto: 'En cada factura a una empresa o institución se retiene un 15 % para Hacienda. El año en que te das de alta y los dos siguientes puedes aplicar un 7 %.',
         hacer: 'Si estás en esos tres primeros años, díselo por escrito a quien te paga para que retenga un 7 %.',
         caso: 'factura',
-        norma: 'Ley 35/2006 del IRPF, artículo 101',
+        norma: 'Ley 35/2006 del IRPF, artículo 101.5, y Reglamento del IRPF, artículo 95.1',
         url: `${BOE}/l/2006/11/28/35/con`,
       },
       {
@@ -84,21 +84,21 @@ export const GRUPOS: Grupo[] = [
         hacer: 'Comunícalo a quien te paga, con tus ingresos del año anterior.',
         caso: 'factura',
         norma: 'Real Decreto 31/2023 (retenciones del Estatuto del Artista)',
-        url: `${BOE}/rd/2023/01/24/31/con`,
+        url: `${BOE}/rd/2023/01/24/31`,
       },
       {
         titulo: 'Con nómina, retención mínima del 2 %',
         texto: 'Si te contratan como artista con nómina, la retención mínima bajó del 15 % al 2 %. La empresa calcula la tuya según lo que vayas a cobrar en el año.',
         caso: 'nomina',
         norma: 'Real Decreto 31/2023 (modifica el Reglamento del IRPF)',
-        url: `${BOE}/rd/2023/01/24/31/con`,
+        url: `${BOE}/rd/2023/01/24/31`,
       },
       {
         titulo: 'Puede que no tengas que presentar el modelo 130',
-        texto: 'Si el año anterior al menos el 70 % de lo que facturaste llevaba retención, no estás obligada a presentar cada trimestre el pago a cuenta del IRPF (modelo 130).',
+        texto: 'Si el año anterior al menos el 70 % de lo que facturaste llevaba retención, no estás obligada a presentar cada trimestre el pago a cuenta del IRPF (modelo 130). Desde 2027 también quedas libre si facturas menos de 85.000 € y en la renta anterior te salió a devolver al menos lo que adelantaste (Real Decreto-ley 43/2026, pendiente de convalidar).',
         hacer: 'Compruébalo con tu gestoría: si es tu caso, puedes desactivar el 130 en tu perfil.',
         caso: 'factura',
-        norma: 'Reglamento del IRPF (Real Decreto 439/2007), artículo 109',
+        norma: 'Reglamento del IRPF (Real Decreto 439/2007), artículo 109.2',
         url: `${BOE}/rd/2007/03/30/439/con`,
       },
       {
@@ -147,7 +147,7 @@ export const GRUPOS: Grupo[] = [
       },
       {
         titulo: 'Verifactu: facturas con programa homologado, aplazado a 2028',
-        texto: 'Autónomos y sociedades tendrán que emitir sus facturas con un programa que cumpla los requisitos de Hacienda. El Real Decreto-ley 43/2026 (noviembre de 2026) retrasó la fecha al 6 de octubre de 2028; antes era julio de 2027. Ese decreto aún tiene que convalidarlo el Congreso.',
+        texto: 'Autónomos y sociedades tendrán que emitir sus facturas con un programa que cumpla los requisitos de Hacienda. El Real Decreto-ley 43/2026 (noviembre de 2026) ligó la fecha al calendario de la factura electrónica, lo que la lleva al 6 de octubre de 2028; antes era julio de 2027. Ese decreto aún tiene que convalidarlo el Congreso.',
         hacer: 'No hace falta cambiar nada todavía. Antes de 2028 confirma con tu gestoría qué programa usarás para facturar.',
         caso: 'factura',
         norma: 'Real Decreto 1007/2023 (Verifactu), plazos del Real Decreto-ley 43/2026',
@@ -199,7 +199,7 @@ export const GRUPOS: Grupo[] = [
       },
       {
         titulo: 'Tarifa plana al darte de alta',
-        texto: 'Si te das de alta como autónoma por primera vez (o tras dos años sin estarlo), pagas una cuota reducida de unos 80 € al mes durante el primer año, ampliable otro año si ganas poco.',
+        texto: 'Si te das de alta como autónoma por primera vez (o tras dos años sin estarlo), pagas una cuota reducida durante el primer año, ampliable otro año si ganas poco. Entre 2023 y 2025 fue de 80 € al mes; la cifra de 2026 depende de la Ley de Presupuestos, que aún no se ha aprobado.',
         caso: 'factura',
         norma: 'Ley 20/2007, del Estatuto del trabajo autónomo, artículo 38 ter',
         url: `${BOE}/l/2007/07/11/20/con`,
