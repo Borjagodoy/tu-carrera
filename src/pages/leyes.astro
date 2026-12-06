@@ -1,0 +1,49 @@
+---
+// Página pública de la guía «Leyes que te afectan». Mismo contenido que /app#normas.
+import GuiaNormas from '../components/GuiaNormas.astro';
+import { NORMAS_REVISADO } from '../lib/normas';
+---
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Leyes que te afectan como artista · Tu carrera</title>
+<meta name="description" content="Las normas del BOE que tocan el dinero y los derechos de músicos y cantantes en España, explicadas en sencillo: IVA, IRPF, Seguridad Social, contratos y derechos de intérprete." />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<meta name="theme-color" content="#ffffff" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&display=swap" rel="stylesheet" />
+<style is:global>
+:root{color-scheme:light;--bg:#fff;--surf:#F3F4F1;--ink:#1F2328;--soft:#5B6168;--line:#E3E5E0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 Onest,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h3{margin:0;letter-spacing:-.025em;line-height:1.1}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:72px}
+.logo{font-weight:700;font-size:20px;letter-spacing:-.02em;text-decoration:none;color:var(--ink)}
+.logo span{display:inline-block;width:10px;height:10px;border-radius:50%;background:#FFE45C;margin-left:3px;box-shadow:inset 0 0 0 1.5px var(--ink)}
+.btn{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:12px;border:1.5px solid var(--ink);color:var(--ink);text-decoration:none;font-weight:500;font-size:15px}
+main{padding:24px 0 56px}
+h1{font-size:clamp(30px,5vw,44px)}
+.intro{color:var(--soft);margin:10px 0 0;max-width:62ch}
+.panel{border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,28px);background:#fff}
+.psec{margin-bottom:16px}
+.h3{font-size:22px;margin-bottom:12px}
+.sub{font-size:14px;color:var(--soft)}
+.note{font-size:14px;color:var(--soft)}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;font-size:14px;color:var(--soft)}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="/">tu carrera<span aria-hidden="true"></span></a><a class="btn" href="/app/">Entrar</a></div></header>
+<main><div class="wrap">
+  <h1>Leyes que te afectan como artista</h1>
+  <p class="intro">Las normas del BOE que tocan tu dinero y tus derechos como músico o cantante en España, contadas en sencillo y con el enlace a cada ley. Revisado el {NORMAS_REVISADO}.</p>
+  <GuiaNormas />
+</div></main>
+<footer><div class="wrap"><a href="/">Tu carrera</a> · Organiza tus bolos, contratos y Hacienda. Esta guía no es asesoría fiscal ni laboral.</div></footer>
+</body>
+</html>
