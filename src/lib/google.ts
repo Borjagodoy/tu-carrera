@@ -13,6 +13,7 @@ const NUM = ['importe', 'agenciaPct', 'ivaPct', 'retencionPct'];
 const FOLDER = 'application/vnd.google-apps.folder';
 
 let token = '';
+let caduca = 0; // momento en que el token deja de valer (ms)
 let tokenClient: any = null;
 let pending: ((t: string) => void) | null = null;
 let pendingErr: ((e: Error) => void) | null = null;
@@ -33,8 +34,8 @@ let codeClient: any = null;
 let servidor = true; // false si las funciones /api/auth no están configuradas: se usa el modo antiguo
 const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
 function guarda(t: string, exp: number) {
-  token = t;
-  try { localStorage.setItem('mar-gtok', JSON.stringify({ t, exp: Date.now() + (exp - 60) * 1000 })); } catch {}
+  token = t; caduca = Date.now() + (exp - 60) * 1000;
+  try { localStorage.setItem('mar-gtok', JSON.stringify({ t, exp: caduca })); } catch {}
 }
 async function post(url: string, body?: any) {
   const r = await fetch(url, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
@@ -75,7 +76,7 @@ export async function iniciar(clientId: string) {
     },
     error_callback: (e: any) => pendingErr?.(new Error(e?.type || 'login')),
   });
-  try { const c = JSON.parse(localStorage.getItem('mar-gtok') || 'null'); if (c && c.exp > Date.now()) token = c.t; } catch {}
+  try { const c = JSON.parse(localStorage.getItem('mar-gtok') || 'null'); if (c && c.exp > Date.now()) { token = c.t; caduca = c.exp; } } catch {}
 }
 
 /** Abre la ventana de Google. Con servidor, la sesión queda guardada semanas. */
@@ -126,9 +127,26 @@ export function salir() {
   token = ''; ids = null;
 }
 
+/** Antes de cada llamada: si el permiso de Google ha caducado, lo renueva sin ventanas (con servidor)
+ *  o avisa con SESION_CADUCADA para que la pantalla pida un clic y repita la operación. */
+async function asegura() {
+  if (token && Date.now() < caduca) return;
+  if (servidor) { try { await renovar(); return; } catch (e: any) { if (e.message === 'SIN_PERMISO_DRIVE') throw e; } }
+  throw new Error('SESION_CADUCADA');
+}
+/** Renueva el permiso tras un clic de la persona (Google exige un gesto para abrir su ventana). */
+export function renovarConClic(): Promise<string> {
+  return new Promise((ok, ko) => {
+    pending = ok; pendingErr = ko;
+    let hint = ''; try { hint = localStorage.getItem('mar-email') || ''; } catch {}
+    if (servidor) codeClient.requestCode({ prompt: '', login_hint: hint || undefined });
+    else tokenClient.requestAccessToken({ prompt: '', login_hint: hint || undefined });
+  });
+}
 async function g(url: string, init: RequestInit = {}, reintento = true): Promise<any> {
+  await asegura();
   const r = await fetch(url, { ...init, headers: { ...(init.headers || {}), Authorization: `Bearer ${token}` } });
-  if (r.status === 401 && reintento) { await loginSilencioso(); return g(url, init, false); }
+  if (r.status === 401 && reintento) { caduca = 0; await asegura(); return g(url, init, false); }
   if (!r.ok) { const t = await r.text(); throw new Error(`Google ${r.status}: ${t.slice(0, 160)}`); }
   return r.status === 204 ? null : r.json();
 }
@@ -296,8 +314,9 @@ export async function guardaFactura(c: any, bytes: Uint8Array, num: string) {
 
 /** Descarga el contenido de un archivo de Drive creado por la app. */
 export async function descargar(id: string): Promise<Blob> {
+  await asegura();
   let r = await fetch(`${DRIVE}/${id}?alt=media`, { headers: { Authorization: `Bearer ${token}` } });
-  if (r.status === 401) { await login(false); r = await fetch(`${DRIVE}/${id}?alt=media`, { headers: { Authorization: `Bearer ${token}` } }); }
+  if (r.status === 401) { caduca = 0; await asegura(); r = await fetch(`${DRIVE}/${id}?alt=media`, { headers: { Authorization: `Bearer ${token}` } }); }
   if (!r.ok) throw new Error('No se pudo descargar un archivo de Drive');
   return r.blob();
 }

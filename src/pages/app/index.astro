@@ -453,6 +453,7 @@ body.cargando main{opacity:.45;pointer-events:none;transition:opacity .2s}
 .legal a{color:inherit}
 body[data-view=normas] .fab{display:none}
 @media(max-width:520px){.norma summary{display:grid;grid-template-columns:1fr auto;row-gap:6px}.ncaso{grid-row:2;grid-column:1;justify-self:start;margin:0}.norma summary::after{grid-row:1;grid-column:2}}
+.dlgS{border:1px solid var(--line);border-radius:16px;padding:24px;max-width:420px;width:calc(100% - 32px)}.dlgS::backdrop{background:#1F232855}.dlgS .ha{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
 </style>
 </head>
 <body data-client={CLIENT}>
@@ -822,6 +823,12 @@ body[data-view=normas] .fab{display:none}
 
 
 <div class="toast" id="toast" role="status"></div>
+<dialog id="dlgS" class="dlgS" aria-labelledby="sTit">
+  <h2 id="sTit" class="h3">Renueva tu acceso a Google</h2>
+  <p class="sub">Por seguridad, Google pide confirmarlo cada cierto tiempo. Lo que estabas guardando no se pierde: se guarda al pulsar.</p>
+  <p class="sub" id="sErr" role="alert" style="color:#B42318"></p>
+  <div class="ha"><button type="button" class="btn2" id="sSeguir">Seguir donde estaba</button><button type="button" class="btn3" id="sCancel">Ahora no</button></div>
+</dialog>
 <div class="prep" id="prep" hidden role="status" aria-live="polite">
   <div class="prepc">
     <div class="spin" aria-hidden="true"></div>
@@ -925,7 +932,35 @@ function demoLoad() { try { const s = JSON.parse(localStorage.getItem('mar-demo5
 ], ajustes: { ...AJ_DEF, metaConciertos: 8, metaIngresos: 20000, metaDebuts: 2 } }; }
 function demoSave() { try { localStorage.setItem('mar-demo5', JSON.stringify({ contratos: state.contratos, viajes: state.viajes, gastos: state.gastos, ajustes: state.ajustes })); } catch {} }
 
-async function api(action: string, payload: any = {}) {
+async function api(action: string, payload: any = {}): Promise<any> {
+  try { return await api0(action, payload); }
+  catch (e: any) {
+    if (e?.message !== 'SESION_CADUCADA') throw e;
+    await pideRenovar();
+    return api0(action, payload);
+  }
+}
+/** Pide un clic para renovar el permiso de Google sin perder lo que se estaba guardando. */
+function pideRenovar(): Promise<void> {
+  return new Promise((ok, ko) => {
+    const d = $('#dlgS') as HTMLDialogElement, b = $('#sSeguir'), err = $('#sErr');
+    err.textContent = '';
+    b.onclick = async () => {
+      b.disabled = true; b.textContent = 'Un momento…';
+      try { await G.renovarConClic(); d.close(); ok(); }
+      catch { err.textContent = 'No se pudo renovar. Vuelve a pulsar el botón.'; }
+      finally { b.disabled = false; b.textContent = 'Seguir donde estaba'; }
+    };
+    $('#sCancel').onclick = () => { d.close(); ko(new Error('Sesión caducada: vuelve a intentarlo.')); };
+    if (!d.open) d.showModal();
+  });
+}
+/** Ejecuta cualquier llamada a Google y, si el permiso caducó, pide el clic y la repite. */
+async function conSesion<T>(fn: () => Promise<T>): Promise<T> {
+  try { return await fn(); }
+  catch (e: any) { if (e?.message !== 'SESION_CADUCADA') throw e; await pideRenovar(); return fn(); }
+}
+async function api0(action: string, payload: any = {}) {
   if (action === 'getData') return G.getData();
   if (action === 'saveContract') return G.saveContract(payload.contrato, payload.file, payload.facFile);
   if (action === 'deleteContract') return G.deleteContract(payload.id);
@@ -1557,7 +1592,7 @@ FF.addEventListener('submit', async (e: Event) => {
     const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
     facLocal[c.id] = url;
     if (DEMO) { state.ajustes = { ...state.ajustes, ...emisor }; state.contratos = state.contratos.map((x: any) => x.id === c.id ? { ...c, facNum: d.num } : x); demoSave(); render(); }
-    else { await G.saveSettings({ ...state.ajustes, ...emisor }); setData(await G.guardaFactura(c, bytes, d.num)); }
+    else { await conSesion(() => G.saveSettings({ ...state.ajustes, ...emisor })); setData(await conSesion(() => G.guardaFactura(c, bytes, d.num))); }
     $('#dlgF').close(); toast(DEMO ? `Factura ${d.num} creada` : `Factura ${d.num} guardada en tu Drive`);
     window.open(url, '_blank');
   } catch (err: any) { $('#fRes').textContent = 'No se pudo crear: ' + err.message; }
@@ -1587,8 +1622,8 @@ $('#pqGo').onclick = async () => {
     zip.file('gastos.csv', csv([['Fecha', 'Concepto', 'Tipo', 'Base', 'IVA %', 'IVA', 'Parte de trabajo %', 'Factura'], ...gas.map((x: any) => { const k = calcG(x); return [x.fecha, x.concepto, catTxt(x.categoria), num2(k.base), x.ivaPct, num2(k.iva), x.deduciblePct, x.facturaUrl ? 'Sí' : 'Falta']; })]));
     zip.file('resumen.txt', `Resumen ${T}\n\nIVA a pagar (modelo 303, estimado): ${eur(r.iva)}\nPago fraccionado IRPF (modelo 130, estimado): ${h.exento ? 'no aplica' : eur(r.irpf)}\nPlazo: ${r.plazo.largo}\n\nFacturas emitidas: ${con.length}\nGastos: ${gas.length}\n\nCifras orientativas generadas por la plataforma; revisadlas antes de presentar.\n`);
     if (!DEMO) {
-      for (const c of con) if (c.facId) zip.file(`facturas/${c.facNum || c.id}.pdf`, await G.descargar(c.facId));
-      for (const x of gas) if (x.facturaId) { const b = await G.descargar(x.facturaId); const ext = b.type.includes('pdf') ? 'pdf' : b.type.includes('png') ? 'png' : 'jpg'; zip.file(`tickets/${x.fecha} ${String(x.concepto).replace(/[\\/:*?"<>|]/g, '')}.${ext}`, b); }
+      for (const c of con) if (c.facId) zip.file(`facturas/${c.facNum || c.id}.pdf`, await conSesion(() => G.descargar(c.facId)));
+      for (const x of gas) if (x.facturaId) { const b = await conSesion(() => G.descargar(x.facturaId)); const ext = b.type.includes('pdf') ? 'pdf' : b.type.includes('png') ? 'png' : 'jpg'; zip.file(`tickets/${x.fecha} ${String(x.concepto).replace(/[\\/:*?"<>|]/g, '')}.${ext}`, b); }
     }
     const blob = await zip.generateAsync({ type: 'blob' });
     const aa = document.createElement('a'); aa.href = URL.createObjectURL(blob); aa.download = `gestoria-${T}.zip`; document.body.append(aa); aa.click(); aa.remove();
