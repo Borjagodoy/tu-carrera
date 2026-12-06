@@ -443,6 +443,10 @@ input:focus,select:focus,textarea:focus{background-color:#fff!important;border-c
 .hero2 .dt.big{align-self:stretch;margin:0!important;min-height:100%}
 .dt b,.num{font-variant-numeric:normal!important}
 .dt small,.dt span{text-transform:none!important;letter-spacing:0!important}
+body.cargando::before{content:"";position:fixed;top:0;left:0;height:3px;width:40%;background:var(--ink);z-index:60;animation:carga 1.1s ease-in-out infinite}
+body.cargando main{opacity:.45;pointer-events:none;transition:opacity .2s}
+@keyframes carga{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+@media (prefers-reduced-motion:reduce){body.cargando::before{animation:none;width:100%}}
 </style>
 </head>
 <body data-client={CLIENT}>
@@ -1733,17 +1737,20 @@ async function cargar() {
   $('#loginErr').textContent = '';
   $('#login').style.display = 'none'; $('#app').style.display = '';
   const prep = $('#prep'), lis = [...document.querySelectorAll('#prepL li')];
-  prep.hidden = false;
+  let clave = ''; try { clave = 'tc-listo-' + (localStorage.getItem('mar-email') || ''); } catch {}
+  const yaListo = (() => { try { return localStorage.getItem(clave) === '1'; } catch { return false; } })();
+  prep.hidden = yaListo; document.body.classList.toggle('cargando', yaListo);
   let i = 0; lis.forEach(l => l.className = ''); lis[0].className = 'on';
   const tick = setInterval(() => { if (i < lis.length - 1) { lis[i].className = 'ok'; i++; lis[i].className = 'on'; } }, 1400);
   try {
     setData(await api('getData'));
     clearInterval(tick); lis.forEach(l => l.className = 'ok');
-    $('#prepT').textContent = '¡Todo listo!';
-    await new Promise(r => setTimeout(r, 600));
-    prep.hidden = true; ponPerfil();
+    document.body.classList.remove('cargando');
+    if (!yaListo) { $('#prepT').textContent = '¡Todo listo!'; await new Promise(r => setTimeout(r, 600)); }
+    prep.hidden = true; await ponPerfil();
+    try { localStorage.setItem('tc-listo-' + (localStorage.getItem('mar-email') || ''), '1'); } catch {}
   } catch (err: any) {
-    clearInterval(tick); console.error(err); prep.hidden = true; G.salir();
+    clearInterval(tick); console.error(err); prep.hidden = true; document.body.classList.remove('cargando'); G.salir();
     $('#app').style.display = 'none'; $('#login').style.display = 'block';
     $('#loginErr').textContent = errorAmable(String(err?.message || ''));
   }
