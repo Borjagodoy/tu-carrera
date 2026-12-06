@@ -5,7 +5,7 @@
  */
 const SCOPE = 'openid email profile https://www.googleapis.com/auth/drive.file';
 const NOMBRE = 'Gestión de carrera';
-const CAB = ['id', 'creado', 'titulo', 'cliente', 'fecha', 'importe', 'agenciaPct', 'ivaPct', 'retencionPct', 'pdfUrl', 'pdfId', 'notas', 'fechaConcierto', 'ciudad', 'alojamiento', 'desplazamiento', 'cobrado', 'fechaCobro', 'tipo', 'repertorio', 'debut', 'clienteNif', 'clienteDir', 'clienteEmail', 'facNum', 'facUrl', 'facId'];
+const CAB = ['id', 'creado', 'titulo', 'cliente', 'fecha', 'importe', 'agenciaPct', 'ivaPct', 'retencionPct', 'pdfUrl', 'pdfId', 'notas', 'fechaConcierto', 'ciudad', 'alojamiento', 'desplazamiento', 'cobrado', 'fechaCobro', 'tipo', 'repertorio', 'debut', 'clienteNif', 'clienteDir', 'clienteEmail', 'facNum', 'facUrl', 'facId', 'modalidad', 'ssPct', 'diasCot'];
 export const CAB_GASTO = ['id', 'fecha', 'concepto', 'categoria', 'base', 'ivaPct', 'deduciblePct', 'contratoId', 'facturaUrl', 'facturaId', 'notas', 'irpfPct'];
 export const CAB_VIAJE = ['contratoId', 'alojEstado', 'hotel', 'direccion', 'entrada', 'salida', 'alojLocalizador', 'alojPrecio', 'alojPaga', 'transEstado', 'transTipo', 'ida', 'vuelta', 'transLocalizador', 'transPrecio', 'transPaga', 'notas'];
 export const AJUSTES_DEF: Record<string, number | string> = { ivaPct: 10, retencionPct: 15, irpfEstimadoPct: 15, ivaAgenciaPct: 21, agenciaPct: 10, pago130Pct: 20, modelo130: 'auto', metaConciertos: 0, metaIngresos: 0, metaDebuts: 0, fNombre: '', fNif: '', fDir: '', fEmail: '', fIban: '', repDeseos: '', pNombre: '', pVoz: '', pCiudad: '', pTel: '', pWeb: '', agenciaNombre: '' };
@@ -260,7 +260,8 @@ export async function saveContract(c: any, file?: File | null, facFile?: File | 
   if (facFile) {
     const y = String(c.fecha || '').slice(0, 4) || String(new Date().getFullYear());
     const ext = (facFile.name.split('.').pop() || 'pdf').toLowerCase();
-    const up = await subirPdf(facFile, `Facturas ${y}`, `Factura ${c.facNum || ''} · ${c.titulo || 'Contrato'}.${ext}`);
+    const nom = c.modalidad === 'nomina';
+    const up = await subirPdf(facFile, nom ? `Nóminas ${y}` : `Facturas ${y}`, nom ? `Nómina · ${c.titulo || 'Contrato'}.${ext}` : `Factura ${c.facNum || ''} · ${c.titulo || 'Contrato'}.${ext}`);
     c.facUrl = up.pdfUrl; c.facId = up.pdfId;
   }
   const fila = [id, prev[1] || new Date().toISOString(), c.titulo || '', c.cliente || '', c.fecha || '', Number(c.importe) || 0, Number(c.agenciaPct) || 0,
