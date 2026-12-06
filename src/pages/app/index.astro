@@ -485,6 +485,15 @@ body[data-view=normas] .fab{display:none}
   .nrow legend { display: flex; gap: 12px; align-items: center; font-weight: 700; padding: 0 6px; }
   #nomL { display: grid; gap: 10px; }
   #nomL:empty { display: none; }
+
+  .adj { display: flex; align-items: center; gap: 10px; background: var(--surf); border-radius: 12px; padding: 10px 14px; font-size: 14px; min-width: 0; }
+  .adj .ic { flex: none; width: 18px; height: 18px; }
+  .adj .adjN { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+  .adj a { flex: none; color: var(--ink); font-weight: 700; }
+  .fields > .adj.full { grid-column: 1 / -1; }
+  #drop + .adj, .adj + .drop { margin-top: 8px; }
+
+  @media (max-width: 480px) { .dlg .foot { flex-wrap: nowrap; } .dlg .foot button { min-width: 0; padding-inline: 10px; } .dlg .foot #borrar, .dlg .foot #gBorrar { flex: 0 1 auto; } }
 </style>
 </head>
 <body data-client={CLIENT}>
@@ -1549,7 +1558,8 @@ function nuevaLinea(d: any = {}) {
   ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, (e: Event) => { e.preventDefault(); dz.classList.add('on'); }));
   ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, () => dz.classList.remove('on')));
   dz.addEventListener('drop', (e: DragEvent) => { e.preventDefault(); const f = e.dataTransfer?.files; if (f?.length) { const t = new DataTransfer(); t.items.add(f[0]); inp.files = t.files; pinta(); } });
-  (fs.querySelector('.gfa') as HTMLElement).textContent = d.facturaUrl ? 'Ya hay una factura guardada. Sube otra solo si quieres cambiarla.' : 'Sin factura no se puede deducir.';
+  (fs.querySelector('.gfa') as HTMLElement).textContent = d.facturaUrl ? 'Sube otra solo si quieres cambiarla.' : 'Sin factura no se puede deducir.';
+  adjunto(dz, d.facturaUrl, `Factura guardada${d.concepto ? ': ' + d.concepto : ''}${d.fecha ? ', ' + fCorta(d.fecha) : ''}`);
   (fs.querySelector('.gquita') as HTMLElement).onclick = () => { fs.remove(); numera(); };
   L.append(fs); numera();
   return fs;
@@ -1939,6 +1949,15 @@ function leeFacEmitida(f: File) {
     return p;
   });
 }
+/** Enseña, encima de la zona para subir, el archivo que ya está guardado y un enlace para abrirlo. */
+function adjunto(drop: Element, url: string | undefined, nombre: string) {
+  const prev = drop.previousElementSibling; if (prev?.classList.contains('adj')) prev.remove();
+  if (!url || !/^(https:|blob:)/.test(url)) return;
+  const d = document.createElement('div'); d.className = 'adj' + (drop.classList.contains('full') ? ' full' : '');
+  d.innerHTML = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/></svg><span class="adjN"></span><a target="_blank" rel="noopener">Abrir</a>';
+  d.querySelector('.adjN')!.textContent = nombre; (d.querySelector('a') as HTMLAnchorElement).href = url;
+  drop.before(d);
+}
 /* ---------- varias nóminas por contrato (mensuales y finiquito) ---------- */
 const NL = $('#nomL');
 function numeraN() { NL.querySelectorAll('.nrow').forEach((f, i) => { const t = (f.querySelector('[data-n=tipo]') as HTMLSelectElement).value; f.querySelector('.nnum')!.textContent = `${t === 'finiquito' ? 'Finiquito' : 'Nómina'} ${i + 1}`; }); $('#nomAdd').textContent = NL.children.length ? '+ Añadir otra nómina o el finiquito' : '+ Añadir nómina o finiquito'; }
@@ -1947,7 +1966,7 @@ function nuevaNom(d: any = {}) {
   fs.querySelectorAll('[data-n]').forEach((el: any) => { const k = el.dataset.n; if (d[k] !== undefined && d[k] !== '') el.value = d[k]; });
   (fs as any)._prev = { url: d.url || '', fileId: d.fileId || '' };
   const fi = fs.querySelector('input[type=file]') as HTMLInputElement, dr = fs.querySelector('.ndrop') as HTMLElement, nfa = fs.querySelector('.nfa') as HTMLElement;
-  if (d.url) nfa.textContent = 'Ya hay un archivo guardado. Sube otro solo si quieres cambiarlo.';
+  if (d.url) nfa.textContent = 'Sube otra solo si quieres cambiarla.';
   const pinta = () => { const f = fi.files?.[0]; fs.querySelector('.ndt')!.textContent = f ? `✓ ${f.name}` : 'Arrastra aquí la nómina o toca para elegirla'; if (f) leeNom(fs, f); };
   fi.addEventListener('change', pinta);
   ['dragenter', 'dragover'].forEach(ev => dr.addEventListener(ev, (e: Event) => { e.preventDefault(); e.stopPropagation(); dr.classList.add('on'); }));
@@ -1958,6 +1977,7 @@ function nuevaNom(d: any = {}) {
   fs.addEventListener('input', () => { auto(); numeraN(); sumaBruto(); });
   fs.querySelector('.nquita')!.addEventListener('click', () => { fs.remove(); numeraN(); sumaBruto(); pintaCalc(); });
   NL.append(fs); auto(); numeraN();
+  adjunto(dr, d.url, `${d.tipo === 'finiquito' ? 'Finiquito guardado' : 'Nómina guardada'}${d.fecha ? ', ' + fCorta(d.fecha) : ''}`);
   return fs;
 }
 /** Si el sueldo bruto está vacío (o lo rellenamos nosotros), es la suma de las nóminas. */
@@ -2000,11 +2020,13 @@ function abrir(c: any = null) {
   NL.replaceChildren(); let ns0: any = d.nominas; if (typeof ns0 === 'string') { try { ns0 = JSON.parse(ns0); } catch { ns0 = []; } } (Array.isArray(ns0) ? ns0 : []).forEach((n: any) => nuevaNom(n)); numeraN();
   $('#dlgTit').textContent = c ? 'Editar contrato' : 'Nuevo contrato';
   $('#borrar').hidden = !c;
-  $('#pdfActual').textContent = c && c.pdfUrl ? 'Ya hay un PDF guardado. Sube otro solo si quieres cambiarlo.' : 'Se guarda solo en tu Drive, ordenado por año.';
+  $('#pdfActual').textContent = c && c.pdfUrl ? 'Sube otro solo si quieres cambiarlo.' : 'Se guarda solo en tu Drive, ordenado por año.';
+  adjunto($('#drop'), c?.pdfUrl, `Contrato guardado: ${c?.titulo || ''}`);
+  adjunto($('#facDrop'), c && !esNom(c) ? (facLocal[c.id] || c.facUrl) : '', c?.facNum && c.facNum !== 'Subida' ? `Factura ${c.facNum}` : 'Factura guardada');
   F.elements.facNumPrev.value = c && c.facNum && !['Subida', 'Nómina'].includes(c.facNum) ? c.facNum : '';
   ($('#facPrev') as HTMLDetailsElement).open = !!(c && c.facNum);
   $('#facDropTxt').textContent = 'Arrastra aquí la factura que ya enviaste o toca para elegirla';
-  $('#facActual').textContent = c && c.facUrl ? 'Ya hay una factura guardada. Sube otra solo si quieres cambiarla.' : 'Se guarda en tu carpeta de facturas del año.';
+  $('#facActual').textContent = c && c.facUrl ? 'Sube otra solo si quieres cambiarla.' : 'Se guarda en tu carpeta de facturas del año.';
   muestraPdf(); pintaCalc(); $('#dlg').showModal();
 }
 {
