@@ -208,7 +208,8 @@ export async function leerTexto(f: File, progreso?: (p: number, t: string) => vo
 
 /** Lee una nómina (PDF o foto). */
 export async function leerNomina(f: File, progreso?: (p: number, t: string) => void) {
-  const r = await leerTexto(f, progreso); return { ...r, campos: extraerNomina(r.texto) };
+  const r = await leerTexto(f, progreso), c = extraerNomina(r.texto);
+  return { ...r, ...c, campos: c }; // campos también en plano: { fecha, bruto, irpf, ss, neto, pagador, … }
 }
 /** Lee un contrato en PDF (o foto). */
 export async function leerContrato(f: File, progreso?: (p: number, t: string) => void) {
