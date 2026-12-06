@@ -1737,7 +1737,7 @@ async function cargar() {
   $('#loginErr').textContent = '';
   $('#login').style.display = 'none'; $('#app').style.display = '';
   const prep = $('#prep'), lis = [...document.querySelectorAll('#prepL li')];
-  let clave = ''; try { clave = 'tc-listo-' + (localStorage.getItem('mar-email') || ''); } catch {}
+  const clave = 'tc-listo'; // se mantiene aunque cierres sesión
   const yaListo = (() => { try { return localStorage.getItem(clave) === '1'; } catch { return false; } })();
   prep.hidden = yaListo; document.body.classList.toggle('cargando', yaListo);
   let i = 0; lis.forEach(l => l.className = ''); lis[0].className = 'on';
@@ -1748,7 +1748,7 @@ async function cargar() {
     document.body.classList.remove('cargando');
     if (!yaListo) { $('#prepT').textContent = '¡Todo listo!'; await new Promise(r => setTimeout(r, 600)); }
     prep.hidden = true; await ponPerfil();
-    try { localStorage.setItem('tc-listo-' + (localStorage.getItem('mar-email') || ''), '1'); } catch {}
+    try { localStorage.setItem(clave, '1'); } catch {}
   } catch (err: any) {
     clearInterval(tick); console.error(err); prep.hidden = true; document.body.classList.remove('cargando'); G.salir();
     $('#app').style.display = 'none'; $('#login').style.display = 'block';
