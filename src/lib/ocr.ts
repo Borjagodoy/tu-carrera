@@ -139,10 +139,10 @@ export function cuadra(c: CamposFactura) {
 
 /* ---------- Nóminas ---------- */
 /** Importes en €; null si no se encuentran. pagador = empresa que paga la nómina. */
-export interface CamposNomina { pagador: string; fecha: string; bruto: number | null; irpf: number | null; ss: number | null; neto: number | null; irpfPct: number | null; ssPct: number | null; dias: number | null }
+export interface CamposNomina { tipo: 'nomina' | 'finiquito'; pagador: string; fecha: string; bruto: number | null; irpf: number | null; ss: number | null; neto: number | null; irpfPct: number | null; ssPct: number | null; dias: number | null }
 export function extraerNomina(texto: string): CamposNomina {
   const ls = texto.split('\n').map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
-  const n: CamposNomina = { pagador: '', fecha: '', bruto: null, irpf: null, ss: null, neto: null, irpfPct: null, ssPct: null, dias: null };
+  const n: CamposNomina = { tipo: /finiquito|saldo\s*y\s*finiquito/i.test(texto) ? 'finiquito' : 'nomina', pagador: '', fecha: '', bruto: null, irpf: null, ss: null, neto: null, irpfPct: null, ssPct: null, dias: null };
   const f = extraer(texto); n.pagador = f.emisor;
   const iEmp = ls.findIndex(l => /^empresa\b|raz[oó]n social/i.test(l));
   if (iEmp >= 0) { const r = ls[iEmp].replace(/^.*?(empresa|raz[oó]n social)\s*:?\s*/i, ''); n.pagador = /[a-z]{3}/i.test(r) ? r : (ls[iEmp + 1] || n.pagador); }

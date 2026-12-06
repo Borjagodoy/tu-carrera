@@ -479,6 +479,12 @@ body[data-view=normas] .fab{display:none}
   .nomdl dd { margin: 0; font-weight: 700; grid-row: 2; }
   .nomav { margin: 4px 0 6px; padding-left: 18px; color: var(--soft); display: grid; gap: 6px; }
   @media (max-width: 600px) { .nomdl { grid-template-columns: 1fr 1fr; } .nomdl dt, .nomdl dd { grid-row: auto; } }
+
+  .nomBox { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; margin-top: 4px; }
+  .nrow { border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px 14px; margin: 0; min-width: 0; }
+  .nrow legend { display: flex; gap: 12px; align-items: center; font-weight: 700; padding: 0 6px; }
+  #nomL { display: grid; gap: 10px; }
+  #nomL:empty { display: none; }
 </style>
 </head>
 <body data-client={CLIENT}>
@@ -722,6 +728,12 @@ body[data-view=normas] .fab{display:none}
           <label class="solo-nom">Retención de IRPF en la nómina<span class="pct"><input name="retNom" type="number" min="0" max="50" step="0.01" inputmode="decimal" /></span><small class="sub">Mínimo 2&nbsp;% para artistas. Mira tu nómina.</small></label>
           <label class="solo-nom">Seguridad Social que te descuentan<span class="pct"><input name="ssPct" type="number" min="0" max="20" step="0.01" inputmode="decimal" /></span><small class="sub">Suele rondar el 6,5&nbsp;%.</small></label>
           <label class="solo-nom">Días cotizados (opcional)<input name="diasCot" type="number" min="0" max="366" step="1" inputmode="numeric" placeholder="Ensayos incluidos" /></label>
+          <div class="solo-nom nomBox full">
+            <b>Nóminas de este contrato</b>
+            <span class="sub">Una por cada pago: las mensuales y, al acabar, el finiquito. Con ellas las cuentas usan lo que pone en tus nóminas.</span>
+            <div id="nomL"></div>
+            <button type="button" class="btn3" id="nomAdd">+ Añadir nómina o finiquito</button>
+          </div>
           <label class="tg full"><input type="checkbox" name="cobrado" /><span class="sw"></span><span><b>Ya me han pagado</b><small>Si no, te recordaremos que está pendiente de cobro</small></span></label>
         </div>
         <h4 class="step"><span>3</span>El viaje</h4>
@@ -731,7 +743,7 @@ body[data-view=normas] .fab{display:none}
         </div>
         <h4 class="step"><span>4</span>El contrato en PDF</h4>
         <label class="drop" id="drop"><input name="pdf" type="file" accept="application/pdf" class="sr" /><b id="dropTxt">Toca aquí o arrastra el PDF</b><span class="lbl" id="pdfActual"></span></label>
-        <details class="opts" id="facPrev" style="margin-top:12px"><summary><span class="solo-fac">¿Ya emitiste la factura de este concierto?</span><span class="solo-nom">¿Ya tienes la nómina? Súbela aquí</span></summary>
+        <details class="opts solo-fac" id="facPrev" style="margin-top:12px"><summary>¿Ya emitiste la factura de este concierto?</summary>
           <div class="fields" style="margin-top:10px">
             <label class="solo-fac">Número de la factura<input name="facNumPrev" placeholder="Ej.: 2026-014" /></label>
             <label class="drop full" id="facDrop"><input name="facFile" type="file" accept="application/pdf,image/jpeg,image/png" class="sr" /><b id="facDropTxt">Arrastra aquí la factura que ya enviaste o toca para elegirla</b><span class="lbl" id="facActual">Se guarda en tu carpeta de facturas del año.</span></label>
@@ -755,6 +767,16 @@ body[data-view=normas] .fab{display:none}
   </form>
 </dialog>
 
+<template id="tNom"><fieldset class="nrow"><legend><span class="nnum"></span><button type="button" class="gquita nquita">Quitar</button></legend>
+  <div class="fields">
+    <label>¿Qué es?<select data-n="tipo"><option value="nomina">Nómina</option><option value="finiquito">Finiquito</option></select></label>
+    <label>Fecha<input data-n="fecha" type="date" /></label>
+    <label>Bruto<span class="eur"><input data-n="bruto" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" /></span></label>
+    <label>IRPF retenido<span class="eur"><input data-n="irpf" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" /></span></label>
+    <label>Seguridad Social<span class="eur"><input data-n="ss" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" /></span></label>
+    <label>Neto que te ingresan<span class="eur"><input data-n="neto" type="number" min="0" step="0.01" inputmode="decimal" /></span></label>
+    <label class="drop full ndrop"><input type="file" accept="application/pdf,image/jpeg,image/png" class="sr" /><b class="ndt">Arrastra aquí la nómina o toca para elegirla</b><span class="lbl nfa">Se guarda en tu carpeta de nóminas del año.</span></label>
+  </div></fieldset></template>
 <dialog id="dlgV">
   <form class="dlg" id="formV" method="dialog">
     <button type="button" class="x" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button>
@@ -901,16 +923,26 @@ function toast(t: string) { const el = $('#toast'); el.textContent = t; el.class
 
 /* ---------- cálculos (estimaciones) ---------- */
 const esNom = (c: any) => c?.modalidad === 'nomina';
+/** Nóminas reales subidas a un contrato (mensuales y finiquito). */
+function nomsDe(c: any): any[] { let n = c?.nominas; if (typeof n === 'string') { try { n = JSON.parse(n); } catch { n = []; } } return Array.isArray(n) ? n.filter((x: any) => x && +x.bruto > 0) : []; }
+const netoNomina = (n: any) => n.neto !== '' && n.neto !== undefined && +n.neto > 0 ? +n.neto : (+n.bruto || 0) - (+n.irpf || 0) - (+n.ss || 0);
 const SS_NOM = 6.55; // aprox. trabajador con contrato temporal: contingencias comunes 4,70 + desempleo 1,60 + FP 0,10 + MEI 0,15
 function calc(c: any, a: any) {
   const base = +c.importe || 0;
   if (esNom(c)) {
     const agR = !!c.id && (state?.gastos || []).some((g: any) => g.contratoId === c.id && g.categoria === 'agencia');
     const comision = agR ? 0 : base * (+c.agenciaPct || 0) / 100, ivaAg = comision * a.ivaAgenciaPct / 100;
+    const ns = nomsDe(c);
+    if (ns.length) {
+      // Con nóminas reales: lo que dicen las nóminas manda sobre la estimación.
+      const b = ns.reduce((t, n) => t + (+n.bruto || 0), 0), r = ns.reduce((t, n) => t + (+n.irpf || 0), 0), s2 = ns.reduce((t, n) => t + (+n.ss || 0), 0), ing = ns.reduce((t, n) => t + netoNomina(n), 0);
+      const com = agR ? 0 : b * (+c.agenciaPct || 0) / 100, ivaA = com * a.ivaAgenciaPct / 100, rd = b - s2, res = rd * a.irpfEstimadoPct / 100;
+      return { nomina: true, reales: ns.length, base: b, comision: com, ivaAg: ivaA, iva: 0, ret: r, ss: s2, rend: rd, reservaIrpf: res, neto: ing + r - com - ivaA - res, ingreso: ing, pagoAgencia: com + ivaA };
+    }
     const ss = base * (c.ssPct === '' || c.ssPct === undefined ? SS_NOM : +c.ssPct) / 100;
     const ret = base * (+c.retencionPct || 0) / 100, rend = base - ss;
     const reservaIrpf = rend * a.irpfEstimadoPct / 100;
-    return { nomina: true, base, comision, ivaAg, iva: 0, ret, ss, rend, reservaIrpf, neto: base - ss - comision - ivaAg - reservaIrpf, ingreso: base - ss - ret, pagoAgencia: comision + ivaAg };
+    return { nomina: true, reales: 0, base, comision, ivaAg, iva: 0, ret, ss, rend, reservaIrpf, neto: base - ss - comision - ivaAg - reservaIrpf, ingreso: base - ss - ret, pagoAgencia: comision + ivaAg };
   }
   // Si ya subiste la factura real de la agencia como gasto de este contrato, cuenta esa y no la estimación.
   const agReal = !!c.id && (state?.gastos || []).some((g: any) => g.contratoId === c.id && g.categoria === 'agencia');
@@ -953,7 +985,15 @@ function hacienda(y: number) {
   const del = state.contratos.filter((c: any) => String(c.fecha).startsWith(String(y)));
   const q = [0, 1, 2, 3].map(() => ({ ivaRep: 0, ivaSop: 0, rend: 0, ret: 0, ingresos: 0, conRet: 0, r111: 0 }));
   const nom = { n: 0, bruto: 0, ret: 0, ss: 0, dias: 0, neto: 0, pagadores: new Set<string>() };
-  del.filter(esNom).forEach((c: any) => { const k = calc(c, a); nom.n++; nom.bruto += k.base; nom.ret += k.ret; nom.ss += k.ss; nom.dias += +c.diasCot || 0; nom.pagadores.add(String(c.cliente || c.titulo).trim().toLowerCase()); });
+  // Nóminas por la fecha de cada nómina (un contrato puede cruzar de año); sin nóminas subidas, por la fecha del contrato.
+  state.contratos.filter(esNom).forEach((c: any) => {
+    const ns = nomsDe(c), pag = String(c.cliente || c.titulo).trim().toLowerCase();
+    if (ns.length) {
+      const enY = ns.filter((n: any) => String(n.fecha || c.fecha).startsWith(String(y))); if (!enY.length) return;
+      nom.n++; nom.pagadores.add(pag); if (String(c.fecha).startsWith(String(y))) nom.dias += +c.diasCot || 0;
+      enY.forEach((n: any) => { nom.bruto += +n.bruto || 0; nom.ret += +n.irpf || 0; nom.ss += +n.ss || 0; });
+    } else if (String(c.fecha).startsWith(String(y))) { const k = calc(c, a); nom.n++; nom.bruto += k.base; nom.ret += k.ret; nom.ss += k.ss; nom.dias += +c.diasCot || 0; nom.pagadores.add(pag); }
+  });
   del.filter((c: any) => !esNom(c)).forEach((c: any) => { const k = calc(c, a), t = q[trim(c.fecha)]; t.ivaRep += k.iva; t.ivaSop += k.ivaAg; t.rend += k.rend; t.ret += k.ret; t.ingresos += k.base; if (k.ret > 0) t.conRet += k.base; });
   const gas = (state.gastos || []).filter((x: any) => String(x.fecha).startsWith(String(y)));
   gas.forEach((x: any) => { const k = calcG(x), t = q[trim(x.fecha)]; t.ivaSop += k.ivaDed; t.rend -= k.dedu; t.r111 += k.ret; });
@@ -1016,7 +1056,7 @@ async function conSesion<T>(fn: () => Promise<T>): Promise<T> {
 }
 async function api0(action: string, payload: any = {}) {
   if (action === 'getData') return G.getData();
-  if (action === 'saveContract') return G.saveContract(payload.contrato, payload.file, payload.facFile);
+  if (action === 'saveContract') return G.saveContract(payload.contrato, payload.file, payload.facFile, payload.nomFiles);
   if (action === 'deleteContract') return G.deleteContract(payload.id);
   if (action === 'saveSettings') return G.saveSettings(payload.ajustes);
   if (action === 'saveViaje') return G.saveViaje(payload.viaje);
@@ -1128,7 +1168,7 @@ function tarjetaContrato(c: any) {
   const item = (t: string, fn?: () => void, href?: string) => { const x = href ? document.createElement('a') : document.createElement('button'); x.textContent = t; if (href) { (x as HTMLAnchorElement).href = href; if (/^https/.test(href)) { (x as HTMLAnchorElement).target = '_blank'; (x as HTMLAnchorElement).rel = 'noopener'; } } else { (x as HTMLButtonElement).type = 'button'; x.addEventListener('click', () => { mm.open = false; fn!(); }); } M.append(x); };
   item('Editar contrato', () => abrir(c));
   if (c.pdfUrl && /^https:\/\//.test(c.pdfUrl)) item('Ver el contrato (PDF)', undefined, c.pdfUrl);
-  if (esNom(c)) { if (/^https:\/\//.test(c.facUrl || '')) item('Ver la nómina', undefined, c.facUrl); }
+  if (esNom(c)) { nomsDe(c).forEach((n: any) => { if (/^https:\/\//.test(n.url || '')) item(`Ver ${n.tipo === 'finiquito' ? 'finiquito' : 'nómina'}${n.fecha ? ' ' + fCorta(n.fecha) : ''}`, undefined, n.url); }); if (/^https:\/\//.test(c.facUrl || '')) item('Ver la nómina', undefined, c.facUrl); }
   else if (c.facNum && (facLocal[c.id] || /^https:\/\//.test(c.facUrl || ''))) item(`Ver factura ${c.facNum}`, undefined, facLocal[c.id] || c.facUrl); else item('Crear factura', () => abrirFactura(c));
   if (pasado && c.cobrado !== 'si') { item('Ya me han pagado', () => marcarCobrado(c)); item('Recordar el pago por correo', undefined, mailCobro(c)); }
   if (!pasado) item('Añadir a Google Calendar', undefined, gcalUrl(c));
@@ -1825,14 +1865,14 @@ FP.addEventListener('submit', async (e: Event) => {
 const F = $('#form');
 function vals() {
   const d: any = Object.fromEntries(new FormData(F) as any); const nom = d.modalidad === 'nomina';
-  const r: any = { ...d, modalidad: nom ? 'nomina' : 'factura', alojamiento: d.alojamiento ? 'si' : 'no', desplazamiento: d.desplazamiento ? 'si' : 'no', cobrado: d.cobrado ? 'si' : 'no', debut: d.debut ? 'si' : 'no', importe: +d.importe || 0, agenciaPct: +d.agenciaPct || 0, ivaPct: nom ? 0 : +d.ivaPct, retencionPct: nom ? (d.retNom === '' ? 2 : +d.retNom) : +d.retencionPct, ssPct: nom ? (d.ssPct === '' ? SS_NOM : +d.ssPct) : '', diasCot: nom && d.diasCot !== '' ? +d.diasCot : '' };
+  const r: any = { ...d, modalidad: nom ? 'nomina' : 'factura', alojamiento: d.alojamiento ? 'si' : 'no', desplazamiento: d.desplazamiento ? 'si' : 'no', cobrado: d.cobrado ? 'si' : 'no', debut: d.debut ? 'si' : 'no', importe: +d.importe || 0, agenciaPct: +d.agenciaPct || 0, ivaPct: nom ? 0 : +d.ivaPct, retencionPct: nom ? (d.retNom === '' ? 2 : +d.retNom) : +d.retencionPct, ssPct: nom ? (d.ssPct === '' ? SS_NOM : +d.ssPct) : '', diasCot: nom && d.diasCot !== '' ? +d.diasCot : '', nominas: nom ? leeNoms() : [] };
   delete r.retNom; return r;
 }
 function pintaCalc() {
   F.dataset.mod = (F.elements.modalidad as any).value || 'factura';
   const k = calc(vals(), state.ajustes);
   const filas: [string, string, string?][] = k.nomina ? [
-    ['Sueldo bruto', eur(k.base)], ['Seguridad Social', '− ' + eur(k.ss)], ['Retención de IRPF', '− ' + eur(k.ret)],
+    [k.reales ? `Bruto según ${k.reales} ${k.reales > 1 ? 'nóminas' : 'nómina'}` : 'Sueldo bruto', eur(k.base)], ['Seguridad Social', '− ' + eur(k.ss)], ['Retención de IRPF', '− ' + eur(k.ret)],
     ['Te ingresan en cuenta', eur(k.ingreso)], ['Agencia (+ su IVA)', '− ' + eur(k.pagoAgencia)],
     [k.reservaIrpf >= k.ret ? 'Apartar para la renta' : 'Te devolverán en la renta', (k.reservaIrpf >= k.ret ? '− ' : '+ ') + eur(Math.abs(k.reservaIrpf - k.ret))],
   ] : [
@@ -1899,6 +1939,55 @@ function leeFacEmitida(f: File) {
     return p;
   });
 }
+/* ---------- varias nóminas por contrato (mensuales y finiquito) ---------- */
+const NL = $('#nomL');
+function numeraN() { NL.querySelectorAll('.nrow').forEach((f, i) => { const t = (f.querySelector('[data-n=tipo]') as HTMLSelectElement).value; f.querySelector('.nnum')!.textContent = `${t === 'finiquito' ? 'Finiquito' : 'Nómina'} ${i + 1}`; }); $('#nomAdd').textContent = NL.children.length ? '+ Añadir otra nómina o el finiquito' : '+ Añadir nómina o finiquito'; }
+function nuevaNom(d: any = {}) {
+  const fs = ($('#tNom') as HTMLTemplateElement).content.firstElementChild!.cloneNode(true) as HTMLFieldSetElement;
+  fs.querySelectorAll('[data-n]').forEach((el: any) => { const k = el.dataset.n; if (d[k] !== undefined && d[k] !== '') el.value = d[k]; });
+  (fs as any)._prev = { url: d.url || '', fileId: d.fileId || '' };
+  const fi = fs.querySelector('input[type=file]') as HTMLInputElement, dr = fs.querySelector('.ndrop') as HTMLElement, nfa = fs.querySelector('.nfa') as HTMLElement;
+  if (d.url) nfa.textContent = 'Ya hay un archivo guardado. Sube otro solo si quieres cambiarlo.';
+  const pinta = () => { const f = fi.files?.[0]; fs.querySelector('.ndt')!.textContent = f ? `✓ ${f.name}` : 'Arrastra aquí la nómina o toca para elegirla'; if (f) leeNom(fs, f); };
+  fi.addEventListener('change', pinta);
+  ['dragenter', 'dragover'].forEach(ev => dr.addEventListener(ev, (e: Event) => { e.preventDefault(); e.stopPropagation(); dr.classList.add('on'); }));
+  ['dragleave', 'drop'].forEach(ev => dr.addEventListener(ev, () => dr.classList.remove('on')));
+  dr.addEventListener('drop', (e: DragEvent) => { e.preventDefault(); e.stopPropagation(); if (e.dataTransfer?.files.length) { fi.files = e.dataTransfer.files; pinta(); } });
+  const neto = fs.querySelector('[data-n=neto]') as HTMLInputElement;
+  const auto = () => { const v = (k: string) => +(fs.querySelector(`[data-n=${k}]`) as HTMLInputElement).value || 0; neto.placeholder = v('bruto') ? (v('bruto') - v('irpf') - v('ss')).toFixed(2) : ''; };
+  fs.addEventListener('input', () => { auto(); numeraN(); sumaBruto(); });
+  fs.querySelector('.nquita')!.addEventListener('click', () => { fs.remove(); numeraN(); sumaBruto(); pintaCalc(); });
+  NL.append(fs); auto(); numeraN();
+  return fs;
+}
+/** Si el sueldo bruto está vacío (o lo rellenamos nosotros), es la suma de las nóminas. */
+function sumaBruto() {
+  const imp = F.elements.importe as HTMLInputElement, t = leeNoms().reduce((s: number, n: any) => s + (+n.bruto || 0), 0);
+  if (t && (!imp.value || imp.dataset.auto === '1')) { imp.value = t.toFixed(2); imp.dataset.auto = '1'; }
+}
+function leeNoms() {
+  return [...NL.querySelectorAll('.nrow')].map((fs: any) => {
+    const o: any = { ...fs._prev };
+    fs.querySelectorAll('[data-n]').forEach((el: any) => { const k = el.dataset.n; o[k] = k === 'tipo' || k === 'fecha' ? el.value : el.value === '' ? '' : +el.value; });
+    return o;
+  }).filter((n: any) => +n.bruto > 0 || n.url || n.fecha);
+}
+/** Si el lector de documentos sabe leer nóminas, rellena lo que esté vacío en esa fila. */
+async function leeNom(fs: HTMLElement, f: File) {
+  const nfa = fs.querySelector('.nfa') as HTMLElement;
+  try {
+    const m: any = await import('../../lib/ocr'); if (typeof m.leerNomina !== 'function') return;
+    nfa.textContent = 'Leyendo la nómina…';
+    const r = await m.leerNomina(f); if (!fs.isConnected) return;
+    ['fecha', 'bruto', 'irpf', 'ss', 'neto'].forEach(k => { const el = fs.querySelector(`[data-n=${k}]`) as HTMLInputElement, v = r?.[k]; if (v !== null && v !== undefined && v !== '' && !el.value) el.value = String(v); });
+    if (r?.tipo === 'finiquito') (fs.querySelector('[data-n=tipo]') as HTMLSelectElement).value = 'finiquito';
+    if (r?.pagador && !F.elements.cliente.value) F.elements.cliente.value = r.pagador;
+    nfa.textContent = 'Revisa los datos leídos antes de guardar.';
+    fs.dispatchEvent(new Event('input', { bubbles: true }));
+  } catch { nfa.textContent = 'No se pudo leer: rellénalo a mano.'; }
+}
+F.elements.importe.addEventListener('input', (e: Event) => { if (e.isTrusted) delete (F.elements.importe as HTMLInputElement).dataset.auto; });
+$('#nomAdd').onclick = () => { const fs = nuevaNom(); (fs.querySelector('[data-n=fecha]') as HTMLInputElement).focus(); };
 function abrir(c: any = null) {
   F.reset(); editId = c ? c.id : null; tocadosC.clear(); ocrC++; F.querySelectorAll('.auto').forEach(x => x.classList.remove('auto'));
   const a = state.ajustes, d = c || { fecha: hoyStr, agenciaPct: a.agenciaPct, ivaPct: a.ivaPct, retencionPct: a.retencionPct };
@@ -1907,6 +1996,8 @@ function abrir(c: any = null) {
   const nomC = esNom(d); (F.querySelector(`input[name=modalidad][value=${nomC ? 'nomina' : 'factura'}]`) as HTMLInputElement).checked = true;
   F.elements.retNom.value = nomC ? d.retencionPct : 2; F.elements.ssPct.value = nomC && d.ssPct !== '' && d.ssPct !== undefined ? d.ssPct : SS_NOM;
   if (!nomC) { if (!['10', '21', '0'].includes(String(F.elements.ivaPct.value))) F.elements.ivaPct.value = a.ivaPct; }
+  delete (F.elements.importe as HTMLInputElement).dataset.auto;
+  NL.replaceChildren(); let ns0: any = d.nominas; if (typeof ns0 === 'string') { try { ns0 = JSON.parse(ns0); } catch { ns0 = []; } } (Array.isArray(ns0) ? ns0 : []).forEach((n: any) => nuevaNom(n)); numeraN();
   $('#dlgTit').textContent = c ? 'Editar contrato' : 'Nuevo contrato';
   $('#borrar').hidden = !c;
   $('#pdfActual').textContent = c && c.pdfUrl ? 'Ya hay un PDF guardado. Sube otro solo si quieres cambiarlo.' : 'Se guarda solo en tu Drive, ordenado por año.';
@@ -1928,6 +2019,7 @@ F.addEventListener('submit', async (e: Event) => {
   e.preventDefault();
   if (!F.reportValidity()) return;
   const v: any = vals(); delete v.pdf; delete v.facFile; v.id = editId || undefined;
+  const nomFiles: (File | null)[] = v.modalidad === 'nomina' ? [...NL.querySelectorAll('.nrow')].filter((fs: any) => { const b = +(fs.querySelector('[data-n=bruto]') as HTMLInputElement).value; return b > 0 || fs._prev.url || (fs.querySelector('[data-n=fecha]') as HTMLInputElement).value; }).map((fs: any) => (fs.querySelector('input[type=file]') as HTMLInputElement).files?.[0] || null) : [];
   const facFile: File | undefined = F.elements.facFile.files[0];
   const facNum = String(v.facNumPrev || '').trim(); delete v.facNumPrev;
   if (v.modalidad === 'nomina') { if (facFile) v.facNum = 'Nómina'; }
@@ -1942,7 +2034,7 @@ F.addEventListener('submit', async (e: Event) => {
       state.contratos = editId ? state.contratos.map((x: any) => x.id === editId ? c : x) : [...state.contratos, c];
       demoSave(); render();
     } else {
-      setData(await api('saveContract', { contrato: { ...(prevC || {}), ...v }, file: file || null, facFile: facFile || null }));
+      setData(await api('saveContract', { contrato: { ...(prevC || {}), ...v }, file: file || null, facFile: facFile || null, nomFiles }));
     }
     $('#anio').value = String(v.fecha).slice(0, 4); render();
     $('#dlg').close(); toast('Contrato guardado');
