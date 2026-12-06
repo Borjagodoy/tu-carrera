@@ -697,6 +697,12 @@ body[data-view=normas] .fab{display:none}
         </div>
         <h4 class="step"><span>4</span>El contrato en PDF</h4>
         <label class="drop" id="drop"><input name="pdf" type="file" accept="application/pdf" class="sr" /><b id="dropTxt">Toca aquí o arrastra el PDF</b><span class="lbl" id="pdfActual"></span></label>
+        <details class="opts" id="facPrev" style="margin-top:12px"><summary>¿Ya emitiste la factura de este concierto?</summary>
+          <div class="fields" style="margin-top:10px">
+            <label>Número de la factura<input name="facNumPrev" placeholder="Ej.: 2026-014" /></label>
+            <label class="drop full" id="facDrop"><input name="facFile" type="file" accept="application/pdf,image/jpeg,image/png" class="sr" /><b id="facDropTxt">Arrastra aquí la factura que ya enviaste o toca para elegirla</b><span class="lbl" id="facActual">Se guarda en tu carpeta de facturas del año.</span></label>
+          </div>
+        </details>
         <label style="margin-top:12px">Notas (opcional)<textarea name="notas" placeholder="Ensayos, viaje, contacto…"></textarea></label>
       </div>
       <aside class="calc" aria-live="polite">
@@ -849,7 +855,9 @@ function toast(t: string) { const el = $('#toast'); el.textContent = t; el.class
 /* ---------- cálculos (estimaciones) ---------- */
 function calc(c: any, a: any) {
   const base = +c.importe || 0;
-  const comision = base * (+c.agenciaPct || 0) / 100;
+  // Si ya subiste la factura real de la agencia como gasto de este contrato, cuenta esa y no la estimación.
+  const agReal = !!c.id && (state?.gastos || []).some((g: any) => g.contratoId === c.id && g.categoria === 'agencia');
+  const comision = agReal ? 0 : base * (+c.agenciaPct || 0) / 100;
   const ivaAg = comision * a.ivaAgenciaPct / 100;
   const iva = base * (+c.ivaPct || 0) / 100;
   const ret = base * (+c.retencionPct || 0) / 100;
@@ -919,7 +927,7 @@ function demoSave() { try { localStorage.setItem('mar-demo5', JSON.stringify({ c
 
 async function api(action: string, payload: any = {}) {
   if (action === 'getData') return G.getData();
-  if (action === 'saveContract') return G.saveContract(payload.contrato, payload.file);
+  if (action === 'saveContract') return G.saveContract(payload.contrato, payload.file, payload.facFile);
   if (action === 'deleteContract') return G.deleteContract(payload.id);
   if (action === 'saveSettings') return G.saveSettings(payload.ajustes);
   if (action === 'saveViaje') return G.saveViaje(payload.viaje);
@@ -1351,7 +1359,7 @@ async function gastosDesdeViaje(v: any) {
 }
 const gastosDe = (id: string) => (state.gastos || []).filter((g: any) => g.contratoId === id);
 /* ---------- gastos ---------- */
-const CATS: [string, string, number][] = [['clases', 'Clases, repertorista o pianista', 21], ['viajes', 'Viajes y transporte', 10], ['alojamiento', 'Alojamiento y comidas de trabajo', 10], ['vestuario', 'Vestuario y maquillaje de escena', 21], ['partituras', 'Partituras y material', 4], ['promocion', 'Fotos, vídeos, web y promoción', 21], ['gestoria', 'Gestoría y asesoría', 21], ['telefono', 'Teléfono e internet', 21], ['autonomos', 'Cuota de autónomos', 0], ['otros', 'Otros', 21]];
+const CATS: [string, string, number][] = [['clases', 'Clases, repertorista o pianista', 21], ['agencia', 'Comisión de la agencia', 21], ['viajes', 'Viajes y transporte', 10], ['alojamiento', 'Alojamiento y comidas de trabajo', 10], ['vestuario', 'Vestuario y maquillaje de escena', 21], ['partituras', 'Partituras y material', 4], ['promocion', 'Fotos, vídeos, web y promoción', 21], ['gestoria', 'Gestoría y asesoría', 21], ['telefono', 'Teléfono e internet', 21], ['autonomos', 'Cuota de autónomos', 0], ['otros', 'Otros', 21]];
 $('#gCat').innerHTML = CATS.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
 const catTxt = (v: string) => (CATS.find(c => c[0] === v) || CATS[CATS.length - 1])[1];
 function gastos(y: number) {
@@ -1693,15 +1701,30 @@ function abrir(c: any = null) {
   $('#dlgTit').textContent = c ? 'Editar contrato' : 'Nuevo contrato';
   $('#borrar').hidden = !c;
   $('#pdfActual').textContent = c && c.pdfUrl ? 'Ya hay un PDF guardado. Sube otro solo si quieres cambiarlo.' : 'Se guarda solo en tu Drive, ordenado por año.';
+  F.elements.facNumPrev.value = c && c.facNum && c.facNum !== 'Subida' ? c.facNum : '';
+  ($('#facPrev') as HTMLDetailsElement).open = !!(c && c.facNum);
+  $('#facDropTxt').textContent = 'Arrastra aquí la factura que ya enviaste o toca para elegirla';
+  $('#facActual').textContent = c && c.facUrl ? 'Ya hay una factura guardada. Sube otra solo si quieres cambiarla.' : 'Se guarda en tu carpeta de facturas del año.';
   muestraPdf(); pintaCalc(); $('#dlg').showModal();
+}
+{
+  const fd = $('#facDrop'), fi = F.elements.facFile as HTMLInputElement;
+  const pinta = () => { const f = fi.files?.[0]; $('#facDropTxt').textContent = f ? `✓ ${f.name}` : 'Arrastra aquí la factura que ya enviaste o toca para elegirla'; };
+  fi.addEventListener('change', pinta);
+  ['dragenter', 'dragover'].forEach(ev => fd.addEventListener(ev, (e: Event) => { e.preventDefault(); e.stopPropagation(); fd.classList.add('on'); }));
+  ['dragleave', 'drop'].forEach(ev => fd.addEventListener(ev, () => fd.classList.remove('on')));
+  fd.addEventListener('drop', (e: DragEvent) => { e.preventDefault(); e.stopPropagation(); if (e.dataTransfer?.files.length) { fi.files = e.dataTransfer.files; pinta(); } });
 }
 F.addEventListener('submit', async (e: Event) => {
   e.preventDefault();
   if (!F.reportValidity()) return;
-  const v: any = vals(); delete v.pdf; v.id = editId || undefined;
+  const v: any = vals(); delete v.pdf; delete v.facFile; v.id = editId || undefined;
+  const facFile: File | undefined = F.elements.facFile.files[0];
+  const facNum = String(v.facNumPrev || '').trim(); delete v.facNumPrev;
+  if (facNum) v.facNum = facNum; else if (facFile && !v.facNum) v.facNum = 'Subida';
   const prevC = state.contratos.find((c: any) => c.id === editId); v.fechaCobro = v.cobrado === 'si' ? (prevC?.fechaCobro || hoyStr) : '';
   const file: File | undefined = F.elements.pdf.files[0];
-  const btn = $('#guardar'); btn.disabled = true; btn.textContent = file ? 'Subiendo PDF…' : 'Guardando…';
+  const btn = $('#guardar'); btn.disabled = true; btn.textContent = file || facFile ? 'Subiendo…' : 'Guardando…';
   try {
     if (DEMO) {
       const prev = state.contratos.find((c: any) => c.id === editId);
@@ -1709,7 +1732,7 @@ F.addEventListener('submit', async (e: Event) => {
       state.contratos = editId ? state.contratos.map((x: any) => x.id === editId ? c : x) : [...state.contratos, c];
       demoSave(); render();
     } else {
-      setData(await api('saveContract', { contrato: { ...(prevC || {}), ...v }, file: file || null }));
+      setData(await api('saveContract', { contrato: { ...(prevC || {}), ...v }, file: file || null, facFile: facFile || null }));
     }
     $('#anio').value = String(v.fecha).slice(0, 4); render();
     $('#dlg').close(); toast('Contrato guardado');

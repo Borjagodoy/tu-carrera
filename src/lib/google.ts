@@ -231,7 +231,7 @@ async function subirPdf(file: File, anio: string, nombre: string) {
   return { pdfId: r.id as string, pdfUrl: r.webViewLink as string };
 }
 
-export async function saveContract(c: any, file?: File | null) {
+export async function saveContract(c: any, file?: File | null, facFile?: File | null) {
   await preparar();
   const filas = await leer('Contratos!A:A');
   const id = c.id || crypto.randomUUID();
@@ -239,6 +239,12 @@ export async function saveContract(c: any, file?: File | null) {
   const prev = idx > 0 ? (await leer(`Contratos!A${idx + 1}:${col(CAB.length)}${idx + 1}`))[0] || [] : [];
   let pdfUrl = prev[9] || '', pdfId = prev[10] || '';
   if (file) ({ pdfUrl, pdfId } = await subirPdf(file, String(c.fecha || '').slice(0, 4) || String(new Date().getFullYear()), `${c.fechaConcierto || c.fecha} · ${c.titulo || 'Contrato'}.pdf`));
+  if (facFile) {
+    const y = String(c.fecha || '').slice(0, 4) || String(new Date().getFullYear());
+    const ext = (facFile.name.split('.').pop() || 'pdf').toLowerCase();
+    const up = await subirPdf(facFile, `Facturas ${y}`, `Factura ${c.facNum || ''} · ${c.titulo || 'Contrato'}.${ext}`);
+    c.facUrl = up.pdfUrl; c.facId = up.pdfId;
+  }
   const fila = [id, prev[1] || new Date().toISOString(), c.titulo || '', c.cliente || '', c.fecha || '', Number(c.importe) || 0, Number(c.agenciaPct) || 0,
     Number(c.ivaPct) || 0, Number(c.retencionPct) || 0, pdfUrl, pdfId, c.notas || '', c.fechaConcierto || '', c.ciudad || '', c.alojamiento || 'no', c.desplazamiento || 'no', c.cobrado || 'no', c.fechaCobro || '', c.tipo || '', c.repertorio || '', c.debut || 'no', c.clienteNif || '', c.clienteDir || '', c.clienteEmail || '', c.facNum || prev[24] || '', c.facUrl || prev[25] || '', c.facId || prev[26] || ''];
   const n = idx > 0 ? idx + 1 : Math.max(filas.length, 1) + 1;
