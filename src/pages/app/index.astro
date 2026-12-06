@@ -545,6 +545,7 @@ body[data-view=normas] .fab{display:none}
     <a href="#carrera" data-v="carrera"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Carrera</a>
     <a href="#contratos" data-v="contratos"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Contratos</a>
     <a href="#viajes" data-v="viajes"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h18M5 13V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v5M4 13v6M20 13v6M8 6V4h8v2"/></svg>Viajes</a>
+    <a href="#ingresos" data-v="ingresos"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M7.5 9.5L12 14l4.5-4.5M4 14v5a1 1 0 0 1 1 1h14a1 1 0 0 1 1-1v-5"/></svg>Ingresos</a>
     <a href="#gastos" data-v="gastos"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Gastos</a>
     <a href="#hacienda" data-v="hacienda"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg>Hacienda</a>
   </nav>
@@ -661,6 +662,24 @@ body[data-view=normas] .fab{display:none}
     <div class="listh"><div><h2>Alojamientos y viajes</h2><p class="sub" id="vjSub" style="margin:4px 0 0"></p></div></div>
     <div class="list" id="vjLista"></div>
     <details class="pasados" id="vjPas"><summary>Viajes ya pasados</summary><div class="list" id="vjPasLista" style="margin-top:12px"></div></details>
+  </div>
+  <div class="view" data-view="ingresos" hidden>
+    <div class="listh"><div><h2>Ingresos</h2><p class="sub" style="margin:4px 0 0">Todas tus facturas y nóminas del año en un solo sitio. Salen de tus contratos.</p></div></div>
+    <div class="cards" style="margin-bottom:18px">
+      <div class="hc"><span class="lbl">Ingresos del año (bruto)</span><b class="num" id="iTot">0 €</b><span class="sub" id="iN"></span></div>
+      <div class="hc"><span class="lbl">Ya cobrado</span><b class="num" id="iCob" style="color:var(--ok)">0 €</b><span class="sub">Lo que te ha llegado al banco</span></div>
+      <div class="hc"><span class="lbl">Pendiente de cobro</span><b class="num" id="iPend">0 €</b><span class="sub" id="iPendN">Conciertos ya hechos sin pagar</span></div>
+    </div>
+    <div class="gbar">
+      <label>Ejercicio<select id="iAnio"></select></label>
+      <label class="gbus">Buscar<input id="iBus" type="search" placeholder="Concierto, cliente, nº de factura…" /></label>
+      <label>Tipo<select id="iTipo"><option value="">Todos</option><option value="factura">Facturas</option><option value="nomina">Nóminas</option></select></label>
+      <label>Mostrar<select id="iEst"><option value="">Todos</option><option value="pend">Sin cobrar</option><option value="falta">Les falta el documento</option><option value="prox">Próximos</option></select></label>
+      <button type="button" class="btn3 sm" id="iPlegar">Plegar todo</button>
+    </div>
+    <p class="sub" id="iRes" hidden></p>
+    <div class="list" id="iLista"></div>
+    <p class="sub" style="margin-top:18px">«Te llega» es lo que entra en tu cuenta: en facturas, el caché más IVA menos la retención; en nóminas, el neto.</p>
   </div>
   <div class="view" data-view="gastos" hidden>
     <div class="listh"><div><h2>Gastos deducibles</h2><p class="sub" style="margin:4px 0 0">Guarda aquí lo que pagas por tu trabajo: Hacienda te lo descuenta.</p></div><button class="btn2" id="gNuevo">+ Añadir gasto</button></div>
@@ -1178,6 +1197,7 @@ function render() {
   onboarding();
   cobros();
   viajes();
+  ingresos(y);
   gastos(y);
   lista(h.del);
   if (vista === 'cal') calendario();
@@ -1378,7 +1398,7 @@ $('#mesHoy').onclick = () => { mesVer = new Date(hoy.getFullYear(), hoy.getMonth
 document.addEventListener('keydown', (e: KeyboardEvent) => { if (vista !== 'cal' || document.querySelector('dialog[open]') || (e.target as HTMLElement).matches('input,textarea,select')) return; if (e.key === 'ArrowLeft') $('#mesPrev').click(); if (e.key === 'ArrowRight') $('#mesNext').click(); });
 
 /* ---------- pestañas e inicio ---------- */
-const VISTAS = ['inicio', 'carrera', 'contratos', 'viajes', 'gastos', 'hacienda', 'perfil', 'normas'];
+const VISTAS = ['inicio', 'carrera', 'contratos', 'viajes', 'ingresos', 'gastos', 'hacienda', 'perfil', 'normas'];
 const navH = () => { const t = document.querySelector<HTMLElement>('.tabs'); if (t && getComputedStyle(t).position === 'fixed') document.documentElement.style.setProperty('--navh', t.offsetHeight + 'px'); };
 addEventListener('resize', navH); addEventListener('load', navH);
 function irA() {
@@ -1595,6 +1615,107 @@ async function gastosDesdeViaje(v: any) {
   }
   return hechos;
 }
+/* ---------- ingresos: facturas y nóminas, sacadas de los contratos (no se duplican datos) ---------- */
+const iAbiertos = new Set<string>(), iPlegados = new Set<string>();
+const okUrl = (u: any) => /^https:\/\//.test(u || '') || /^blob:/.test(u || '');
+function ingresosDe(y: number) {
+  const a = state.ajustes, out: any[] = [];
+  state.contratos.forEach((c: any) => {
+    const pasado = dCon(c) <= hoyStr;
+    if (!esNom(c)) {
+      if (!String(c.fecha).startsWith(String(y))) return;
+      const k = calc(c, a), doc = c.facNum ? (facLocal[c.id] || c.facUrl) : '';
+      out.push({ c, tipo: 'factura', fecha: c.fecha, nombre: c.facNum && c.facNum !== 'Subida' ? `Factura ${c.facNum}` : 'Factura', bruto: k.base, llega: k.ingreso, doc: okUrl(doc) ? doc : '', cobrado: c.cobrado === 'si', pasado });
+      return;
+    }
+    const ns = nomsDe(c);
+    if (ns.length) ns.forEach((n: any) => {
+      const f = n.fecha || c.fecha; if (!String(f).startsWith(String(y))) return;
+      out.push({ c, tipo: 'nomina', fecha: f, nombre: n.tipo === 'finiquito' ? 'Finiquito' : 'Nómina', bruto: +n.bruto || 0, llega: netoNomina(n), doc: okUrl(n.url) ? n.url : '', cobrado: true, pasado: true });
+    });
+    else if (String(c.fecha).startsWith(String(y))) {
+      const k = calc(c, a);
+      out.push({ c, tipo: 'nomina', fecha: c.fecha, nombre: 'Nómina (estimada)', bruto: k.base, llega: k.ingreso, doc: okUrl(c.facUrl) ? c.facUrl : '', cobrado: c.cobrado === 'si', pasado, estimada: true });
+    }
+  });
+  return out;
+}
+function ingresos(y: number) {
+  const todos = ingresosDe(y);
+  const nF = todos.filter(x => x.tipo === 'factura').length, nN = todos.length - nF;
+  $('#iTot').textContent = eur0(todos.reduce((t, x) => t + x.bruto, 0));
+  $('#iN').textContent = todos.length ? `${nF} factura${nF === 1 ? '' : 's'} y ${nN} nómina${nN === 1 ? '' : 's'} en ${y}` : `Nada aún en ${y}`;
+  $('#iCob').textContent = eur0(todos.filter(x => x.cobrado).reduce((t, x) => t + x.llega, 0));
+  const pend = todos.filter(x => !x.cobrado && x.pasado);
+  $('#iPend').textContent = eur0(pend.reduce((t, x) => t + x.llega, 0));
+  $('#iPendN').textContent = pend.length ? `${pend.length} concierto${pend.length === 1 ? '' : 's'} ya hecho${pend.length === 1 ? '' : 's'} sin pagar` : 'Todo cobrado';
+  const IA = $('#iAnio') as HTMLSelectElement; IA.innerHTML = ($('#anio') as HTMLSelectElement).innerHTML; IA.value = String(y);
+  const q = (($('#iBus') as HTMLInputElement).value || '').trim().toLowerCase(), ft = ($('#iTipo') as HTMLSelectElement).value, fe = ($('#iEst') as HTMLSelectElement).value;
+  const filtrando = !!(q || ft || fe);
+  const vis = todos.filter(x => {
+    if (q && !`${x.nombre} ${x.c.titulo} ${x.c.cliente || ''} ${ciudad(x.c)} ${x.c.facNum || ''}`.toLowerCase().includes(q)) return false;
+    if (ft && x.tipo !== ft) return false;
+    if (fe === 'pend' && (x.cobrado || !x.pasado)) return false;
+    if (fe === 'falta' && x.doc) return false;
+    if (fe === 'prox' && x.pasado) return false;
+    return true;
+  });
+  const R = $('#iRes'); R.hidden = !filtrando;
+  if (filtrando) R.textContent = `${vis.length} de ${todos.length} ingresos, ${eur(vis.reduce((t, x) => t + x.bruto, 0))} en total.`;
+  const L = $('#iLista'); L.replaceChildren();
+  if (!vis.length) { const e = document.createElement('div'); e.className = 'empty panel'; e.textContent = todos.length ? 'Ningún ingreso coincide con la búsqueda o los filtros.' : `Aún no hay ingresos en ${y}. Cuando añadas un contrato, su factura o sus nóminas aparecerán aquí.`; L.append(e); return; }
+  const ord = [...vis].sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
+  const yAct = y === hoy.getFullYear(), mesHoy = hoyStr.slice(0, 7);
+  const recienteQ = trim(ord[0].fecha), recienteM = String(ord[0].fecha).slice(0, 7);
+  const grupo = (cls: string, key: string, tit: string, items: any[], defAbierto: boolean, extra = '') => {
+    const d = document.createElement('details'); d.className = cls; d.dataset.k = key;
+    d.open = filtrando || (iPlegados.has(key) ? false : iAbiertos.has(key) ? true : defAbierto);
+    d.addEventListener('toggle', () => { if (d.open) { iAbiertos.add(key); iPlegados.delete(key); } else { iPlegados.add(key); iAbiertos.delete(key); } });
+    const sm = document.createElement('summary'); sm.innerHTML = '<span class="gt"><b></b><span class="sub"></span></span><b class="num"></b>';
+    sm.querySelector('b')!.textContent = tit; sm.querySelector('.sub')!.textContent = `${extra}${items.length} ingreso${items.length === 1 ? '' : 's'}`; sm.querySelector('.num')!.textContent = eur(items.reduce((s, x) => s + x.bruto, 0));
+    d.append(sm); return d;
+  };
+  const QN = ['1.er trimestre', '2.º trimestre', '3.er trimestre', '4.º trimestre'], QM = ['Enero a marzo', 'Abril a junio', 'Julio a septiembre', 'Octubre a diciembre'];
+  [3, 2, 1, 0].forEach(qi => {
+    const enQ = ord.filter(x => trim(x.fecha) === qi); if (!enQ.length) return;
+    const dq = grupo('gq', `i${y}-T${qi}`, QN[qi], enQ, yAct ? qi === trim(hoyStr) || qi === recienteQ : qi === recienteQ, `${QM[qi]}, `);
+    [...new Set(enQ.map(x => String(x.fecha).slice(0, 7)))].forEach(m => {
+      const enM = enQ.filter(x => String(x.fecha).startsWith(m));
+      const nm = MLARGO[+m.slice(5, 7) - 1]; const dm = grupo('gm', 'i' + m, nm[0].toUpperCase() + nm.slice(1), enM, m === mesHoy || m === recienteM);
+      const box = document.createElement('div'); box.className = 'list'; enM.forEach(x => box.append(itemIngreso(x))); dm.append(box); dq.append(dm);
+    });
+    L.append(dq);
+  });
+  $('#iPlegar').textContent = L.querySelector('details:not([open])') ? 'Desplegar todo' : 'Plegar todo';
+}
+function itemIngreso(x: any) {
+  const c = x.c, el = document.createElement('article'); el.className = 'item';
+  el.innerHTML = '<div><h3></h3><div class="meta"></div></div><div class="neto"><span class="lbl">Bruto</span><b class="num" style="color:var(--ink)"></b><span class="sub"></span></div><div class="row"></div>';
+  el.querySelector('h3')!.textContent = c.titulo;
+  el.querySelector('.meta')!.textContent = [x.nombre, c.cliente, fCorta(x.fecha)].filter(Boolean).join(', ');
+  el.querySelector('.neto b')!.textContent = eur(x.bruto);
+  el.querySelector('.neto .sub')!.textContent = `te llega ${eur(x.llega)}`;
+  const row = el.querySelector('.row')!;
+  const pill = (t: string, cl: string) => { const s2 = document.createElement('span'); s2.className = 'pill ' + cl; s2.textContent = t; row.append(s2); };
+  if (x.doc) { const a = document.createElement('a'); a.href = x.doc; a.target = '_blank'; a.rel = 'noopener'; a.textContent = x.tipo === 'factura' ? 'Ver factura' : `Ver ${x.nombre.toLowerCase().replace(' (estimada)', '')}`; row.append(a); }
+  else if (x.pasado) pill(x.tipo === 'factura' ? 'Falta la factura' : 'Falta subir la nómina', 'pend');
+  if (!x.pasado) pill('Próximo', 'nx'); else if (!x.cobrado) pill('Sin cobrar', 'pend');
+  // Una sola acción: lo que falta, o abrir el contrato
+  const b = document.createElement('button'); b.type = 'button';
+  if (x.tipo === 'factura' && !c.facNum && x.pasado) { b.textContent = 'Crear factura'; b.onclick = () => abrirFactura(c); }
+  else if (x.pasado && !x.cobrado) { b.textContent = 'Ya me han pagado'; b.onclick = () => marcarCobrado(c); }
+  else if (!x.doc && x.tipo === 'nomina') { b.textContent = 'Subir la nómina'; b.onclick = () => abrir(c); }
+  else { b.textContent = 'Abrir contrato'; b.onclick = () => abrir(c); }
+  row.append(b);
+  return el;
+}
+const repintaI = () => ingresos(+$('#anio').value);
+$('#iBus').addEventListener('input', repintaI); $('#iTipo').addEventListener('change', repintaI); $('#iEst').addEventListener('change', repintaI);
+$('#iAnio').addEventListener('change', () => { const a = $('#anio') as HTMLSelectElement; a.value = ($('#iAnio') as HTMLSelectElement).value; a.dispatchEvent(new Event('change')); });
+$('#iPlegar').onclick = () => {
+  const ds = [...$('#iLista').querySelectorAll('details')] as HTMLDetailsElement[], abrir2 = ds.some(d => !d.open);
+  ds.forEach(d => { d.open = abrir2; }); $('#iPlegar').textContent = abrir2 ? 'Plegar todo' : 'Desplegar todo';
+};
 const gastosDe = (id: string) => (state.gastos || []).filter((g: any) => g.contratoId === id);
 /* ---------- gastos ---------- */
 const CATS: [string, string, number][] = [['clases', 'Clases, repertorista o pianista', 21], ['agencia', 'Comisión de la agencia', 21], ['viajes', 'Viajes y transporte', 10], ['alojamiento', 'Alojamiento y comidas de trabajo', 10], ['vestuario', 'Vestuario y maquillaje de escena', 21], ['partituras', 'Partituras y material', 4], ['promocion', 'Fotos, vídeos, web y promoción', 21], ['gestoria', 'Gestoría y asesoría', 21], ['telefono', 'Teléfono e internet', 21], ['autonomos', 'Cuota de autónomos', 0], ['otros', 'Otros', 21]];
