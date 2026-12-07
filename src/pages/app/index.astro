@@ -123,6 +123,7 @@ tr.past td{color:var(--soft)}
 .dnav a:hover{background:var(--surf);color:var(--ink)}
 .dnav a[aria-current=page]{background:var(--mark);color:var(--ink)}
 body:not([data-view=ingresos]):not([data-view=gastos]):not([data-view=hacienda]) #dwrap{display:none}
+body:not([data-view=contratos]):not([data-view=clientes]) #cwrap{display:none}
 @media(max-width:780px){.dnav a{flex:none;border:1px solid var(--line);border-radius:999px;padding:8px 16px}.dnav a small{display:none}.dnav a[aria-current=page]{border-color:var(--mark)}}
 .calh{display:flex;align-items:center;gap:8px;margin-bottom:14px}
 .calh h3{font-size:24px;min-width:8em;text-align:center}
@@ -671,10 +672,16 @@ body[data-view=normas] .fab{display:none}
   </div>
 
   </div>
+  <div class="pwrap dwrap" id="cwrap">
+    <nav class="pnav dnav" id="csub" aria-label="Apartados de Contratos">
+      <a href="#contratos" data-d="contratos">Contratos<small class="num" id="cNum"></small></a>
+      <a href="#clientes" data-d="clientes">Clientes<small class="num" id="cliBtn"></small></a>
+    </nav>
+    <div class="dcont">
   <div class="view" data-view="contratos" hidden>
   <div class="listh"><h2>Contratos</h2>
     <div class="acts2">
-      <div class="seg" role="tablist" aria-label="Vista"><button type="button" role="tab" id="vLista" aria-selected="true">Lista</button><button type="button" role="tab" id="vCal" aria-selected="false">Calendario</button><a href="#clientes" role="tab" aria-selected="false" id="cliBtn">Clientes</a></div>
+      <div class="seg" role="tablist" aria-label="Vista"><button type="button" role="tab" id="vLista" aria-selected="true">Lista</button><button type="button" role="tab" id="vCal" aria-selected="false">Calendario</button></div>
     </div>
   </div>
   <div class="gbar" id="cBar">
@@ -691,6 +698,13 @@ body[data-view=normas] .fab{display:none}
     <div id="calMes" class="mesl"></div>
   </section>
 
+  </div>
+  <div class="view" data-view="clientes" hidden>
+    <div class="listh"><div><h2>Clientes</h2><p class="sub" style="margin:4px 0 0">Guarda sus datos una vez y se rellenan solos en contratos y facturas.</p></div><button class="btn2" id="kNuevo">+ Añadir cliente</button></div>
+    <div class="gbar" id="kBar" hidden><label class="gbus">Buscar<input id="kBus" type="search" placeholder="Nombre, NIF, email…" /></label></div>
+    <div class="list" id="kLista"></div>
+  </div>
+    </div>
   </div>
   <div class="view" data-view="carrera" hidden>
     <div class="listh"><div><h2>Tu progreso</h2><p class="sub" id="crSub" style="margin:4px 0 0"></p></div><button class="ghost lnk" id="metasBtn" type="button">Fijar objetivos</button></div>
@@ -737,12 +751,6 @@ body[data-view=normas] .fab{display:none}
     <div class="listh"><div><h2>Alojamientos y viajes</h2><p class="sub" id="vjSub" style="margin:4px 0 0"></p></div></div>
     <div class="list" id="vjLista"></div>
     <details class="pasados" id="vjPas"><summary>Viajes ya pasados</summary><div class="list" id="vjPasLista" style="margin-top:12px"></div></details>
-  </div>
-  <div class="view" data-view="clientes" hidden>
-    <div class="listh"><h2>Contratos</h2><div class="acts2"><div class="seg" role="tablist" aria-label="Vista"><a href="#contratos" role="tab" aria-selected="false" id="kLis">Lista</a><a href="#contratos" role="tab" aria-selected="false" id="kCal">Calendario</a><a href="#clientes" role="tab" aria-selected="true" aria-current="page">Clientes</a></div></div></div>
-    <div class="listh"><div><h3 class="h3" style="margin:0">Tus clientes</h3><p class="sub" style="margin:4px 0 0">Guarda sus datos una vez y se rellenan solos en contratos y facturas.</p></div><button class="btn2" id="kNuevo">+ Añadir cliente</button></div>
-    <div class="gbar" id="kBar" hidden><label class="gbus">Buscar<input id="kBus" type="search" placeholder="Nombre, NIF, email…" /></label></div>
-    <div class="list" id="kLista"></div>
   </div>
   <div class="view" data-view="perfil" hidden>
     <form id="formP" class="perfil">
@@ -1744,11 +1752,10 @@ function irA() {
   document.body.dataset.view = v;
   document.querySelectorAll('.tabs a').forEach((a: any) => { if (a.dataset.v === (DINERO.includes(v) || v === 'normas' ? 'dinero' : v === 'clientes' ? 'contratos' : v)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (DINERO.includes(v)) { try { localStorage.setItem('tc-dinero', v); } catch {} }
-  document.querySelectorAll('#dsub a').forEach((a: any) => { if (a.dataset.d === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  document.querySelectorAll('#dsub a, #csub a').forEach((a: any) => { if (a.dataset.d === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   render();
 }
 window.addEventListener('hashchange', irA);
-$('#kLis').onclick = () => setVista('lista'); $('#kCal').onclick = () => setVista('cal');
 const diasHasta = (f: Date) => Math.round((new Date(f.getFullYear(), f.getMonth(), f.getDate()).getTime() - new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()).getTime()) / 864e5);
 const enDias = (n: number) => n === 0 ? 'hoy' : n === 1 ? 'mañana' : `en ${n} días`;
 const DIAS_PREP = 45; // ventana para avisar de viajes por reservar
@@ -2455,7 +2462,7 @@ async function guardaCliente(k: any) {
 function clientes() {
   const ks = listaClientes();
   $('#dlCli').replaceChildren(...ks.map(k => { const o = document.createElement('option'); o.value = k.nombre; return o; }));
-  $('#cliBtn').textContent = ks.length ? `Clientes (${ks.length})` : 'Clientes';
+  $('#cliBtn').textContent = ks.length ? String(ks.length) : ''; $('#cNum').textContent = state.contratos.length ? String(state.contratos.length) : '';
   $('#kBar').hidden = ks.length < 6;
   const q = normC(($('#kBus') as HTMLInputElement).value), L = $('#kLista'); L.replaceChildren();
   const ver = ks.filter(k => !q || normC(`${k.nombre} ${k.nif} ${k.email} ${k.contacto}`).includes(q));
