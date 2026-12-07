@@ -1743,7 +1743,7 @@ function inicio() {
     const b2 = document.createElement('a'); b2.className = 'btn3'; b2.textContent = 'Añadir a mi calendario'; b2.href = gcalUrl(prox); b2.target = '_blank'; b2.rel = 'noopener';
     ha.append(b1, b2);
   } else {
-    H.innerHTML = `<div class="hx"><span class="lbl">Tu próximo concierto</span></div><h2 id="heroT">Aún no hay conciertos a la vista</h2><p class="sub">Cuando cierres un bolo, añádelo y aquí verás cuánto falta y qué te queda por organizar.</p><div class="ha"><button type="button" class="btn2">+ Añadir contrato</button></div>`;
+    H.innerHTML = `<div class="hx"><span class="lbl">Tu próximo concierto</span></div><h2 id="heroT">Aún no hay conciertos a la vista</h2><p class="sub">Cuando cierres un contrato, añádelo y aquí verás cuánto falta y qué te queda por organizar.</p><div class="ha"><button type="button" class="btn2">+ Añadir contrato</button></div>`;
     (H.querySelector('.ha button') as HTMLElement).onclick = () => abrir();
   }
 
