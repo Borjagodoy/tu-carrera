@@ -13,7 +13,7 @@ const plans = [
     id: 'artista', name: 'Artista', month: 12, year: 120, featured: true,
     lead: 'Toda tu carrera y tu Hacienda, sin límites.',
     cta: 'Prueba 30 días gratis',
-    items: ['Contratos ilimitados con su PDF', 'Viajes, alojamientos y hoja de ruta', 'Gastos deducibles con sus tiques', 'Modelos 303 y 130 estimados y plazos', 'Facturas en PDF y aviso de cobro', 'Paquete para tu gestoría en un clic', 'Objetivos del año y repertorio'],
+    items: ['Contratos y nóminas ilimitados', 'Lee tus contratos y tiques solo', 'Tu sueldo del mes y tu renta estimada', 'Viajes y alojamientos de otros artistas', 'Modelos 303 y 130 estimados y plazos', 'Facturas en PDF y aviso de cobro', 'Paquete para tu gestoría en un clic'],
   },
   {
     id: 'agencia', name: 'Agencia', month: 39, year: 390,
@@ -28,6 +28,7 @@ const faqs = [
   ['¿Necesito saber de informática?', 'No. Entras con tu cuenta de Google y la web lo prepara todo. Cada pantalla te propone una sola cosa que hacer y lo opcional está plegado.'],
   ['¿Sustituye a mi gestoría?', 'No. Te da los números estimados y te avisa de los plazos para que llegues a la gestoría con todo ordenado. No es asesoría fiscal.'],
   ['¿Qué pasa si dejo de pagar?', 'Vuelves al plan gratis y no pierdes nada: tus contratos, gastos y PDF siguen en tu Drive, porque son tuyos.'],
+  ['¿Sirve si me contratan con nómina?', 'Sí. Puedes tener contratos con factura y con nómina a la vez. La app separa lo que te retienen, lo que cotizas y te avisa si te toca hacer la renta por tener varios pagadores.'],
   ['¿Funciona en el móvil?', 'Sí. Se instala como una app desde el navegador y está pensada para usarla entre ensayo y ensayo.'],
   ['¿Sirve fuera de España?', 'La agenda, los contratos, los viajes y los gastos sirven en cualquier país. Los modelos de Hacienda (303 y 130) son de España.'],
 ];
@@ -126,6 +127,23 @@ header .btn{min-height:40px;padding:0 16px;font-size:15px}
 .calc .note{font-size:13px;color:var(--soft);margin-top:12px}
 @media (prefers-reduced-motion:reduce){.stack i,.sw,.sw::after{transition:none}}
 
+
+/* lo que vas a notar */
+.wow{padding-top:0}
+.wows{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:40px}
+.wows h3{font-size:21px;letter-spacing:-.015em;margin-top:18px}
+.wows p{color:var(--soft);margin-top:6px}
+.mock{background:var(--sf);border-radius:18px;padding:22px;min-height:178px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.mock .k{font-size:14.5px;color:var(--soft)}
+.mock .num{font-size:18px;color:var(--soft)}
+.mock mark{background:var(--mark);color:var(--ink);font-size:40px;font-weight:700;letter-spacing:-.03em;padding:0 10px;border-radius:10px;font-variant-numeric:tabular-nums}
+.mock .doc{align-self:flex-start;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13.5px}
+.mock dl{margin:4px 0 0;display:grid;gap:4px;font-size:15px}
+.mock dl div{display:flex;justify-content:space-between;background:#fff;border-radius:8px;padding:6px 12px}
+.mock dt{color:var(--soft)}.mock dd{margin:0;font-weight:500}
+.mock .ok{font-size:13.5px;color:var(--ok);font-weight:500}
+@media (max-width:860px){.wows{grid-template-columns:1fr;max-width:480px}}
+
 /* vídeo de la app */
 .demo{padding-top:0}
 .frame{margin-top:36px;border:1.5px solid var(--ink);border-radius:18px;overflow:hidden;background:var(--sf)}
@@ -217,7 +235,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
     <div class="wrap">
       <div>
         <h1>Tú pon la voz. Las cuentas, aquí.</h1>
-        <p class="lead">Tus bolos, contratos, viajes, gastos y Hacienda en un solo sitio, para que sepas cuánto te queda de cada concierto y llegues a cada trimestre sin sustos.</p>
+        <p class="lead">Haz una foto al contrato y se rellena solo. Sabes cuánto te queda de cada bolo, tu sueldo de cada mes y lo que te toca en la renta, sin hacer una sola cuenta.</p>
         <div class="ctas">
           <a class="btn pri" href={APP_URL}>Empieza gratis con Google</a>
           <a class="btn sec" href="#precios">Ver precios</a>
@@ -257,10 +275,46 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
     </div>
   </section>
 
+
+  <section class="wow" aria-labelledby="t-wow">
+    <div class="wrap">
+      <h2 id="t-wow">Lo que vas a notar desde el primer bolo</h2>
+      <div class="wows">
+        <article>
+          <div class="mock" aria-hidden="true">
+            <span class="doc">contrato-teatro-real.pdf</span>
+            <dl><div><dt>Caché</dt><dd>2.000 €</dd></div><div><dt>Fecha</dt><dd>14 mar</dd></div><div><dt>Retención</dt><dd>15 %</dd></div></dl>
+            <span class="ok">Rellenado solo</span>
+          </div>
+          <h3>Haz una foto y se rellena solo</h3>
+          <p>Contratos, nóminas y tiques: la app los lee y tú solo revisas.</p>
+        </article>
+        <article>
+          <div class="mock" aria-hidden="true">
+            <span class="k">Tu sueldo con los contratos de este año</span>
+            <span class="num"><mark>805 €</mark> al mes</span>
+            <span class="k">El mes más justo será agosto</span>
+          </div>
+          <h3>Tu sueldo de cada mes</h3>
+          <p>Aunque cobres a saltos, sabes cuánto puedes gastar y cuánto ahorrar.</p>
+        </article>
+        <article>
+          <div class="mock" aria-hidden="true">
+            <span class="k">Renta de este año</span>
+            <span class="num"><mark>412 €</mark></span>
+            <span class="k">te devuelven en junio</span>
+          </div>
+          <h3>La renta, antes de junio</h3>
+          <p>Cuánto vas a pagar o te van a devolver, y qué puedes hacer para ahorrar.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
   <section class="demo" aria-labelledby="t-demo">
     <div class="wrap">
       <h2 id="t-demo">Así se ve por dentro</h2>
-      <p class="intro">Tu próximo concierto, lo que falta por preparar, tus contratos y lo que toca pagar a Hacienda. Datos de ejemplo.</p>
+      <p class="intro">Datos de ejemplo.</p>
       <div class="frame">
         <video id="demo" src="/video/app-demo.mp4" poster="/video/app-demo.jpg" width="1280" height="800" autoplay muted loop playsinline preload="metadata" aria-label="Recorrido por la app: inicio, contratos, viajes, gastos y Hacienda"></video>
       </div>
@@ -270,14 +324,14 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   <section id="funciones" aria-labelledby="t-func">
     <div class="wrap">
       <h2 id="t-func">Todo lo que pasa entre que te llaman y que cobras</h2>
-      <p class="intro">Hecha para quien prefiere ensayar a pelearse con el ordenador. Cada pantalla te propone una sola cosa que hacer.</p>
+      <p class="intro">Hecha para quien prefiere ensayar a pelearse con el ordenador.</p>
       <div class="feats">
-        <div class="feat"><h3>Agenda de bolos</h3><p>Conciertos, ensayos y funciones en una lista o en el calendario, y también en tu Google Calendar.</p></div>
-        <div class="feat"><h3>Contratos con su PDF</h3><p>Caché, agencia, estado y el documento firmado, cada uno en su ficha.</p></div>
-        <div class="feat"><h3>Viajes y hoja de ruta</h3><p>Vuelos, trenes y hoteles unidos a cada concierto, con la hoja de ruta preparada.</p></div>
-        <div class="feat"><h3>Gastos deducibles</h3><p>Haz una foto al tique y se guarda junto a su gasto para la declaración.</p></div>
-        <div class="feat"><h3>Facturas y cobros</h3><p>Crea la factura en PDF y manda el aviso de cobro sin salir de la app.</p></div>
-        <div class="feat"><h3>Hacienda sin sustos</h3><p>Modelos 303 y 130 estimados, aviso de cada plazo y todo listo para tu gestoría.</p></div>
+        <div class="feat"><h3>Agenda y Google Calendar</h3><p>Marca un contrato y aparece el concierto en tu calendario, con su semana de ensayos si la quieres.</p></div>
+        <div class="feat"><h3>Contratos y nóminas</h3><p>Con factura o con nómina. Sube el PDF y la app lee el caché, las fechas y las retenciones.</p></div>
+        <div class="feat"><h3>Viajes y dónde dormir</h3><p>Trayectos y hoteles unidos a cada concierto, y casas que recomiendan otros artistas.</p></div>
+        <div class="feat"><h3>Gastos con su tique</h3><p>Haz una foto a la factura y se apunta sola, lista para deducir.</p></div>
+        <div class="feat"><h3>Ingresos y facturas</h3><p>Todo lo que has cobrado por año, trimestre y mes, y facturas en PDF en un clic.</p></div>
+        <div class="feat"><h3>Hacienda sin sustos</h3><p>Modelos 303 y 130, aviso de cada plazo y todo preparado para tu gestoría.</p></div>
       </div>
       <a class="guiab" href="/leyes"><span><b>Guía gratuita: leyes que te afectan como artista</b><span>IVA del 10 %, retenciones, paro de artistas, contratos y derechos de intérprete, explicado en sencillo y con enlace al BOE.</span></span><span class="btn sec">Leer la guía</span></a>
     </div>
