@@ -4,6 +4,14 @@ import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 const eur = (n: number) => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(n || 0).replace(/ /g, ' ');
 const fecha = (f: string) => { const d = new Date(f + 'T12:00:00'); return isNaN(+d) ? f : d.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }); };
 // Las fuentes estándar de PDF solo admiten WinAnsi: quitamos caracteres fuera de ese juego.
+/** Colores que ofrecemos para la factura. El primero es el de siempre. */
+export const COLORES_FACTURA = [
+  { v: '#6D1A36', n: 'Granate' }, { v: '#1F2328', n: 'Tinta' }, { v: '#1E3A5F', n: 'Azul noche' },
+  { v: '#2F5D50', n: 'Verde bosque' }, { v: '#4B2E83', n: 'Violeta' }, { v: '#A4442B', n: 'Terracota' },
+];
+const hex = (h: string) => { const m = /^#?([0-9a-f]{6})$/i.exec(String(h || '').trim()); const n = parseInt(m ? m[1] : '6D1A36', 16); return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]; };
+/** Si el color es muy claro, el texto va en tinta para que se lea. */
+export const colorClaro = (h: string) => { const [r, g, b] = hex(h); return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.6; };
 const limpio = (s: string) => String(s || '').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/[^\x20-\x7E -ÿ€]/g, '');
 
 export async function crearFactura(c: any, emisor: any, num: string, nota = ''): Promise<Uint8Array> {
@@ -11,16 +19,28 @@ export async function crearFactura(c: any, emisor: any, num: string, nota = ''):
   doc.setTitle(`Factura ${num}`); doc.setAuthor(emisor.fNombre || '');
   const page = doc.addPage([595.28, 841.89]);
   const f = await doc.embedFont(StandardFonts.Helvetica), fb = await doc.embedFont(StandardFonts.HelveticaBold), fs = await doc.embedFont(StandardFonts.TimesRomanBold);
-  const wine = rgb(0.427, 0.102, 0.212), ink = rgb(0.11, 0.07, 0.09), soft = rgb(0.43, 0.35, 0.38), line = rgb(0.92, 0.87, 0.89);
+  const [cr, cg, cb] = hex(emisor.fColor), mez = (x: number) => x + (1 - x) * 0.88;
+  const barra = rgb(cr, cg, cb), tinte = rgb(mez(cr), mez(cg), mez(cb));
+  const wine = colorClaro(emisor.fColor) ? rgb(0.11, 0.07, 0.09) : barra, ink = rgb(0.11, 0.07, 0.09), soft = rgb(0.43, 0.35, 0.38), line = rgb(0.92, 0.87, 0.89);
   const W = 595.28, M = 56;
   const t = (s: string, x: number, y: number, o: any = {}) => page.drawText(limpio(s), { x, y, size: o.size || 10, font: o.font || f, color: o.color || ink });
   const tr = (s: string, x: number, y: number, o: any = {}) => { const fo = o.font || f, sz = o.size || 10; t(s, x - fo.widthOfTextAtSize(limpio(s), sz), y, o); };
   const wrap = (s: string, x: number, y: number, w: number, o: any = {}) => { const fo = o.font || f, sz = o.size || 10; let ln = '', yy = y; limpio(s).split(/\s+/).forEach(word => { const test = ln ? ln + ' ' + word : word; if (fo.widthOfTextAtSize(test, sz) > w) { t(ln, x, yy, o); yy -= sz * 1.4; ln = word; } else ln = test; }); if (ln) t(ln, x, yy, o); return yy; };
 
-  page.drawRectangle({ x: 0, y: 841.89 - 8, width: W, height: 8, color: wine });
-  t('FACTURA', M, 770, { font: fs, size: 30, color: wine });
-  tr(`Nº ${num}`, W - M, 778, { font: fb, size: 13 });
-  tr(`Fecha: ${fecha(c.fecha)}`, W - M, 762, { color: soft });
+  page.drawRectangle({ x: 0, y: 841.89 - 8, width: W, height: 8, color: barra });
+  let logo: any = null;
+  if (String(emisor.fLogo || '').startsWith('data:image/')) { try { logo = /^data:image\/png/.test(emisor.fLogo) ? await doc.embedPng(emisor.fLogo) : await doc.embedJpg(emisor.fLogo); } catch { logo = null; } }
+  if (logo) {
+    const k = Math.min(170 / logo.width, 56 / logo.height), lw = logo.width * k, lh = logo.height * k;
+    page.drawImage(logo, { x: M, y: 806 - lh, width: lw, height: lh });
+    tr('FACTURA', W - M, 782, { font: fs, size: 24, color: wine });
+    tr(`Nº ${num}`, W - M, 764, { font: fb, size: 12 });
+    tr(`Fecha: ${fecha(c.fecha)}`, W - M, 750, { color: soft });
+  } else {
+    t('FACTURA', M, 770, { font: fs, size: 30, color: wine });
+    tr(`Nº ${num}`, W - M, 778, { font: fb, size: 13 });
+    tr(`Fecha: ${fecha(c.fecha)}`, W - M, 762, { color: soft });
+  }
 
   t('DE', M, 715, { font: fb, size: 8, color: soft });
   let y = 700; [emisor.fNombre, emisor.fNif && `NIF ${emisor.fNif}`, ...String(emisor.fDir || '').split('\n'), emisor.fEmail].filter(Boolean).forEach((l: string, i: number) => { t(l, M, y, i === 0 ? { font: fb, size: 11 } : {}); y -= 14; });
@@ -28,7 +48,7 @@ export async function crearFactura(c: any, emisor: any, num: string, nota = ''):
   y = 700; [c.cliente, c.clienteNif && `NIF/CIF ${c.clienteNif}`, ...String(c.clienteDir || '').split('\n')].filter(Boolean).forEach((l: string, i: number) => { t(l, 320, y, i === 0 ? { font: fb, size: 11 } : {}); y -= 14; });
 
   let ty = 590;
-  page.drawRectangle({ x: M, y: ty - 6, width: W - 2 * M, height: 24, color: rgb(0.973, 0.914, 0.933) });
+  page.drawRectangle({ x: M, y: ty - 6, width: W - 2 * M, height: 24, color: tinte });
   t('Concepto', M + 10, ty + 2, { font: fb, size: 9, color: wine }); tr('Importe', W - M - 10, ty + 2, { font: fb, size: 9, color: wine });
   ty -= 30;
   const concepto = `Actuación artística: ${c.titulo}${c.repertorio ? ` (${c.repertorio})` : ''}${c.fechaConcierto ? `, ${fecha(c.fechaConcierto)}` : ''}${c.ciudad ? `, ${c.ciudad}` : ''}.`;
