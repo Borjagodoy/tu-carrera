@@ -259,6 +259,42 @@ body{font-size:17px}
 .more .menu{position:absolute;right:0;top:calc(100% + 6px);z-index:8;min-width:240px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px #1F232828;padding:6px;display:grid}
 .more .menu a,.more .menu button{all:unset;box-sizing:border-box;cursor:pointer;padding:11px 12px;border-radius:10px;font-size:15px;color:var(--ink)}
 .more .menu a:hover,.more .menu button:hover,.more .menu a:focus-visible,.more .menu button:focus-visible{background:var(--rose)}
+.pwrap{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px;align-items:start;margin-top:16px}
+.pnav{position:sticky;top:12px;display:flex;flex-direction:column;gap:4px}
+.pnav button{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;padding:10px 16px;border-radius:12px;font-weight:600;color:var(--soft)}
+.pnav button:hover{background:var(--surf);color:var(--ink)}
+.pnav button[aria-selected=true]{background:var(--mark);color:var(--ink)}
+.pnav button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.psec[hidden]{display:none}
+@media(max-width:780px){.pwrap{grid-template-columns:1fr;gap:12px}.pnav{position:static;flex-direction:row;overflow-x:auto;scrollbar-width:none;margin-inline:-4px;padding:2px 4px}.pnav::-webkit-scrollbar{display:none}.pnav button{flex:none;border:1px solid var(--line);border-radius:999px;min-height:40px;padding:8px 14px;font-size:14px}.pnav button[aria-selected=true]{border-color:var(--mark)}}
+.lbl{display:block;font-weight:600;margin-bottom:8px}
+.vh{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.fdis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-bottom:18px}
+.flogob{height:72px;border:1px dashed #D9DBD5;border-radius:12px;display:grid;place-items:center;margin-bottom:10px;padding:8px}
+.flogob img{max-height:56px;max-width:100%;object-fit:contain}
+.flogo .acts2{margin-bottom:6px}
+.fcols{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.fcols button{all:unset;cursor:pointer;width:40px;height:40px;border-radius:999px;background:var(--c);box-shadow:inset 0 0 0 1px #0002;display:grid;place-items:center;color:#fff}
+.fcols button{border-radius:999px!important;padding:0!important;min-height:0!important}
+.fcols button[aria-checked=true]{outline:3px solid var(--ink);outline-offset:3px}
+.fcols button:focus-visible{outline:3px solid var(--mark);outline-offset:3px}
+.fotro{display:flex;align-items:center;gap:10px;font-weight:500}.fotro input{width:48px;height:36px;padding:2px;border-radius:8px}
+.fprevw{background:var(--surf);border-radius:16px;padding:16px;margin-bottom:12px}
+.fprev{--fc:#6D1A36;--ft:#6D1A36;--fl:#F8E9EE;position:relative;max-width:460px;margin:0 auto;aspect-ratio:1/1.414;background:#fff;border:1px solid var(--line);padding:9% 9.4% 6%;font-size:clamp(7px,1.9vw,9.5px);line-height:1.4;color:#1C1217;overflow:hidden}
+.fprev small{display:block;font-size:.8em;font-weight:700;color:#6E5960;letter-spacing:.04em;margin-bottom:2px}
+.fprev span,.fprev b{display:block}
+.fpbar{position:absolute;inset:0 0 auto;height:1.4%;background:var(--fc)}
+.fptop{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8%}
+.fpl img{max-height:4.4em;max-width:12em;object-fit:contain;display:block}
+.fpt{font-family:Georgia,'Times New Roman',serif;font-size:2.8em;line-height:1;color:var(--ft)}
+.fpr{text-align:right}.fpr .fpt{font-size:2.2em;margin-bottom:.3em}.fpr span{color:#6E5960}
+.fpcols{display:grid;grid-template-columns:1fr 1fr;gap:6%;margin-bottom:9%}.fpcols b{font-size:1.1em}
+.fptab{display:flex;justify-content:space-between;background:var(--fl);color:var(--ft);font-weight:700;padding:.6em 1em;font-size:.9em}
+.fprow{display:flex;justify-content:space-between;gap:12%;padding:.9em 1em 1.6em;border-bottom:1px solid #EBDDE2}.fprow span:last-child{flex:none}
+.fptot{margin:1.6em 0 0 46%;padding-right:1em}.fptot div{display:flex;justify-content:space-between;color:#6E5960;margin-bottom:.7em}.fptot div span:last-child{color:#1C1217}
+.fpgt{border-top:1px solid #EBDDE2;padding-top:.8em;color:var(--ft)!important;align-items:center}.fpgt b:last-child{font-family:Georgia,serif;font-size:1.9em}
+.fppago{position:absolute;left:9.4%;right:9.4%;bottom:24%}
+@media(max-width:480px){.fdis{grid-template-columns:1fr}.fprevw{padding:10px}}
 .psec{margin-bottom:16px}.ph{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}.ph .hci{margin:0;flex:none}.ph .h3{margin:0}.ph .sub{margin:2px 0 0}
 .f3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .savebar{position:sticky;bottom:12px;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 8px 8px 20px;box-shadow:0 10px 30px #1F232812}
@@ -720,7 +756,16 @@ body[data-view=normas] .fab{display:none}
   <div class="view" data-view="perfil" hidden>
     <form id="formP" class="perfil">
       <div class="listh"><div><h2>Tu perfil</h2><p class="sub" style="margin:4px 0 0">Rellénalo una vez y la plataforma lo usará en contratos, facturas y cálculos.</p></div></div>
-      <section class="panel psec"><div class="ph"><span class="hci"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span><div><h3 class="h3">Sobre ti</h3><p class="sub">Cómo te presentas como artista.</p></div></div>
+      <div class="pwrap">
+      <nav class="pnav" role="tablist" aria-label="Apartados del perfil">
+        <button type="button" role="tab" data-tab="tu">Sobre ti</button>
+        <button type="button" role="tab" data-tab="fac">Facturas</button>
+        <button type="button" role="tab" data-tab="con">Contratos e impuestos</button>
+        <button type="button" role="tab" data-tab="obj">Objetivos</button>
+        <button type="button" role="tab" data-tab="cta">Cuenta</button>
+      </nav>
+      <div class="pcont">
+      <section class="panel psec" data-sec="tu"><div class="ph"><span class="hci"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span><div><h3 class="h3">Sobre ti</h3><p class="sub">Cómo te presentas como artista.</p></div></div>
         <p class="gnote" id="pGoogle" hidden></p>
         <div class="fields">
           <label>Nombre artístico<input name="pNombre" placeholder="Como apareces en carteles" /></label>
@@ -729,7 +774,7 @@ body[data-view=normas] .fab{display:none}
           <label>Teléfono<input name="pTel" type="tel" inputmode="tel" /></label>
           <label class="full">Web o redes<input name="pWeb" placeholder="https://…" /></label>
         </div></section>
-      <section class="panel psec"><div class="ph"><span class="hci"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><div><h3 class="h3">Datos para tus facturas</h3><p class="sub">Aparecen en cada factura que crees.</p></div></div>
+      <section class="panel psec" data-sec="fac"><div class="ph"><span class="hci"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><div><h3 class="h3">Datos para tus facturas</h3><p class="sub">Aparecen en cada factura que crees.</p></div></div>
         <div class="fields">
           <label>Nombre fiscal<input name="fNombre" placeholder="Nombre y apellidos" /></label>
           <label>NIF<input name="fNif" /></label>
@@ -737,33 +782,60 @@ body[data-view=normas] .fab{display:none}
           <label>Email de facturación<input name="fEmail" type="email" /></label>
           <label>IBAN<input name="fIban" placeholder="ES00 0000 …" /></label>
         </div></section>
-      <section class="panel psec"><div class="ph"><span class="hci"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6"/></svg></span><div><h3 class="h3">Tus contratos, por defecto</h3><p class="sub">Así se rellenará cada contrato nuevo. Siempre puedes cambiarlo.</p></div></div>
+      <section class="panel psec" data-sec="fac"><div class="ph"><span class="hci"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.3"/><circle cx="12" cy="7.5" r="1.3"/><circle cx="15.5" cy="10" r="1.3"/><path d="M12 21a2.5 2.5 0 0 1 0-5h1.5a2.5 2.5 0 0 0 2.5-2.5"/></svg></span><div><h3 class="h3">Cómo se ve tu factura</h3><p class="sub">Tu logo y tu color. Lo verás al momento aquí abajo.</p></div></div>
+        <input type="hidden" name="fLogo" /><input type="hidden" name="fColor" />
+        <div class="fdis">
+          <div class="flogo">
+            <span class="lbl">Logo</span>
+            <div class="flogob"><img id="fLogoImg" alt="Tu logo" hidden /><span class="sub" id="fLogoNo">Sin logo</span></div>
+            <div class="acts2"><label class="btn3" for="fLogoFile">Subir logo</label><input type="file" id="fLogoFile" accept="image/png,image/jpeg" class="vh" /><button type="button" class="btn3" id="fLogoQuita" hidden>Quitar</button></div>
+            <small class="sub">PNG o JPG. Mejor con fondo transparente.</small>
+          </div>
+          <div>
+            <span class="lbl">Color</span>
+            <div class="fcols" id="fCols" role="radiogroup" aria-label="Color de la factura"></div>
+            <label class="fotro">Otro color<input type="color" id="fColorOtro" /></label>
+          </div>
+        </div>
+        <div class="fprevw"><div class="fprev" id="fPrev" aria-label="Vista previa de la factura">
+          <i class="fpbar"></i>
+          <div class="fptop"><div class="fpl"><img id="fpLogo" alt="" hidden /><b class="fpt" id="fpT1">FACTURA</b></div><div class="fpr"><b class="fpt" id="fpT2" hidden>FACTURA</b><b id="fpNum"></b><span id="fpFecha"></span></div></div>
+          <div class="fpcols"><div><small>DE</small><b id="fpDe"></b><span id="fpNif"></span><span id="fpDir"></span></div><div><small>PARA</small><b>Teatro de ejemplo</b><span>NIF/CIF A00000000</span><span>Calle Mayor 1, Madrid</span></div></div>
+          <div class="fptab"><span>Concepto</span><span>Importe</span></div>
+          <div class="fprow"><span>Actuación artística: Recital de ejemplo, Madrid.</span><span>1500,00 €</span></div>
+          <div class="fptot"><div><span>Base imponible</span><span>1500,00 €</span></div><div><span>IVA (10 %)</span><span>150,00 €</span></div><div><span>Retención IRPF (15 %)</span><span>- 225,00 €</span></div><div class="fpgt"><b>TOTAL A PAGAR</b><b>1425,00 €</b></div></div>
+          <div class="fppago" id="fpPago"><small>FORMA DE PAGO</small><span id="fpIban"></span></div>
+        </div></div>
+        <div class="acts2"><button type="button" class="btn3" id="fPdfEj">Ver PDF de ejemplo</button><span class="sub">Los cambios se aplican al guardar.</span></div>
+      </section>
+      <section class="panel psec" data-sec="con"><div class="ph"><span class="hci"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6"/></svg></span><div><h3 class="h3">Tus contratos, por defecto</h3><p class="sub">Así se rellenará cada contrato nuevo. Siempre puedes cambiarlo.</p></div></div>
         <div class="fields">
           <label>Tu agencia<input name="agenciaNombre" placeholder="Ej.: Artists Barcelona" /></label>
           <label>Comisión de la agencia<span class="pct"><input name="agenciaPct" type="number" step="0.5" min="0" max="100" /></span></label>
           <label>IVA de tus facturas<select name="ivaPct"><option value="10">10 % · teatros y promotores</option><option value="21">21 %</option><option value="0">Sin IVA</option></select></label>
           <label>Retención de IRPF<select name="retencionPct"><option value="15">15 %</option><option value="7">7 % · primeros años</option><option value="0">Sin retención</option></select></label>
         </div></section>
-      <section class="panel psec"><div class="ph"><span class="hci"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg></span><div><h3 class="h3">Hacienda</h3><p class="sub">Para que las estimaciones se parezcan a las de tu gestoría.</p></div></div>
+      <section class="panel psec" data-sec="con"><div class="ph"><span class="hci"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg></span><div><h3 class="h3">Hacienda</h3><p class="sub">Para que las estimaciones se parezcan a las de tu gestoría.</p></div></div>
         <div class="fields">
           <label>Apartar para la renta<span class="pct"><input name="irpfEstimadoPct" type="number" step="1" min="0" max="60" /></span><small class="sub">Lo que guardas de cada caché para el IRPF.</small></label>
           <label>IVA de la factura de la agencia<span class="pct"><input name="ivaAgenciaPct" type="number" step="1" min="0" /></span></label>
           <label>Pago fraccionado (modelo 130)<span class="pct"><input name="pago130Pct" type="number" step="1" min="0" /></span></label>
           <label>¿Presentas el modelo 130?<select name="modelo130"><option value="auto">Que lo decida la web (no si el 70 % lleva retención)</option><option value="si">Sí, siempre</option><option value="no">No, nunca</option></select></label>
         </div></section>
-      <section class="panel psec"><div class="ph"><span class="hci"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></span><div><h3 class="h3">Objetivos del año</h3><p class="sub">Deja en 0 los que no quieras usar.</p></div></div>
+      <section class="panel psec" data-sec="obj"><div class="ph"><span class="hci"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></span><div><h3 class="h3">Objetivos del año</h3><p class="sub">Deja en 0 los que no quieras usar.</p></div></div>
         <div class="fields f3">
           <label>Actuaciones<input name="metaConciertos" type="number" min="0" step="1" inputmode="numeric" /></label>
           <label>Ingresos<span class="eur"><input name="metaIngresos" type="number" min="0" step="100" inputmode="numeric" /></span></label>
           <label>Debuts<input name="metaDebuts" type="number" min="0" step="1" inputmode="numeric" /></label>
         </div></section>
-      <section class="panel psec"><div class="ph"><span class="hci"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><div><h3 class="h3">Qué ves en Carrera</h3><p class="sub">Elige qué cifras quieres ver.</p></div></div>
+      <section class="panel psec" data-sec="obj"><div class="ph"><span class="hci"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><div><h3 class="h3">Qué ves en Carrera</h3><p class="sub">Elige qué cifras quieres ver.</p></div></div>
         <div class="fields">
           <label class="full">Sueldo mensual estimado<select name="verSueldo"><option value="si">Sí, enséñame cuánto podría cobrar al mes</option><option value="no">No, prefiero no verlo</option></select><small class="sub">Reparte en 12 meses lo que te queda limpio de los contratos del año.</small></label>
         </div></section>
-      <section class="panel psec"><div class="ph"><span class="hci"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l3-4h12l3 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 7h18"/></svg></span><div><h3 class="h3">Tu cuenta y tus datos</h3><p class="sub" id="pCuenta">Todo se guarda en tu Google Drive. Solo tú tienes acceso.</p></div></div>
+      <section class="panel psec" data-sec="cta"><div class="ph"><span class="hci"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l3-4h12l3 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 7h18"/></svg></span><div><h3 class="h3">Tu cuenta y tus datos</h3><p class="sub" id="pCuenta">Todo se guarda en tu Google Drive. Solo tú tienes acceso.</p></div></div>
         <div class="acts2"><a class="btn3" id="driveBtn" target="_blank" rel="noopener" hidden>Abrir mi carpeta de Drive</a><a class="btn3" id="hojaBtn" target="_blank" rel="noopener" hidden>Abrir la hoja de cálculo</a><button type="button" class="btn3" id="salir" hidden>Cerrar sesión</button></div>
       </section>
+      </div></div>
       <div class="savebar"><span class="sub" id="pEstado">Sin cambios</span><button type="submit" class="btn2" id="pGuardar">Guardar perfil</button></div>
     </form>
   </div>
@@ -1063,14 +1135,14 @@ body[data-view=normas] .fab{display:none}
 <script>
 const $ = (s: string) => document.querySelector(s) as any;
 import * as G from '../../lib/google';
-import { crearFactura, siguienteNumero } from '../../lib/factura';
+import { crearFactura, siguienteNumero, COLORES_FACTURA, colorClaro } from '../../lib/factura';
 import JSZip from 'jszip';
 import { urlAloj } from '../../lib/alojamientos';
 const CLIENT = document.body.dataset.client || '';
 const DEMO = !CLIENT;
 const eur = (n: number) => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: n % 1 ? 2 : 0 }).format(n || 0);
 const eur0 = (n: number) => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n || 0);
-const AJ_DEF = { ivaPct: 10, retencionPct: 15, irpfEstimadoPct: 15, ivaAgenciaPct: 21, agenciaPct: 10, pago130Pct: 20, modelo130: 'auto', metaConciertos: 0, metaIngresos: 0, metaDebuts: 0, fNombre: '', fNif: '', fDir: '', fEmail: '', fIban: '', repDeseos: '', pNombre: '', pVoz: '', pCiudad: '', pTel: '', pWeb: '', agenciaNombre: '', verSueldo: 'si', rPlan: 0, rDon: 0, rExt: 0 };
+const AJ_DEF = { ivaPct: 10, retencionPct: 15, irpfEstimadoPct: 15, ivaAgenciaPct: 21, agenciaPct: 10, pago130Pct: 20, modelo130: 'auto', metaConciertos: 0, metaIngresos: 0, metaDebuts: 0, fNombre: '', fNif: '', fDir: '', fEmail: '', fIban: '', fLogo: '', fColor: '#6D1A36', repDeseos: '', pNombre: '', pVoz: '', pCiudad: '', pTel: '', pWeb: '', agenciaNombre: '', verSueldo: 'si', rPlan: 0, rDon: 0, rExt: 0 };
 let state: any = { contratos: [], viajes: [], gastos: [], clientes: [], ajustes: { ...AJ_DEF } };
 let editId: string | null = null;
 const hoy = new Date();
@@ -2337,7 +2409,7 @@ $('#fCancel').onclick = () => $('#dlgF').close();
 FF.addEventListener('submit', async (e: Event) => {
   e.preventDefault(); if (!FF.reportValidity()) return;
   const d: any = Object.fromEntries(new FormData(FF) as any);
-  const emisor = { fNombre: d.fNombre, fNif: d.fNif, fDir: d.fDir, fEmail: d.fEmail, fIban: d.fIban };
+  const emisor = { fNombre: d.fNombre, fNif: d.fNif, fDir: d.fDir, fEmail: d.fEmail, fIban: d.fIban, fLogo: state.ajustes.fLogo || '', fColor: state.ajustes.fColor || '' };
   const c = { ...facC, cliente: d.cliente, clienteNif: d.clienteNif, clienteDir: d.clienteDir, clienteEmail: d.clienteEmail };
   const btn = $('#fGo'); btn.disabled = true; btn.textContent = 'Creando…';
   try {
@@ -2463,7 +2535,76 @@ function pintaPerfil() {
   if (perfilSucio) return;
   [...FP.elements].forEach((el: any) => { if (el.name && state.ajustes[el.name] !== undefined) el.value = state.ajustes[el.name]; });
   $('#pEstado').textContent = 'Sin cambios';
+  pintaDiseno();
 }
+/* Apartados del perfil: menú lateral en escritorio, pestañas arriba en móvil. */
+const PTABS = [...document.querySelectorAll('.pnav [data-tab]')] as HTMLElement[];
+function verApartado(k: string) {
+  if (!PTABS.some(b => b.dataset.tab === k)) k = 'tu';
+  PTABS.forEach(b => { const on = b.dataset.tab === k; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; if (on && matchMedia('(max-width:780px)').matches) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
+  document.querySelectorAll('#formP [data-sec]').forEach((el: any) => (el.hidden = el.dataset.sec !== k));
+  try { sessionStorage.setItem('pTab', k); } catch {}
+}
+PTABS.forEach((b, i) => {
+  b.onclick = () => verApartado(b.dataset.tab!);
+  b.onkeydown = (e: KeyboardEvent) => { const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0; if (!d) return; e.preventDefault(); const n = PTABS[(i + d + PTABS.length) % PTABS.length]; verApartado(n.dataset.tab!); n.focus(); };
+});
+verApartado((() => { try { return sessionStorage.getItem('pTab') || 'tu'; } catch { return 'tu'; } })());
+
+/* Diseño de la factura: logo, color y vista previa. */
+const fCols = $('#fCols');
+COLORES_FACTURA.forEach(c => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.c = c.v; b.style.setProperty('--c', c.v); b.setAttribute('aria-label', c.n); b.title = c.n; b.onclick = () => ponColor(c.v); fCols.append(b); });
+function ponColor(v: string) { FP.elements.fColor.value = v; FP.dispatchEvent(new Event('input')); pintaDiseno(); }
+$('#fColorOtro').addEventListener('input', (e: any) => ponColor(e.target.value.toUpperCase()));
+function emisorPerfil() { const E = FP.elements, a = state.ajustes; return { fNombre: E.fNombre.value, fNif: E.fNif.value, fDir: E.fDir.value, fEmail: E.fEmail.value, fIban: E.fIban.value, fLogo: E.fLogo.value, fColor: E.fColor.value || a.fColor || COLORES_FACTURA[0].v }; }
+function pintaDiseno() {
+  const e = emisorPerfil(), col = /^#[0-9a-f]{6}$/i.test(e.fColor) ? e.fColor : COLORES_FACTURA[0].v, P = $('#fPrev');
+  const n = parseInt(col.slice(1), 16), mez = (x: number) => Math.round(x + (255 - x) * 0.88);
+  P.style.setProperty('--fc', col); P.style.setProperty('--ft', colorClaro(col) ? '#1C1217' : col); P.style.setProperty('--fl', `rgb(${mez(n >> 16)},${mez((n >> 8) & 255)},${mez(n & 255)})`);
+  fCols.querySelectorAll('button').forEach((b: any) => b.setAttribute('aria-checked', String(b.dataset.c.toUpperCase() === col.toUpperCase())));
+  $('#fColorOtro').value = col.toLowerCase();
+  const logo = String(e.fLogo || '').startsWith('data:image/') ? e.fLogo : '';
+  [$('#fLogoImg'), $('#fpLogo')].forEach((im: any) => { im.hidden = !logo; if (logo) im.src = logo; else im.removeAttribute('src'); });
+  $('#fLogoNo').hidden = !!logo; $('#fLogoQuita').hidden = !logo; $('#fpT1').hidden = !!logo; $('#fpT2').hidden = !logo;
+  $('#fpFecha').textContent = 'Fecha: ' + new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+  $('#fpNum').textContent = `Nº ${siguienteNumero(state.contratos, String(new Date().getFullYear()))}`;
+  $('#fpDe').textContent = e.fNombre || 'Tu nombre fiscal'; $('#fpNif').textContent = e.fNif ? `NIF ${e.fNif}` : 'NIF —';
+  $('#fpDir').textContent = String(e.fDir || 'Tu dirección').split('\n')[0];
+  $('#fpPago').hidden = !e.fIban; $('#fpIban').textContent = `Transferencia bancaria · IBAN ${e.fIban}`;
+}
+/** Reduce el logo para que quepa en una celda de la hoja (máx. 50.000 caracteres). */
+function leeLogo(file: File): Promise<string> {
+  return new Promise((ok, ko) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onerror = () => { URL.revokeObjectURL(url); ko(new Error('No hemos podido leer esa imagen')); };
+    im.onload = () => {
+      URL.revokeObjectURL(url);
+      let w = 600, out = '';
+      for (let i = 0; i < 8; i++, w = Math.round(w * 0.75)) {
+        const k = Math.min(1, w / im.width, (w / 3) / im.height), cv = document.createElement('canvas');
+        cv.width = Math.max(1, Math.round(im.width * k)); cv.height = Math.max(1, Math.round(im.height * k));
+        const x = cv.getContext('2d')!;
+        x.drawImage(im, 0, 0, cv.width, cv.height); out = cv.toDataURL('image/png');
+        if (out.length > 45000) { x.globalCompositeOperation = 'destination-over'; x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); out = cv.toDataURL('image/jpeg', 0.85); }
+        if (out.length <= 45000) return ok(out);
+      }
+      ko(new Error('El logo es demasiado grande'));
+    };
+    im.src = url;
+  });
+}
+$('#fLogoFile').addEventListener('change', async (e: any) => {
+  const f = e.target.files?.[0]; e.target.value = ''; if (!f) return;
+  try { FP.elements.fLogo.value = await leeLogo(f); FP.dispatchEvent(new Event('input')); pintaDiseno(); } catch (err: any) { toast(err.message); }
+});
+$('#fLogoQuita').onclick = () => { FP.elements.fLogo.value = ''; FP.dispatchEvent(new Event('input')); pintaDiseno(); };
+$('#fPdfEj').onclick = async () => {
+  const hoy = new Date().toISOString().slice(0, 10);
+  const ej = { titulo: 'Recital de ejemplo', fecha: hoy, fechaConcierto: hoy, ciudad: 'Madrid', cliente: 'Teatro de ejemplo', clienteNif: 'A00000000', clienteDir: 'Calle Mayor 1, Madrid', importe: 1500, ivaPct: 10, retencionPct: 15 };
+  const bytes = await crearFactura(ej, emisorPerfil(), siguienteNumero(state.contratos, hoy.slice(0, 4)), 'Factura de ejemplo para ver el diseño.');
+  window.open(URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })), '_blank');
+};
+FP.addEventListener('input', () => pintaDiseno());
 FP.addEventListener('input', () => { perfilSucio = true; $('#pEstado').textContent = 'Tienes cambios sin guardar'; $('#pEstado').style.color = 'var(--wine2)'; });
 FP.addEventListener('submit', async (e: Event) => {
   e.preventDefault();
