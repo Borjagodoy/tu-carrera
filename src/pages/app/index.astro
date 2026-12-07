@@ -117,12 +117,13 @@ tr.past td{color:var(--soft)}
 .seg button[aria-selected=true]{background:var(--card);box-shadow:0 1px 4px #0002}
 .seg a{display:inline-flex;align-items:center;min-height:38px;padding:0 16px;border-radius:999px;color:var(--wine2);text-decoration:none;font-weight:600;white-space:nowrap}
 .seg a[aria-selected=true]{background:var(--card);box-shadow:0 1px 4px #0002}
-.dsub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 20px}
-.dsub a{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:14px;padding:10px 14px;color:var(--ink);text-decoration:none;min-height:44px}
-.dsub a:hover{border-color:var(--soft)}
-.dsub a[aria-current=page]{border-color:var(--ink);outline:1px solid var(--ink);outline-offset:-2px}
-.dsub b{font-size:clamp(15px,4.2vw,19px);white-space:nowrap}
-body:not([data-view=ingresos]):not([data-view=gastos]):not([data-view=hacienda]) #dsub{display:none}
+.dwrap{margin-top:0}
+.dnav a{box-sizing:border-box;min-height:44px;padding:10px 16px;border-radius:12px;font-weight:600;color:var(--soft);text-decoration:none;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.dnav a small{font-size:13px;font-weight:500;white-space:nowrap}
+.dnav a:hover{background:var(--surf);color:var(--ink)}
+.dnav a[aria-current=page]{background:var(--mark);color:var(--ink)}
+body:not([data-view=ingresos]):not([data-view=gastos]):not([data-view=hacienda]) #dwrap{display:none}
+@media(max-width:780px){.dnav a{flex:none;border:1px solid var(--line);border-radius:999px;padding:8px 16px}.dnav a small{display:none}.dnav a[aria-current=page]{border-color:var(--mark)}}
 .calh{display:flex;align-items:center;gap:8px;margin-bottom:14px}
 .calh h3{font-size:24px;min-width:8em;text-align:center}
 .nav{min-width:44px;padding:0;background:var(--rose);color:var(--wine2);font-size:22px}
@@ -737,57 +738,6 @@ body[data-view=normas] .fab{display:none}
     <div class="list" id="vjLista"></div>
     <details class="pasados" id="vjPas"><summary>Viajes ya pasados</summary><div class="list" id="vjPasLista" style="margin-top:12px"></div></details>
   </div>
-  <nav class="dsub" id="dsub" aria-label="Dinero">
-    <a href="#ingresos" data-d="ingresos"><span class="lbl">Ingresos</span><b class="num" id="dIng">—</b></a>
-    <a href="#gastos" data-d="gastos"><span class="lbl">Gastos</span><b class="num" id="dGas">—</b></a>
-    <a href="#hacienda" data-d="hacienda"><span class="lbl">Hacienda</span><b class="num" id="dHac">—</b></a>
-  </nav>
-  <div class="view" data-view="ingresos" hidden>
-    <div class="listh"><div><h2>Ingresos</h2><p class="sub" style="margin:4px 0 0">Todas tus facturas y nóminas del año en un solo sitio. Salen de tus contratos.</p></div></div>
-    <div class="cards" style="margin-bottom:18px">
-      <div class="hc"><span class="lbl">Ingresos del año (bruto)</span><b class="num" id="iTot">0 €</b><span class="sub" id="iN"></span></div>
-      <div class="hc"><span class="lbl">Ya cobrado</span><b class="num" id="iCob" style="color:var(--ok)">0 €</b><span class="sub">Lo que te ha llegado al banco</span></div>
-      <div class="hc"><span class="lbl">Pendiente de cobro</span><b class="num" id="iPend">0 €</b><span class="sub" id="iPendN">Conciertos ya hechos sin pagar</span></div>
-    </div>
-  <details class="panel yr" style="margin-bottom:18px">
-    <summary><h2 id="aTit" class="h3" style="margin:0;display:inline">Tu año en números</h2> <span class="lbl" id="aSub"></span></summary>
-    <div class="reparto" id="reparto" aria-label="Reparto de lo facturado"></div>
-    <div class="leg"><span><i class="dot" style="background:var(--ok)"></i>Limpio para ti</span><span><i class="dot" style="background:var(--irpf)"></i>Renta (IRPF)</span><span><i class="dot" style="background:var(--iva)"></i>Agencia</span><span><i class="dot" style="background:#FFE45C"></i>Gastos</span></div>
-    <div class="fig" id="figA" role="img" aria-label="Ganancias por mes"><svg id="chartA"></svg></div>
-    <div class="kpis" style="margin:14px 0 0">
-      <div class="kpi"><span class="lbl">Contratos</span><b class="num" id="aN"></b></div>
-      <div class="kpi"><span class="lbl">Caché medio (sin IVA)</span><b class="num" id="aMed"></b></div>
-      <div class="kpi"><span class="lbl">Mejor mes</span><b id="aMejor"></b></div>
-    </div>
-  </details>
-    <div class="gbar">
-      <label>Ejercicio<select id="iAnio"></select></label>
-      <label class="gbus">Buscar<input id="iBus" type="search" placeholder="Concierto, cliente, nº de factura…" /></label>
-      <label>Tipo<select id="iTipo"><option value="">Todos</option><option value="factura">Facturas</option><option value="nomina">Nóminas</option></select></label>
-      <label>Mostrar<select id="iEst"><option value="">Todos</option><option value="pend">Sin cobrar</option><option value="falta">Les falta el documento</option><option value="prox">Próximos</option></select></label>
-      <button type="button" class="btn3 sm" id="iPlegar">Plegar todo</button>
-    </div>
-    <p class="sub" id="iRes" hidden></p>
-    <div class="list" id="iLista"></div>
-    <p class="sub" style="margin-top:18px">«Te llega» es lo que entra en tu cuenta: en facturas, el caché más IVA menos la retención; en nóminas, el neto.</p>
-  </div>
-  <div class="view" data-view="gastos" hidden>
-    <div class="listh"><div><h2>Gastos deducibles</h2><p class="sub" style="margin:4px 0 0">Guarda aquí lo que pagas por tu trabajo: Hacienda te lo descuenta.</p></div><button class="btn2" id="gNuevo">+ Añadir gasto</button></div>
-    <div class="cards" style="margin-bottom:18px">
-      <div class="hc"><span class="lbl">Gastado en el año</span><b class="num" id="gTot">0 €</b><span class="sub" id="gN"></span></div>
-      <div class="hc"><span class="lbl">IVA que recuperas</span><b class="num" id="gIva" style="color:var(--ok)">0 €</b><span class="sub">Se resta del IVA a pagar (303)</span></div>
-      <div class="hc"><span class="lbl">Te ahorras en la renta (aprox.)</span><b class="num" id="gAhorro" style="color:var(--ok)">0 €</b><span class="sub">Al restar estos gastos de lo que ganas</span></div>
-    </div>
-    <div class="gbar">
-      <label>Ejercicio<select id="gAnio"></select></label>
-      <label class="gbus">Buscar<input id="gBus" type="search" placeholder="Concepto, concierto, notas…" /></label>
-      <label>Tipo<select id="gFil"><option value="">Todos</option></select></label>
-      <label>Mostrar<select id="gEst"><option value="">Todos</option><option value="sinfac">Les falta la factura</option><option value="con">De un concierto</option><option value="gen">Generales</option></select></label>
-      <button type="button" class="btn3 sm" id="gPlegar">Plegar todo</button>
-    </div>
-    <p class="sub" id="gRes" hidden></p>
-    <div class="list" id="gLista"></div>
-  </div>
   <div class="view" data-view="clientes" hidden>
     <div class="listh"><h2>Contratos</h2><div class="acts2"><div class="seg" role="tablist" aria-label="Vista"><a href="#contratos" role="tab" aria-selected="false" id="kLis">Lista</a><a href="#contratos" role="tab" aria-selected="false" id="kCal">Calendario</a><a href="#clientes" role="tab" aria-selected="true" aria-current="page">Clientes</a></div></div></div>
     <div class="listh"><div><h3 class="h3" style="margin:0">Tus clientes</h3><p class="sub" style="margin:4px 0 0">Guarda sus datos una vez y se rellenan solos en contratos y facturas.</p></div><button class="btn2" id="kNuevo">+ Añadir cliente</button></div>
@@ -880,6 +830,59 @@ body[data-view=normas] .fab{display:none}
       <div class="savebar"><span class="sub" id="pEstado">Sin cambios</span><button type="submit" class="btn2" id="pGuardar">Guardar perfil</button></div>
     </form>
   </div>
+  <div class="pwrap dwrap" id="dwrap">
+    <nav class="pnav dnav" id="dsub" aria-label="Apartados de Dinero">
+      <a href="#ingresos" data-d="ingresos">Ingresos<small class="num" id="dIng">—</small></a>
+      <a href="#gastos" data-d="gastos">Gastos<small class="num" id="dGas">—</small></a>
+      <a href="#hacienda" data-d="hacienda">Hacienda<small class="num" id="dHac">—</small></a>
+    </nav>
+    <div class="dcont">
+  <div class="view" data-view="ingresos" hidden>
+    <div class="listh"><div><h2>Ingresos</h2><p class="sub" style="margin:4px 0 0">Todas tus facturas y nóminas del año en un solo sitio. Salen de tus contratos.</p></div></div>
+    <div class="cards" style="margin-bottom:18px">
+      <div class="hc"><span class="lbl">Ingresos del año (bruto)</span><b class="num" id="iTot">0 €</b><span class="sub" id="iN"></span></div>
+      <div class="hc"><span class="lbl">Ya cobrado</span><b class="num" id="iCob" style="color:var(--ok)">0 €</b><span class="sub">Lo que te ha llegado al banco</span></div>
+      <div class="hc"><span class="lbl">Pendiente de cobro</span><b class="num" id="iPend">0 €</b><span class="sub" id="iPendN">Conciertos ya hechos sin pagar</span></div>
+    </div>
+  <details class="panel yr" style="margin-bottom:18px">
+    <summary><h2 id="aTit" class="h3" style="margin:0;display:inline">Tu año en números</h2> <span class="lbl" id="aSub"></span></summary>
+    <div class="reparto" id="reparto" aria-label="Reparto de lo facturado"></div>
+    <div class="leg"><span><i class="dot" style="background:var(--ok)"></i>Limpio para ti</span><span><i class="dot" style="background:var(--irpf)"></i>Renta (IRPF)</span><span><i class="dot" style="background:var(--iva)"></i>Agencia</span><span><i class="dot" style="background:#FFE45C"></i>Gastos</span></div>
+    <div class="fig" id="figA" role="img" aria-label="Ganancias por mes"><svg id="chartA"></svg></div>
+    <div class="kpis" style="margin:14px 0 0">
+      <div class="kpi"><span class="lbl">Contratos</span><b class="num" id="aN"></b></div>
+      <div class="kpi"><span class="lbl">Caché medio (sin IVA)</span><b class="num" id="aMed"></b></div>
+      <div class="kpi"><span class="lbl">Mejor mes</span><b id="aMejor"></b></div>
+    </div>
+  </details>
+    <div class="gbar">
+      <label>Ejercicio<select id="iAnio"></select></label>
+      <label class="gbus">Buscar<input id="iBus" type="search" placeholder="Concierto, cliente, nº de factura…" /></label>
+      <label>Tipo<select id="iTipo"><option value="">Todos</option><option value="factura">Facturas</option><option value="nomina">Nóminas</option></select></label>
+      <label>Mostrar<select id="iEst"><option value="">Todos</option><option value="pend">Sin cobrar</option><option value="falta">Les falta el documento</option><option value="prox">Próximos</option></select></label>
+      <button type="button" class="btn3 sm" id="iPlegar">Plegar todo</button>
+    </div>
+    <p class="sub" id="iRes" hidden></p>
+    <div class="list" id="iLista"></div>
+    <p class="sub" style="margin-top:18px">«Te llega» es lo que entra en tu cuenta: en facturas, el caché más IVA menos la retención; en nóminas, el neto.</p>
+  </div>
+  <div class="view" data-view="gastos" hidden>
+    <div class="listh"><div><h2>Gastos deducibles</h2><p class="sub" style="margin:4px 0 0">Guarda aquí lo que pagas por tu trabajo: Hacienda te lo descuenta.</p></div><button class="btn2" id="gNuevo">+ Añadir gasto</button></div>
+    <div class="cards" style="margin-bottom:18px">
+      <div class="hc"><span class="lbl">Gastado en el año</span><b class="num" id="gTot">0 €</b><span class="sub" id="gN"></span></div>
+      <div class="hc"><span class="lbl">IVA que recuperas</span><b class="num" id="gIva" style="color:var(--ok)">0 €</b><span class="sub">Se resta del IVA a pagar (303)</span></div>
+      <div class="hc"><span class="lbl">Te ahorras en la renta (aprox.)</span><b class="num" id="gAhorro" style="color:var(--ok)">0 €</b><span class="sub">Al restar estos gastos de lo que ganas</span></div>
+    </div>
+    <div class="gbar">
+      <label>Ejercicio<select id="gAnio"></select></label>
+      <label class="gbus">Buscar<input id="gBus" type="search" placeholder="Concepto, concierto, notas…" /></label>
+      <label>Tipo<select id="gFil"><option value="">Todos</option></select></label>
+      <label>Mostrar<select id="gEst"><option value="">Todos</option><option value="sinfac">Les falta la factura</option><option value="con">De un concierto</option><option value="gen">Generales</option></select></label>
+      <button type="button" class="btn3 sm" id="gPlegar">Plegar todo</button>
+    </div>
+    <p class="sub" id="gRes" hidden></p>
+    <div class="list" id="gLista"></div>
+  </div>
   <div class="view" data-view="hacienda" hidden>
   <section class="panel hacienda" aria-labelledby="hTit">
     <div>
@@ -922,6 +925,8 @@ body[data-view=normas] .fab{display:none}
     </details>
   </section>
 
+  </div>
+    </div>
   </div>
   <div class="view" data-view="normas" hidden>
     <div class="listh"><div><h2>Leyes que te afectan</h2><p class="sub" style="margin:4px 0 0">Las normas del BOE que tocan tu dinero y tus derechos como artista, contadas en sencillo. Revisado el {NORMAS_REVISADO}.</p></div></div>
