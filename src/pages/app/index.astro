@@ -65,6 +65,8 @@ main{max-width:1100px;margin:-64px auto 0;padding:0 max(5vw,16px) 48px}
 .row{display:flex;gap:8px;flex-wrap:wrap;grid-column:1/-1;margin-top:4px}
 .row a,.row button{font-size:14px;min-height:36px;padding:0 14px;border-radius:999px;background:var(--rose);color:var(--wine2);text-decoration:none;display:inline-flex;align-items:center;font-weight:600}
 .empty{text-align:center;padding:40px 16px;color:var(--soft)}
+.back{color:var(--soft);text-decoration:none;font-weight:600;display:inline-flex;align-items:center;min-height:44px}.back:hover{color:var(--ink)}
+.cliHint{margin:-4px 0 0;font-size:14px;color:var(--soft);display:flex;gap:8px;align-items:center;flex-wrap:wrap}.cliHint.ok{color:var(--ok)}
 dialog{border:0;border-radius:22px;padding:0;width:min(760px,96vw);background:var(--card);color:var(--ink);box-shadow:0 30px 80px #0006}
 dialog::backdrop{background:#1F232899}
 .dlg{padding:clamp(18px,3vw,30px)}
@@ -676,6 +678,7 @@ body[data-view=normas] .fab{display:none}
   <div class="view" data-view="contratos" hidden>
   <div class="listh"><h2>Contratos</h2>
     <div class="acts2">
+      <a class="btn3 sm" href="#clientes" id="cliBtn">Clientes</a>
       <div class="seg" role="tablist" aria-label="Vista"><button type="button" role="tab" id="vLista" aria-selected="true">Lista</button><button type="button" role="tab" id="vCal" aria-selected="false">Calendario</button></div>
     </div>
   </div>
@@ -774,6 +777,12 @@ body[data-view=normas] .fab{display:none}
     </div>
     <p class="sub" id="gRes" hidden></p>
     <div class="list" id="gLista"></div>
+  </div>
+  <div class="view" data-view="clientes" hidden>
+    <p style="margin:0 0 6px"><a href="#contratos" class="back">‹ Contratos</a></p>
+    <div class="listh"><div><h2>Clientes</h2><p class="sub" style="margin:4px 0 0">Guarda sus datos una vez y se rellenan solos en contratos y facturas.</p></div><button class="btn2" id="kNuevo">+ Añadir cliente</button></div>
+    <div class="gbar" id="kBar" hidden><label class="gbus">Buscar<input id="kBus" type="search" placeholder="Nombre, NIF, email…" /></label></div>
+    <div class="list" id="kLista"></div>
   </div>
   <div class="view" data-view="perfil" hidden>
     <form id="formP" class="perfil">
@@ -922,7 +931,8 @@ body[data-view=normas] .fab{display:none}
           <label class="full">¿Qué vas a cantar?<input name="titulo" required placeholder="Ej.: Recital La Salerosa" /></label>
           <label>¿Qué día?<input name="fechaConcierto" type="date" required /></label>
           <label>¿Dónde?<input name="ciudad" placeholder="Ciudad, país" /></label>
-          <label class="full">¿Quién te contrata?<input name="cliente" placeholder="Teatro, festival, orquesta…" /></label>
+          <label class="full">¿Quién te contrata?<input name="cliente" list="dlCli" autocomplete="off" placeholder="Teatro, festival, orquesta…" /></label>
+          <p class="full cliHint" id="cliHint" hidden></p>
           <details class="full opts"><summary>Más sobre el concierto (tipo, obra, debut)</summary>
             <div class="fields" style="margin-top:10px">
               <label>Tipo<select name="tipo"><option value="">Elige…</option><option>Ópera</option><option>Zarzuela</option><option>Recital</option><option>Concierto con orquesta</option><option>Oratorio o sacro</option><option>Gala</option><option>Grabación</option><option>Masterclass o docencia</option><option>Otro</option></select></label>
@@ -1105,6 +1115,29 @@ body[data-view=normas] .fab{display:none}
   </form>
 </dialog>
 
+<datalist id="dlCli"></datalist>
+<dialog id="dlgK">
+  <form class="dlg" id="formK" method="dialog">
+    <button type="button" class="x" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button>
+    <h2 id="kTit">Nuevo cliente</h2>
+    <div class="fields">
+      <label class="full">Nombre o empresa<input name="nombre" required placeholder="Teatro, festival, orquesta…" /></label>
+      <label>NIF / CIF<input name="nif" autocapitalize="characters" /></label>
+      <label>Email<input name="email" type="email" /></label>
+      <label class="full">Dirección fiscal<textarea name="dir" rows="2"></textarea></label>
+      <details class="full opts"><summary>Más datos (teléfono, contacto, notas)</summary>
+        <div class="fields" style="margin-top:10px">
+          <label>Teléfono<input name="tel" type="tel" /></label>
+          <label>Persona de contacto<input name="contacto" /></label>
+          <label class="full">Notas<textarea name="notas" rows="2" placeholder="Ej.: pagan a 30 días"></textarea></label>
+        </div>
+      </details>
+    </div>
+    <p class="sub" style="margin:10px 0 0">El NIF y la dirección hacen falta para la factura.</p>
+    <div class="foot"><button type="button" class="ghost" id="kBorrar" hidden>Borrar</button><span style="flex:1"></span><button type="button" class="ghost" id="kCancel">Cancelar</button><button type="submit" class="btn2" id="kGo">Guardar cliente</button></div>
+  </form>
+</dialog>
+
 <dialog id="dlgF">
   <form class="dlg" id="formF" method="dialog">
     <button type="button" class="x" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button>
@@ -1112,10 +1145,11 @@ body[data-view=normas] .fab{display:none}
     <p class="sub" id="fSub" style="margin:-8px 0 14px"></p>
     <div class="form2">
       <fieldset><legend>Para quién</legend><div class="fields">
-        <label class="full">Nombre o empresa<input name="cliente" required /></label>
+        <label class="full">Nombre o empresa<input name="cliente" list="dlCli" autocomplete="off" required /></label>
         <label class="full">NIF / CIF<input name="clienteNif" /></label>
         <label class="full">Dirección<textarea name="clienteDir" rows="2"></textarea></label>
         <label class="full">Email (para recordar el pago)<input name="clienteEmail" type="email" /></label>
+        <label class="tg full"><input type="checkbox" name="guardaCli" checked /><span class="sw"></span><span><b>Guardar en Clientes</b><small>La próxima vez se rellenan solos</small></span></label>
       </div></fieldset>
       <fieldset><legend>Tus datos</legend><div class="fields">
         <label class="full">Nombre fiscal<input name="fNombre" required /></label>
@@ -1166,7 +1200,7 @@ const DEMO = !CLIENT;
 const eur = (n: number) => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: n % 1 ? 2 : 0 }).format(n || 0);
 const eur0 = (n: number) => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n || 0);
 const AJ_DEF = { ivaPct: 10, retencionPct: 15, irpfEstimadoPct: 15, ivaAgenciaPct: 21, agenciaPct: 10, pago130Pct: 20, modelo130: 'auto', metaConciertos: 0, metaIngresos: 0, metaDebuts: 0, fNombre: '', fNif: '', fDir: '', fEmail: '', fIban: '', fLogo: '', fColor: '#6D1A36', repDeseos: '', pNombre: '', pVoz: '', pCiudad: '', pTel: '', pWeb: '', agenciaNombre: '', verSueldo: 'si', rPlan: 0, rDon: 0, rExt: 0 };
-let state: any = { contratos: [], viajes: [], gastos: [], ajustes: { ...AJ_DEF } };
+let state: any = { contratos: [], viajes: [], gastos: [], clientes: [], ajustes: { ...AJ_DEF } };
 let editId: string | null = null;
 const hoy = new Date();
 const hoyStr = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
@@ -1275,8 +1309,8 @@ const MUESTRA = [
 function demoLoad() { try { const s = JSON.parse(localStorage.getItem('mar-demo5') || 'null'); if (s) return s; } catch {} return { contratos: MUESTRA, viajes: [{ contratoId: 'd3', alojEstado: 'reservado', hotel: 'Wohnung am Schlossgarten', direccion: 'Mitte, Stuttgart', entrada: `${hoy.getFullYear()}-09-04`, salida: `${hoy.getFullYear()}-09-06`, alojPrecio: '180', alojPaga: 'organizador' }], gastos: [
   { id: 'g1', fecha: `${hoy.getFullYear()}-03-10`, concepto: 'Clases con repertorista', categoria: 'clases', base: 400, ivaPct: 21, deduciblePct: 100, contratoId: '', notas: '' },
   { id: 'g2', fecha: `${hoy.getFullYear()}-10-02`, concepto: 'Vestido para recital', categoria: 'vestuario', base: 250, ivaPct: 21, deduciblePct: 100, contratoId: '', notas: '' }
-], ajustes: { ...AJ_DEF, metaConciertos: 8, metaIngresos: 20000, metaDebuts: 2 } }; }
-function demoSave() { try { localStorage.setItem('mar-demo5', JSON.stringify({ contratos: state.contratos, viajes: state.viajes, gastos: state.gastos, ajustes: state.ajustes })); } catch {} }
+], clientes: [{ id: 'k1', nombre: 'Teatro de ejemplo', nif: 'B00000000', dir: 'Calle Mayor 1\n06001 Badajoz', email: 'administracion@teatro.example', tel: '', contacto: '', notas: 'Pagan a 30 días' }], ajustes: { ...AJ_DEF, metaConciertos: 8, metaIngresos: 20000, metaDebuts: 2 } }; }
+function demoSave() { try { localStorage.setItem('mar-demo5', JSON.stringify({ contratos: state.contratos, viajes: state.viajes, gastos: state.gastos, clientes: state.clientes, ajustes: state.ajustes })); } catch {} }
 
 async function api(action: string, payload: any = {}): Promise<any> {
   try { return await api0(action, payload); }
@@ -1314,10 +1348,12 @@ async function api0(action: string, payload: any = {}) {
   if (action === 'saveViaje') return G.saveViaje(payload.viaje);
   if (action === 'saveGasto') return G.saveGasto(payload.gasto, payload.file);
   if (action === 'deleteGasto') return G.deleteGasto(payload.id);
+  if (action === 'saveCliente') return G.saveCliente(payload.cliente);
+  if (action === 'deleteCliente') return G.deleteCliente(payload.id);
   throw new Error('Acción desconocida');
 }
 function setData(d: any) {
-  state = { viajes: [], gastos: [], ...d, ajustes: { ...AJ_DEF, ...(d.ajustes || {}) } };
+  state = { viajes: [], gastos: [], clientes: [], ...d, ajustes: { ...AJ_DEF, ...(d.ajustes || {}) } };
   if (d.carpetaUrl && /^https:\/\//.test(d.carpetaUrl)) { $('#driveBtn').href = d.carpetaUrl; $('#driveBtn').hidden = false; }
   if (d.hojaUrl && /^https:\/\//.test(d.hojaUrl)) { $('#hojaBtn').href = d.hojaUrl; $('#hojaBtn').hidden = false; }
   irA(); alojElegido();
@@ -1378,6 +1414,7 @@ function render() {
   viajes();
   ingresos(y);
   gastos(y);
+  clientes();
   lista(h.del);
   if (vista === 'cal') calendario();
 }
@@ -1679,7 +1716,7 @@ $('#mesHoy').onclick = () => { mesVer = new Date(hoy.getFullYear(), hoy.getMonth
 document.addEventListener('keydown', (e: KeyboardEvent) => { if (vista !== 'cal' || document.querySelector('dialog[open]') || (e.target as HTMLElement).matches('input,textarea,select')) return; if (e.key === 'ArrowLeft') $('#mesPrev').click(); if (e.key === 'ArrowRight') $('#mesNext').click(); });
 
 /* ---------- pestañas e inicio ---------- */
-const VISTAS = ['inicio', 'carrera', 'contratos', 'viajes', 'ingresos', 'gastos', 'hacienda', 'perfil', 'normas'];
+const VISTAS = ['inicio', 'carrera', 'contratos', 'clientes', 'viajes', 'ingresos', 'gastos', 'hacienda', 'perfil', 'normas'];
 const navH = () => { const t = document.querySelector<HTMLElement>('.tabs'); if (t && getComputedStyle(t).position === 'fixed') document.documentElement.style.setProperty('--navh', t.offsetHeight + 'px'); };
 addEventListener('resize', navH); addEventListener('load', navH);
 function irA() {
@@ -1687,7 +1724,7 @@ function irA() {
   const v = VISTAS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'inicio';
   document.querySelectorAll<HTMLElement>('.view').forEach(e => { e.hidden = e.dataset.view !== v; });
   document.body.dataset.view = v;
-  document.querySelectorAll('.tabs a').forEach((a: any) => { if (a.dataset.v === (v === 'normas' ? 'hacienda' : v)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  document.querySelectorAll('.tabs a').forEach((a: any) => { if (a.dataset.v === (v === 'normas' ? 'hacienda' : v === 'clientes' ? 'contratos' : v)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   render();
 }
 window.addEventListener('hashchange', irA);
@@ -2372,14 +2409,108 @@ function onboarding() {
   pasos.forEach(([t, ok, fn]) => { const li = document.createElement('li'); const b = document.createElement('button'); b.type = 'button'; if (ok) b.className = 'ok'; const ck = document.createElement('span'); ck.className = 'ck'; ck.textContent = ok ? '✓' : ''; const tx = document.createElement('span'); tx.textContent = t; b.append(ck, tx); b.onclick = fn; li.append(b); L.append(li); });
 }
 
+/* ---------- clientes ---------- */
+const normC = (s: any) => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+/** Clientes guardados más los que salen de tus contratos (con los datos de su última factura). */
+function listaClientes() {
+  const m = new Map<string, any>();
+  (state.clientes || []).forEach((k: any) => { if (normC(k.nombre)) m.set(normC(k.nombre), { ...k, n: 0, total: 0, ult: '' }); });
+  [...state.contratos].sort((a: any, b: any) => dCon(b).localeCompare(dCon(a))).forEach((c: any) => {
+    const key = normC(c.cliente); if (!key) return;
+    let k = m.get(key);
+    if (!k) { k = { id: '', nombre: String(c.cliente).trim(), nif: '', dir: '', email: '', tel: '', contacto: '', notas: '', n: 0, total: 0, ult: '', auto: true }; m.set(key, k); }
+    if (!k.nif && c.clienteNif) k.nif = c.clienteNif; if (!k.dir && c.clienteDir) k.dir = c.clienteDir; if (!k.email && c.clienteEmail) k.email = c.clienteEmail;
+    k.n++; k.total += calc(c, state.ajustes).base; if (!k.ult) k.ult = dCon(c);
+  });
+  return [...m.values()].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+}
+const buscaCliente = (nombre: any) => normC(nombre) ? listaClientes().find(k => normC(k.nombre) === normC(nombre)) : undefined;
+async function guardaCliente(k: any) {
+  const x: any = { id: k.id || '', nombre: String(k.nombre || '').trim(), nif: String(k.nif || '').trim().toUpperCase(), dir: k.dir || '', email: String(k.email || '').trim(), tel: k.tel || '', contacto: k.contacto || '', notas: k.notas || '' };
+  if (!x.id) x.id = (state.clientes || []).find((o: any) => normC(o.nombre) === normC(x.nombre))?.id || '';
+  if (DEMO) { if (!x.id) x.id = 'k' + Date.now(); state.clientes = [...(state.clientes || []).filter((o: any) => o.id !== x.id), x]; demoSave(); render(); }
+  else setData(await api('saveCliente', { cliente: x }));
+}
+function clientes() {
+  const ks = listaClientes();
+  $('#dlCli').replaceChildren(...ks.map(k => { const o = document.createElement('option'); o.value = k.nombre; return o; }));
+  $('#cliBtn').textContent = ks.length ? `Clientes (${ks.length})` : 'Clientes';
+  $('#kBar').hidden = ks.length < 6;
+  const q = normC(($('#kBus') as HTMLInputElement).value), L = $('#kLista'); L.replaceChildren();
+  const ver = ks.filter(k => !q || normC(`${k.nombre} ${k.nif} ${k.email} ${k.contacto}`).includes(q));
+  if (!ver.length) { const p = document.createElement('p'); p.className = 'empty'; p.textContent = ks.length ? 'No hay clientes con esa búsqueda.' : 'Aún no tienes clientes. Añade uno o crea una factura: sus datos se guardan solos.'; L.append(p); return; }
+  ver.forEach(k => {
+    const el = document.createElement('article'); el.className = 'item';
+    el.innerHTML = '<div><h3></h3><div class="meta"></div></div><div class="neto"><span class="lbl">Facturado</span><b class="num" style="color:var(--ink)"></b><span class="sub"></span></div><div class="row"></div>';
+    el.querySelector('h3')!.textContent = k.nombre;
+    el.querySelector('.meta')!.textContent = [k.nif && `NIF ${k.nif}`, k.email, k.tel].filter(Boolean).join(', ') || 'Sin datos todavía';
+    el.querySelector('.neto b')!.textContent = eur0(k.total);
+    el.querySelector('.neto .sub')!.textContent = k.n ? `${k.n} ${k.n === 1 ? 'contrato' : 'contratos'}` : 'sin contratos';
+    const row = el.querySelector('.row')!, falta = !k.nif || !k.dir;
+    if (falta) { const s2 = document.createElement('span'); s2.className = 'pill pend'; s2.textContent = 'Faltan datos para facturar'; row.append(s2); }
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = falta ? 'Completar datos' : 'Editar'; b.onclick = () => abrirCliente(k); row.append(b);
+    L.append(el);
+  });
+}
+const FK = $('#formK'); let kEdit: any = null;
+function abrirCliente(k: any = null, nombre = '') {
+  kEdit = k; FK.reset();
+  ['nombre', 'nif', 'dir', 'email', 'tel', 'contacto', 'notas'].forEach(f => (FK.elements[f].value = k?.[f] || ''));
+  if (!k && nombre) FK.elements.nombre.value = nombre;
+  ($('#formK details') as HTMLDetailsElement).open = !!(k?.tel || k?.contacto || k?.notas);
+  $('#kTit').textContent = k ? k.nombre : 'Nuevo cliente';
+  $('#kBorrar').hidden = !(k && k.id && !k.auto);
+  $('#dlgK').showModal();
+}
+$('#kNuevo').onclick = () => abrirCliente();
+$('#kCancel').onclick = () => $('#dlgK').close();
+$('#kBus').addEventListener('input', clientes);
+FK.addEventListener('submit', async (e: Event) => {
+  e.preventDefault(); if (!FK.reportValidity()) return;
+  const d: any = Object.fromEntries(new FormData(FK) as any);
+  const btn = $('#kGo'); btn.disabled = true; btn.textContent = 'Guardando…';
+  try { await guardaCliente({ ...d, id: kEdit && !kEdit.auto ? kEdit.id : '' }); $('#dlgK').close(); toast('Cliente guardado'); pistaCli(); }
+  catch (err: any) { toast('No se pudo guardar: ' + err.message); }
+  finally { btn.disabled = false; btn.textContent = 'Guardar cliente'; }
+});
+$('#kBorrar').onclick = async () => {
+  if (!kEdit?.id || !confirm(`¿Borrar a «${kEdit.nombre}» de tus clientes? Tus contratos y facturas no cambian.`)) return;
+  try {
+    if (DEMO) { state.clientes = state.clientes.filter((o: any) => o.id !== kEdit.id); demoSave(); render(); }
+    else setData(await api('deleteCliente', { id: kEdit.id }));
+    $('#dlgK').close(); toast('Cliente borrado');
+  } catch (err: any) { toast('No se pudo borrar: ' + err.message); }
+};
+/** En el contrato: dice si el cliente ya está guardado y ofrece guardar sus datos si no. */
+function pistaCli() {
+  const h = $('#cliHint'), n = String(F.elements.cliente.value || '').trim(); h.replaceChildren(); h.classList.remove('ok');
+  if (!n) { h.hidden = true; return; }
+  const k = buscaCliente(n); h.hidden = false;
+  if (k && k.nif && k.dir) { h.classList.add('ok'); h.textContent = '✓ Cliente guardado: sus datos irán a la factura.'; return; }
+  const t = document.createElement('span'); t.textContent = k ? 'Faltan su NIF o su dirección.' : 'Cliente nuevo.';
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'btn3 sm'; b.textContent = k ? 'Completar sus datos' : 'Guardar sus datos';
+  b.onclick = () => abrirCliente(k || null, n);
+  h.append(t, b);
+}
+const CAMPOS_FC = [['clienteNif', 'nif'], ['clienteDir', 'dir'], ['clienteEmail', 'email']] as const;
+/** Rellena NIF, dirección y email con los del cliente elegido; si se cambia a uno nuevo, vacía los del anterior. */
+function rellenaFacCli(pisar: boolean) {
+  const n = normC(FF.elements.cliente.value), k = buscaCliente(n);
+  if (!k) { if (pisar && FF.dataset.cli && FF.dataset.cli !== n) CAMPOS_FC.forEach(([f]) => (FF.elements[f].value = '')); FF.dataset.cli = ''; return; }
+  CAMPOS_FC.forEach(([f, kf]) => { if (k[kf] && (pisar || !FF.elements[f].value)) FF.elements[f].value = k[kf]; });
+  FF.dataset.cli = n;
+}
+
 /* ---------- facturas y cobros ---------- */
 const facLocal: Record<string, string> = {};
 const FF = $('#formF'); let facC: any = null;
+FF.elements.cliente.addEventListener('change', () => rellenaFacCli(true));
 function abrirFactura(c: any) {
   facC = c; FF.reset(); $('#fRes').textContent = '';
   const a = state.ajustes;
   ['fNombre', 'fNif', 'fDir', 'fEmail', 'fIban'].forEach(k => (FF.elements[k].value = a[k] || ''));
   ['cliente', 'clienteNif', 'clienteDir', 'clienteEmail'].forEach(k => (FF.elements[k].value = c[k] || ''));
+  FF.dataset.cli = normC(c.cliente); rellenaFacCli(false);
   FF.elements.num.value = c.facNum || siguienteNumero(state.contratos, String(c.fecha).slice(0, 4));
   const k = calc(c, a);
   $('#fSub').textContent = `${c.titulo}, ${eur(k.base)} + IVA ${c.ivaPct} %${+c.retencionPct ? ` − retención ${c.retencionPct} %` : ''} = ${eur(k.ingreso)}`;
@@ -2393,6 +2524,7 @@ FF.addEventListener('submit', async (e: Event) => {
   const c = { ...facC, cliente: d.cliente, clienteNif: d.clienteNif, clienteDir: d.clienteDir, clienteEmail: d.clienteEmail };
   const btn = $('#fGo'); btn.disabled = true; btn.textContent = 'Creando…';
   try {
+    if (d.guardaCli) { const k0 = buscaCliente(d.cliente); await guardaCliente({ ...(k0 && !k0.auto ? k0 : { tel: k0?.tel || '', contacto: '', notas: '' }), id: k0 && !k0.auto ? k0.id : '', nombre: String(d.cliente).trim(), nif: d.clienteNif, dir: d.clienteDir, email: d.clienteEmail }); }
     const bytes = await crearFactura(c, emisor, d.num, d.nota);
     const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
     facLocal[c.id] = url;
@@ -2601,6 +2733,7 @@ FP.addEventListener('submit', async (e: Event) => {
 
 /* ---------- formulario ---------- */
 const F = $('#form');
+F.elements.cliente.addEventListener('input', () => pistaCli());
 function vals() {
   const d: any = Object.fromEntries(new FormData(F) as any); const nom = d.modalidad === 'nomina';
   const r: any = { ...d, modalidad: nom ? 'nomina' : 'factura', alojamiento: d.alojamiento ? 'si' : 'no', desplazamiento: d.desplazamiento ? 'si' : 'no', cobrado: d.cobrado ? 'si' : 'no', debut: d.debut ? 'si' : 'no', calendario: d.calendario ? 'si' : 'no', ensayoFin: d.ensayoIni ? (d.ensayoFin && d.ensayoFin >= d.ensayoIni ? d.ensayoFin : d.ensayoIni) : '', importe: +d.importe || 0, agenciaPct: +d.agenciaPct || 0, ivaPct: nom ? 0 : +d.ivaPct, retencionPct: nom ? (d.retNom === '' ? 2 : +d.retNom) : +d.retencionPct, ssPct: nom ? (d.ssPct === '' ? SS_NOM : +d.ssPct) : '', diasCot: nom && d.diasCot !== '' ? +d.diasCot : '', nominas: nom ? leeNoms() : [] };
@@ -2734,7 +2867,7 @@ async function leeNom(fs: HTMLElement, f: File) {
     const r = await m.leerNomina(f); if (!fs.isConnected) return;
     ['fecha', 'bruto', 'irpf', 'ss', 'neto'].forEach(k => { const el = fs.querySelector(`[data-n=${k}]`) as HTMLInputElement, v = r?.[k]; if (v !== null && v !== undefined && v !== '' && !el.value) el.value = String(v); });
     if (r?.tipo === 'finiquito') (fs.querySelector('[data-n=tipo]') as HTMLSelectElement).value = 'finiquito';
-    if (r?.pagador && !F.elements.cliente.value) F.elements.cliente.value = r.pagador;
+    if (r?.pagador && !F.elements.cliente.value) { F.elements.cliente.value = r.pagador; pistaCli(); }
     nfa.textContent = 'Revisa los datos leídos antes de guardar.';
     fs.dispatchEvent(new Event('input', { bubbles: true }));
   } catch { nfa.textContent = 'No se pudo leer: rellénalo a mano.'; }
@@ -2748,7 +2881,7 @@ function abrir(c: any = null) {
   F.elements.calendario.checked = c ? c.calendario === 'si' : localStorage.getItem('tc-calendario') === 'si';
   ($('#ensOpt') as HTMLDetailsElement).open = !!d.ensayoIni;
   ['titulo', 'cliente', 'ciudad', 'tipo', 'repertorio', 'fechaConcierto', 'fecha', 'importe', 'agenciaPct', 'ivaPct', 'retencionPct', 'notas', 'diasCot', 'ensayoIni', 'ensayoFin'].forEach(k => { if (d[k] !== undefined) F.elements[k].value = d[k]; });
-  F.elements.ensayoFin.min = F.elements.ensayoIni.value || '';
+  F.elements.ensayoFin.min = F.elements.ensayoIni.value || ''; pistaCli();
   const nomC = esNom(d); (F.querySelector(`input[name=modalidad][value=${nomC ? 'nomina' : 'factura'}]`) as HTMLInputElement).checked = true;
   F.elements.retNom.value = nomC ? d.retencionPct : 2; F.elements.ssPct.value = nomC && d.ssPct !== '' && d.ssPct !== undefined ? d.ssPct : SS_NOM;
   if (!nomC) { if (!['10', '21', '0'].includes(String(F.elements.ivaPct.value))) F.elements.ivaPct.value = a.ivaPct; }
@@ -2788,7 +2921,9 @@ F.addEventListener('submit', async (e: Event) => {
   const facNum = String(v.facNumPrev || '').trim(); delete v.facNumPrev;
   if (v.modalidad === 'nomina') { if (facFile) v.facNum = 'Nómina'; }
   else if (facNum) v.facNum = facNum; else if (facFile && !v.facNum) v.facNum = 'Subida';
-  const prevC = state.contratos.find((c: any) => c.id === editId); v.fechaCobro = v.cobrado === 'si' ? (prevC?.fechaCobro || hoyStr) : '';
+  const prevC = state.contratos.find((c: any) => c.id === editId);
+  if (!prevC || normC(prevC.cliente) !== normC(v.cliente)) { const kc = buscaCliente(v.cliente); v.clienteNif = kc?.nif || ''; v.clienteDir = kc?.dir || ''; v.clienteEmail = kc?.email || ''; }
+  v.fechaCobro = v.cobrado === 'si' ? (prevC?.fechaCobro || hoyStr) : '';
   const file: File | undefined = F.elements.pdf.files[0];
   const btn = $('#guardar'); btn.disabled = true; btn.textContent = file || facFile ? 'Subiendo…' : 'Guardando…';
   try {

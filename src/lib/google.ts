@@ -8,6 +8,7 @@ const NOMBRE = 'Gestión de carrera';
 const CAB = ['id', 'creado', 'titulo', 'cliente', 'fecha', 'importe', 'agenciaPct', 'ivaPct', 'retencionPct', 'pdfUrl', 'pdfId', 'notas', 'fechaConcierto', 'ciudad', 'alojamiento', 'desplazamiento', 'cobrado', 'fechaCobro', 'tipo', 'repertorio', 'debut', 'clienteNif', 'clienteDir', 'clienteEmail', 'facNum', 'facUrl', 'facId', 'modalidad', 'ssPct', 'diasCot', 'nominas', 'ensayoIni', 'ensayoFin', 'calendario', 'calIds'];
 export const CAB_GASTO = ['id', 'fecha', 'concepto', 'categoria', 'base', 'ivaPct', 'deduciblePct', 'contratoId', 'facturaUrl', 'facturaId', 'notas', 'irpfPct'];
 export const CAB_VIAJE = ['contratoId', 'alojEstado', 'hotel', 'direccion', 'entrada', 'salida', 'alojLocalizador', 'alojPrecio', 'alojPaga', 'transEstado', 'transTipo', 'ida', 'vuelta', 'transLocalizador', 'transPrecio', 'transPaga', 'notas'];
+export const CAB_CLIENTE = ['id', 'nombre', 'nif', 'dir', 'email', 'tel', 'contacto', 'notas'];
 export const AJUSTES_DEF: Record<string, number | string> = { ivaPct: 10, retencionPct: 15, irpfEstimadoPct: 15, ivaAgenciaPct: 21, agenciaPct: 10, pago130Pct: 20, modelo130: 'auto', metaConciertos: 0, metaIngresos: 0, metaDebuts: 0, fNombre: '', fNif: '', fDir: '', fEmail: '', fIban: '', fLogo: '', fColor: '#6D1A36', repDeseos: '', pNombre: '', pVoz: '', pCiudad: '', pTel: '', pWeb: '', agenciaNombre: '', verSueldo: 'si', rPlan: 0, rDon: 0, rExt: 0 };
 const NUM = ['importe', 'agenciaPct', 'ivaPct', 'retencionPct'];
 const FOLDER = 'application/vnd.google-apps.folder';
@@ -197,12 +198,13 @@ async function preparar() {
     const first = meta.sheets[0].properties.sheetId;
     await post([{ updateSheetProperties: { properties: { sheetId: first, title: 'Contratos', gridProperties: { frozenRowCount: 1 } }, fields: 'title,gridProperties.frozenRowCount' } }]);
   }
-  const faltan = ['Viajes', 'Gastos', 'Ajustes'].filter(t => !tiene(t));
+  const faltan = ['Viajes', 'Gastos', 'Ajustes', 'Clientes'].filter(t => !tiene(t));
   if (faltan.length) await post(faltan.map(t => ({ addSheet: { properties: { title: t, gridProperties: { frozenRowCount: 1 } } } })));
   meta = await g(`${SHEETS}/${sheet}?fields=sheets.properties`);
   await escribir('Contratos!A1', [CAB]);
   await escribir('Viajes!A1', [CAB_VIAJE]);
   await escribir('Gastos!A1', [CAB_GASTO]);
+  await escribir('Clientes!A1', [CAB_CLIENTE]);
   const aj = await leer('Ajustes!A1:B');
   if (!aj.length) await escribir('Ajustes!A1', [['clave', 'valor'], ...Object.entries(AJUSTES_DEF).map(([k, v]) => [k, String(v)])]);
   const tabs: Record<string, number> = {};
@@ -253,7 +255,8 @@ export async function getData() {
     if (!(k in ajustes) || v === undefined || v === null || v === '' || v === 'undefined') return; // vacío → valor por defecto
     ajustes[k] = typeof AJUSTES_DEF[k] === 'number' ? (Number.isFinite(Number(v)) ? Number(v) : AJUSTES_DEF[k]) : String(v);
   });
-  return { contratos, viajes, gastos, ajustes, hojaUrl: `https://docs.google.com/spreadsheets/d/${sheet}`, carpetaUrl: `https://drive.google.com/drive/folders/${folder}` };
+  const clientes = (await filas('Clientes', CAB_CLIENTE)).map((x: any) => ({ ...x, nombre: String(x.nombre), nif: String(x.nif), tel: String(x.tel) }));
+  return { contratos, viajes, gastos, clientes, ajustes, hojaUrl: `https://docs.google.com/spreadsheets/d/${sheet}`, carpetaUrl: `https://drive.google.com/drive/folders/${folder}` };
 }
 
 async function subirPdf(file: File, anio: string, nombre: string) {
@@ -332,6 +335,10 @@ export async function saveGasto(x: any, file?: File | null) {
   return getData();
 }
 export async function deleteGasto(id: string) { await preparar(); await borraFila('Gastos', id); return getData(); }
+
+/** Clientes guardados: sus datos se reutilizan en contratos y facturas. */
+export async function saveCliente(x: any) { await preparar(); await guardaFila('Clientes', CAB_CLIENTE, { ...x, id: x.id || crypto.randomUUID() }); return getData(); }
+export async function deleteCliente(id: string) { await preparar(); await borraFila('Clientes', id); return getData(); }
 
 /** Sube la factura generada (PDF) a «Facturas <año>» y la enlaza al contrato. */
 export async function guardaFactura(c: any, bytes: Uint8Array, num: string) {
