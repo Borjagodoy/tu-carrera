@@ -115,6 +115,14 @@ tr.past td{color:var(--soft)}
 .seg{display:inline-flex;background:var(--rose);border-radius:999px;padding:4px}
 .seg button{min-height:38px;padding:0 16px;background:transparent;color:var(--wine2)}
 .seg button[aria-selected=true]{background:var(--card);box-shadow:0 1px 4px #0002}
+.seg a{display:inline-flex;align-items:center;min-height:38px;padding:0 16px;border-radius:999px;color:var(--wine2);text-decoration:none;font-weight:600;white-space:nowrap}
+.seg a[aria-selected=true]{background:var(--card);box-shadow:0 1px 4px #0002}
+.dsub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 20px}
+.dsub a{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:14px;padding:10px 14px;color:var(--ink);text-decoration:none;min-height:44px}
+.dsub a:hover{border-color:var(--soft)}
+.dsub a[aria-current=page]{border-color:var(--ink);outline:1px solid var(--ink);outline-offset:-2px}
+.dsub b{font-size:clamp(15px,4.2vw,19px);white-space:nowrap}
+body:not([data-view=ingresos]):not([data-view=gastos]):not([data-view=hacienda]) #dsub{display:none}
 .calh{display:flex;align-items:center;gap:8px;margin-bottom:14px}
 .calh h3{font-size:24px;min-width:8em;text-align:center}
 .nav{min-width:44px;padding:0;background:var(--rose);color:var(--wine2);font-size:22px}
@@ -621,12 +629,10 @@ body[data-view=normas] .fab{display:none}
   </div>
   <nav class="tabs" aria-label="Secciones">
     <a href="#inicio" data-v="inicio"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</a>
-    <a href="#carrera" data-v="carrera"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Carrera</a>
     <a href="#contratos" data-v="contratos"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Contratos</a>
     <a href="#viajes" data-v="viajes"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h18M5 13V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v5M4 13v6M20 13v6M8 6V4h8v2"/></svg>Viajes</a>
-    <a href="#ingresos" data-v="ingresos"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M7.5 9.5L12 14l4.5-4.5M4 14v5a1 1 0 0 1 1 1h14a1 1 0 0 1 1-1v-5"/></svg>Ingresos</a>
-    <a href="#gastos" data-v="gastos"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Gastos</a>
-    <a href="#hacienda" data-v="hacienda"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg>Hacienda</a>
+    <a href="#dinero" data-v="dinero"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15 9.5a3 3 0 0 0-3-1.5c-1.7 0-3 .9-3 2s1.3 1.7 3 2 3 .9 3 2-1.3 2-3 2a3 3 0 0 1-3-1.5M12 6v1.5M12 16.5V18"/></svg>Dinero</a>
+    <a href="#carrera" data-v="carrera"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Carrera</a>
   </nav>
 </header>
 <main>
@@ -656,17 +662,6 @@ body[data-view=normas] .fab{display:none}
     </div>
     <a class="gest nlink" href="#normas" style="margin:0 0 18px"><div><b>Leyes que te afectan</b><span class="sub">Tus derechos y lo que te toca pagar como artista, explicado en sencillo.</span></div><span class="btn3 sm">Ver la guía</span></a>
 
-  <details class="panel yr" style="margin-bottom:28px">
-    <summary><h2 id="aTit" class="h3" style="margin:0;display:inline">Tu año en números</h2> <span class="lbl" id="aSub"></span></summary>
-    <div class="reparto" id="reparto" aria-label="Reparto de lo facturado"></div>
-    <div class="leg"><span><i class="dot" style="background:var(--ok)"></i>Limpio para ti</span><span><i class="dot" style="background:var(--irpf)"></i>Renta (IRPF)</span><span><i class="dot" style="background:var(--iva)"></i>Agencia</span><span><i class="dot" style="background:#FFE45C"></i>Gastos</span></div>
-    <div class="fig" id="figA" role="img" aria-label="Ganancias por mes"><svg id="chartA"></svg></div>
-    <div class="kpis" style="margin:14px 0 0">
-      <div class="kpi"><span class="lbl">Contratos</span><b class="num" id="aN"></b></div>
-      <div class="kpi"><span class="lbl">Caché medio (sin IVA)</span><b class="num" id="aMed"></b></div>
-      <div class="kpi"><span class="lbl">Mejor mes</span><b id="aMejor"></b></div>
-    </div>
-  </details>
 
   <div class="kpis" hidden>
     <div class="kpi"><span class="lbl">Facturado en el año (sin IVA)</span><b class="num" id="kFact"></b></div>
@@ -678,8 +673,7 @@ body[data-view=normas] .fab{display:none}
   <div class="view" data-view="contratos" hidden>
   <div class="listh"><h2>Contratos</h2>
     <div class="acts2">
-      <a class="btn3 sm" href="#clientes" id="cliBtn">Clientes</a>
-      <div class="seg" role="tablist" aria-label="Vista"><button type="button" role="tab" id="vLista" aria-selected="true">Lista</button><button type="button" role="tab" id="vCal" aria-selected="false">Calendario</button></div>
+      <div class="seg" role="tablist" aria-label="Vista"><button type="button" role="tab" id="vLista" aria-selected="true">Lista</button><button type="button" role="tab" id="vCal" aria-selected="false">Calendario</button><a href="#clientes" role="tab" aria-selected="false" id="cliBtn">Clientes</a></div>
     </div>
   </div>
   <div class="gbar" id="cBar">
@@ -743,6 +737,11 @@ body[data-view=normas] .fab{display:none}
     <div class="list" id="vjLista"></div>
     <details class="pasados" id="vjPas"><summary>Viajes ya pasados</summary><div class="list" id="vjPasLista" style="margin-top:12px"></div></details>
   </div>
+  <nav class="dsub" id="dsub" aria-label="Dinero">
+    <a href="#ingresos" data-d="ingresos"><span class="lbl">Ingresos</span><b class="num" id="dIng">—</b></a>
+    <a href="#gastos" data-d="gastos"><span class="lbl">Gastos</span><b class="num" id="dGas">—</b></a>
+    <a href="#hacienda" data-d="hacienda"><span class="lbl">Hacienda</span><b class="num" id="dHac">—</b></a>
+  </nav>
   <div class="view" data-view="ingresos" hidden>
     <div class="listh"><div><h2>Ingresos</h2><p class="sub" style="margin:4px 0 0">Todas tus facturas y nóminas del año en un solo sitio. Salen de tus contratos.</p></div></div>
     <div class="cards" style="margin-bottom:18px">
@@ -750,6 +749,17 @@ body[data-view=normas] .fab{display:none}
       <div class="hc"><span class="lbl">Ya cobrado</span><b class="num" id="iCob" style="color:var(--ok)">0 €</b><span class="sub">Lo que te ha llegado al banco</span></div>
       <div class="hc"><span class="lbl">Pendiente de cobro</span><b class="num" id="iPend">0 €</b><span class="sub" id="iPendN">Conciertos ya hechos sin pagar</span></div>
     </div>
+  <details class="panel yr" style="margin-bottom:18px">
+    <summary><h2 id="aTit" class="h3" style="margin:0;display:inline">Tu año en números</h2> <span class="lbl" id="aSub"></span></summary>
+    <div class="reparto" id="reparto" aria-label="Reparto de lo facturado"></div>
+    <div class="leg"><span><i class="dot" style="background:var(--ok)"></i>Limpio para ti</span><span><i class="dot" style="background:var(--irpf)"></i>Renta (IRPF)</span><span><i class="dot" style="background:var(--iva)"></i>Agencia</span><span><i class="dot" style="background:#FFE45C"></i>Gastos</span></div>
+    <div class="fig" id="figA" role="img" aria-label="Ganancias por mes"><svg id="chartA"></svg></div>
+    <div class="kpis" style="margin:14px 0 0">
+      <div class="kpi"><span class="lbl">Contratos</span><b class="num" id="aN"></b></div>
+      <div class="kpi"><span class="lbl">Caché medio (sin IVA)</span><b class="num" id="aMed"></b></div>
+      <div class="kpi"><span class="lbl">Mejor mes</span><b id="aMejor"></b></div>
+    </div>
+  </details>
     <div class="gbar">
       <label>Ejercicio<select id="iAnio"></select></label>
       <label class="gbus">Buscar<input id="iBus" type="search" placeholder="Concierto, cliente, nº de factura…" /></label>
@@ -779,8 +789,8 @@ body[data-view=normas] .fab{display:none}
     <div class="list" id="gLista"></div>
   </div>
   <div class="view" data-view="clientes" hidden>
-    <p style="margin:0 0 6px"><a href="#contratos" class="back">‹ Contratos</a></p>
-    <div class="listh"><div><h2>Clientes</h2><p class="sub" style="margin:4px 0 0">Guarda sus datos una vez y se rellenan solos en contratos y facturas.</p></div><button class="btn2" id="kNuevo">+ Añadir cliente</button></div>
+    <div class="listh"><h2>Contratos</h2><div class="acts2"><div class="seg" role="tablist" aria-label="Vista"><a href="#contratos" role="tab" aria-selected="false" id="kLis">Lista</a><a href="#contratos" role="tab" aria-selected="false" id="kCal">Calendario</a><a href="#clientes" role="tab" aria-selected="true" aria-current="page">Clientes</a></div></div></div>
+    <div class="listh"><div><h3 class="h3" style="margin:0">Tus clientes</h3><p class="sub" style="margin:4px 0 0">Guarda sus datos una vez y se rellenan solos en contratos y facturas.</p></div><button class="btn2" id="kNuevo">+ Añadir cliente</button></div>
     <div class="gbar" id="kBar" hidden><label class="gbus">Buscar<input id="kBus" type="search" placeholder="Nombre, NIF, email…" /></label></div>
     <div class="list" id="kLista"></div>
   </div>
@@ -1417,6 +1427,7 @@ function render() {
   clientes();
   lista(h.del);
   if (vista === 'cal') calendario();
+  $('#dIng').textContent = $('#iTot').textContent; $('#dGas').textContent = $('#gTot').textContent; $('#dHac').textContent = $('#hTotal').textContent;
 }
 /* Declaración de la renta (modelo 100) del año, estimada. Cifras del IRPF 2025-2026 (LIRPF arts. 19, 20, 30, 32, 63-66, 68, 80 y DA 61.ª).
    Escala: estatal + autonómica supletoria (cada comunidad la cambia algo). Orientativo, no es asesoría fiscal. */
@@ -1717,17 +1728,22 @@ document.addEventListener('keydown', (e: KeyboardEvent) => { if (vista !== 'cal'
 
 /* ---------- pestañas e inicio ---------- */
 const VISTAS = ['inicio', 'carrera', 'contratos', 'clientes', 'viajes', 'ingresos', 'gastos', 'hacienda', 'perfil', 'normas'];
+const DINERO = ['ingresos', 'gastos', 'hacienda'];
 const navH = () => { const t = document.querySelector<HTMLElement>('.tabs'); if (t && getComputedStyle(t).position === 'fixed') document.documentElement.style.setProperty('--navh', t.offsetHeight + 'px'); };
 addEventListener('resize', navH); addEventListener('load', navH);
 function irA() {
   navH();
+  if (location.hash === '#dinero') { let d = 'ingresos'; try { d = localStorage.getItem('tc-dinero') || d; } catch {} location.replace('#' + (DINERO.includes(d) ? d : 'ingresos')); return; }
   const v = VISTAS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'inicio';
   document.querySelectorAll<HTMLElement>('.view').forEach(e => { e.hidden = e.dataset.view !== v; });
   document.body.dataset.view = v;
-  document.querySelectorAll('.tabs a').forEach((a: any) => { if (a.dataset.v === (v === 'normas' ? 'hacienda' : v === 'clientes' ? 'contratos' : v)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  document.querySelectorAll('.tabs a').forEach((a: any) => { if (a.dataset.v === (DINERO.includes(v) || v === 'normas' ? 'dinero' : v === 'clientes' ? 'contratos' : v)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  if (DINERO.includes(v)) { try { localStorage.setItem('tc-dinero', v); } catch {} }
+  document.querySelectorAll('#dsub a').forEach((a: any) => { if (a.dataset.d === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   render();
 }
 window.addEventListener('hashchange', irA);
+$('#kLis').onclick = () => setVista('lista'); $('#kCal').onclick = () => setVista('cal');
 const diasHasta = (f: Date) => Math.round((new Date(f.getFullYear(), f.getMonth(), f.getDate()).getTime() - new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()).getTime()) / 864e5);
 const enDias = (n: number) => n === 0 ? 'hoy' : n === 1 ? 'mañana' : `en ${n} días`;
 const DIAS_PREP = 45; // ventana para avisar de viajes por reservar
