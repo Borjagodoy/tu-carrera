@@ -563,6 +563,29 @@ body[data-view=normas] .fab{display:none}
   .gm > .list { padding: 12px 0 6px; }
   @media (max-width: 600px) { .gbar label { flex: 1 1 45%; } .gbar .gbus { flex-basis: 100%; } .gbar #gPlegar { margin-left: 0; } .gm { margin-left: 6px; } }
   @media (prefers-reduced-motion: reduce) { .gq > summary::before, .gm > summary::before { transition: none; } }
+
+  /* ---- Revisión móvil (dic 2026): toques de 44 px, plegables visibles, filtros recogidos ---- */
+  details.opts > summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+  details.opts > summary::-webkit-details-marker { display: none; }
+  details.opts > summary::before { content: '›'; flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--surf, #F3F4F1); font-size: 16px; line-height: 1; transition: transform .15s; }
+  details.opts[open] > summary::before { transform: rotate(90deg); }
+  .gfil { display: none; }
+  @media (max-width: 700px) {
+    .btn3.sm, .seg button { min-height: 44px; }
+    .lnk, #metasBtn, .listh .lnk { min-height: 44px !important; display: inline-flex; align-items: center; }
+    .gq button, .gm button { min-height: 44px; }
+    .hero2 .hx { flex-wrap: wrap; justify-content: flex-start; row-gap: 6px; }
+    .hero2 .hx .cd { order: -1; }
+    .cards .hc:nth-child(3):last-child { grid-column: auto !important; }
+    .gbar .gfil { display: inline-flex; flex: none; min-height: 46px; align-self: end; }
+    .gbar:not(.abierto) > label:not(.gbus), .gbar:not(.abierto) > button:not(.gfil) { display: none; }
+    .gbar .gbus { flex: 1 1 calc(100% - 150px); }
+    .gbar.abierto > label:not(.gbus) { flex: 1 1 calc(50% - 6px); }
+    .gbar.abierto > button:not(.gfil) { margin-left: 0; }
+    .gbar:not(:has(.gbus)) .gfil { margin-left: 0; }
+  }
+  @media (max-width: 380px) { .tabs a { font-size: 10.5px !important; letter-spacing: -.02em; } }
+  @media (prefers-reduced-motion: reduce) { details.opts > summary::before { transition: none; } }
 </style>
 </head>
 <body data-client={CLIENT}>
@@ -2789,6 +2812,13 @@ else {
     if (email) { $('#loginErr').textContent = 'Entrando…'; try { await G.loginSilencioso(); cargar(); } catch { $('#loginErr').textContent = ''; } }
   }).catch(() => { $('#loginErr').textContent = 'No se pudo cargar el inicio de sesión de Google.'; });
 }
+/* Móvil: los filtros se recogen tras un botón para que lo primero sea la lista */
+document.querySelectorAll<HTMLElement>('.gbar').forEach(bar => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'btn3 sm gfil'; b.setAttribute('aria-expanded', 'false');
+  b.textContent = 'Filtrar';
+  b.onclick = () => { const o = bar.classList.toggle('abierto'); b.setAttribute('aria-expanded', String(o)); b.textContent = o ? 'Ocultar filtros' : 'Filtrar'; };
+  const bus = bar.querySelector('.gbus'); bus ? bus.after(b) : bar.prepend(b);
+});
 </script>
 </body>
 </html>
