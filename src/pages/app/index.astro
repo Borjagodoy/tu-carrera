@@ -167,6 +167,15 @@ button.hc{cursor:pointer}button.hc:hover{transform:translateY(-2px)}button.hc:fo
 .glin .fields [data-k].auto,#form .auto{background-color:#FFF4B0!important}
 .drop b{color:var(--wine2)}
 .calc{align-self:start;position:sticky;top:0}
+@media(min-width:1100px){
+ #dlg{width:min(1240px,95vw);max-height:92vh}
+ #form .form{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 290px;gap:8px 28px}
+ #form .pasos{display:contents}
+ #form .calc{grid-column:3;grid-row:1/span 2;top:0}
+ #form .paso .step{margin-top:6px}
+ #form .foot{position:sticky;bottom:0;background:var(--card);margin:20px calc(-1*clamp(18px,3vw,30px)) 0;padding:14px clamp(18px,3vw,30px);border-top:1px solid var(--line);z-index:2}
+}
+@media(max-width:480px){#form .foot:has(#otro:not([hidden])) #cancelar{display:none}}
 #calcNeto{display:block;font-family:Onest,system-ui,sans-serif;font-size:clamp(34px,5vw,44px);color:var(--ok);line-height:1.1;margin:4px 0}
 .calc details{margin-top:14px;border-top:1px solid #1F232814;padding-top:10px}
 .calc summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--wine2);margin-bottom:8px}
@@ -940,7 +949,8 @@ body[data-view=normas] .fab{display:none}
     <button type="button" class="x" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button>
     <h2 id="dlgTit">Nuevo contrato</h2>
     <div class="form">
-      <div>
+      <div class="pasos">
+        <section class="paso">
         <h4 class="step"><span>1</span>El concierto</h4>
         <div class="fields">
           <label class="full">¿Qué vas a cantar?<input name="titulo" required placeholder="Ej.: Recital La Salerosa" /></label>
@@ -963,6 +973,8 @@ body[data-view=normas] .fab{display:none}
           </details>
           <label class="tg full"><input type="checkbox" name="calendario" /><span class="sw"></span><span><b>Añadirlo a mi calendario</b><small id="calTxt">El concierto y los ensayos aparecerán en tu Google Calendar</small></span></label>
         </div>
+        </section>
+        <section class="paso">
         <h4 class="step"><span>2</span>El dinero</h4>
         <fieldset class="modo full"><legend>¿Cómo te pagan?</legend>
           <label><input type="radio" name="modalidad" value="factura" checked /><span><b>Con factura</b><small>Trabajas como autónoma</small></span></label>
@@ -985,11 +997,15 @@ body[data-view=normas] .fab{display:none}
           </div>
           <label class="tg full"><input type="checkbox" name="cobrado" /><span class="sw"></span><span><b>Ya me han pagado</b><small>Si no, te recordaremos que está pendiente de cobro</small></span></label>
         </div>
+        </section>
+        <section class="paso">
         <h4 class="step"><span>3</span>El viaje</h4>
         <div class="toggles">
           <label class="tg"><input type="checkbox" name="alojamiento" /><span class="sw"></span><span><b>Necesito alojamiento</b><small>Aparecerá en «Viajes» para organizarlo</small></span></label>
           <label class="tg"><input type="checkbox" name="desplazamiento" /><span class="sw"></span><span><b>Necesito desplazamiento</b><small>Tren, avión o coche</small></span></label>
         </div>
+        </section>
+        <section class="paso">
         <h4 class="step"><span>4</span>El contrato en PDF</h4>
         <label class="drop" id="drop"><input name="pdf" type="file" accept="application/pdf" class="sr" /><b id="dropTxt">Toca aquí o arrastra el PDF</b><span class="lbl" id="pdfActual"></span></label>
         <details class="opts solo-fac" id="facPrev" style="margin-top:12px"><summary>¿Ya emitiste la factura de este concierto?</summary>
@@ -999,6 +1015,7 @@ body[data-view=normas] .fab{display:none}
           </div>
         </details>
         <label style="margin-top:12px">Notas (opcional)<textarea name="notas" placeholder="Ensayos, viaje, contacto…"></textarea></label>
+        </section>
       </div>
       <aside class="calc" aria-live="polite">
         <span class="lbl">Te quedan limpios</span>
@@ -1011,6 +1028,7 @@ body[data-view=normas] .fab{display:none}
       <button type="button" class="ghost" id="borrar" hidden>Borrar</button>
       <span style="flex:1"></span>
       <button type="button" class="ghost" id="cancelar">Cancelar</button>
+      <button type="submit" class="ghost" id="otro" title="Guarda este contrato y deja el formulario listo para el siguiente">Guardar y añadir otro</button>
       <button type="submit" class="btn2" id="guardar">Guardar contrato</button>
     </div>
   </form>
@@ -2895,9 +2913,9 @@ async function leeNom(fs: HTMLElement, f: File) {
 }
 F.elements.importe.addEventListener('input', (e: Event) => { if (e.isTrusted) delete (F.elements.importe as HTMLInputElement).dataset.auto; });
 $('#nomAdd').onclick = () => { const fs = nuevaNom(); (fs.querySelector('[data-n=fecha]') as HTMLInputElement).focus(); };
-function abrir(c: any = null) {
+function abrir(c: any = null, base: any = null) {
   F.reset(); editId = c ? c.id : null; tocadosC.clear(); ocrC++; F.querySelectorAll('.auto').forEach(x => x.classList.remove('auto'));
-  const a = state.ajustes, d = c || { fecha: hoyStr, agenciaPct: a.agenciaPct, ivaPct: a.ivaPct, retencionPct: a.retencionPct };
+  const a = state.ajustes, d = c || { fecha: hoyStr, agenciaPct: a.agenciaPct, ivaPct: a.ivaPct, retencionPct: a.retencionPct, ...(base || {}) };
   F.elements.alojamiento.checked = d.alojamiento === 'si'; F.elements.desplazamiento.checked = d.desplazamiento === 'si'; F.elements.cobrado.checked = d.cobrado === 'si'; F.elements.debut.checked = d.debut === 'si';
   F.elements.calendario.checked = c ? c.calendario === 'si' : localStorage.getItem('tc-calendario') === 'si';
   ($('#ensOpt') as HTMLDetailsElement).open = !!d.ensayoIni;
@@ -2909,7 +2927,7 @@ function abrir(c: any = null) {
   delete (F.elements.importe as HTMLInputElement).dataset.auto;
   NL.replaceChildren(); let ns0: any = d.nominas; if (typeof ns0 === 'string') { try { ns0 = JSON.parse(ns0); } catch { ns0 = []; } } (Array.isArray(ns0) ? ns0 : []).forEach((n: any) => nuevaNom(n)); numeraN();
   $('#dlgTit').textContent = c ? 'Editar contrato' : 'Nuevo contrato';
-  $('#borrar').hidden = !c;
+  $('#borrar').hidden = !c; $('#otro').hidden = !!c;
   $('#pdfActual').textContent = c && c.pdfUrl ? 'Sube otro solo si quieres cambiarlo.' : 'Se guarda solo en tu Drive, ordenado por año.';
   adjunto($('#drop'), c?.pdfUrl, `Contrato guardado: ${c?.titulo || ''}`);
   adjunto($('#facDrop'), c && !esNom(c) ? (facLocal[c.id] || c.facUrl) : '', c?.facNum && c.facNum !== 'Subida' ? `Factura ${c.facNum}` : 'Factura guardada');
@@ -2930,6 +2948,7 @@ function abrir(c: any = null) {
 F.addEventListener('submit', async (e: Event) => {
   e.preventDefault();
   if (!F.reportValidity()) return;
+  const otro = (e as SubmitEvent).submitter?.id === 'otro' && !editId;
   const v: any = vals(); delete v.pdf; delete v.facFile; v.id = editId || undefined;
   try { localStorage.setItem('tc-calendario', v.calendario); } catch {}
   // El permiso del calendario se pide ya, dentro del clic, porque Google abre una ventana.
@@ -2946,7 +2965,10 @@ F.addEventListener('submit', async (e: Event) => {
   if (!prevC || normC(prevC.cliente) !== normC(v.cliente)) { const kc = buscaCliente(v.cliente); v.clienteNif = kc?.nif || ''; v.clienteDir = kc?.dir || ''; v.clienteEmail = kc?.email || ''; }
   v.fechaCobro = v.cobrado === 'si' ? (prevC?.fechaCobro || hoyStr) : '';
   const file: File | undefined = F.elements.pdf.files[0];
-  const btn = $('#guardar'); btn.disabled = true; btn.textContent = file || facFile ? 'Subiendo…' : 'Guardando…';
+  const btn = $(otro ? '#otro' : '#guardar'), btnTxt = btn.textContent; $('#guardar').disabled = $('#otro').disabled = true; btn.textContent = file || facFile ? 'Subiendo…' : 'Guardando…';
+  // «Guardar y añadir otro»: se conserva quién contrata, dónde y cómo te pagan.
+  const sigue = otro ? { cliente: v.cliente, ciudad: v.ciudad, modalidad: v.modalidad, agenciaPct: v.agenciaPct, retencionPct: v.retencionPct, ...(v.modalidad === 'nomina' ? { ssPct: v.ssPct } : { ivaPct: v.ivaPct }) } : null;
+  const siguiente = (msg: string) => { abrir(null, sigue); toast(msg + '. Ya puedes añadir el siguiente'); setTimeout(() => F.elements.titulo.focus(), 50); };
   try {
     if (DEMO) {
       const prev = state.contratos.find((c: any) => c.id === editId);
@@ -2960,13 +2982,14 @@ F.addEventListener('submit', async (e: Event) => {
         catch (ec: any) { v.calIds = prevC?.calIds || ''; avisoCal = calError(ec.message); }
       }
       setData(await api('saveContract', { contrato: { ...(prevC || {}), ...v }, file: file || null, facFile: facFile || null, nomFiles }));
-      if (avisoCal) { $('#dlg').close(); toast('Contrato guardado. ' + avisoCal); $('#anio').value = String(v.fecha).slice(0, 4); render(); return; }
+      if (avisoCal) { if (sigue) { $('#anio').value = String(v.fecha).slice(0, 4); render(); siguiente('Contrato guardado. ' + avisoCal); return; } $('#dlg').close(); toast('Contrato guardado. ' + avisoCal); $('#anio').value = String(v.fecha).slice(0, 4); render(); return; }
     }
     $('#anio').value = String(v.fecha).slice(0, 4); render();
     if (DEMO && v.calendario === 'si') descargaIcs([{ ...v, id: editId || 'nuevo' }], 'concierto.ics');
+    if (sigue) { siguiente(v.calendario === 'si' && !DEMO ? 'Contrato guardado y añadido a tu calendario' : 'Contrato guardado'); return; }
     $('#dlg').close(); toast(v.calendario === 'si' ? (DEMO ? 'Contrato guardado. Abre el archivo descargado para pasarlo a tu calendario' : 'Contrato guardado y añadido a tu calendario') : 'Contrato guardado');
   } catch (err: any) { toast('No se pudo guardar: ' + err.message); }
-  finally { btn.disabled = false; btn.textContent = 'Guardar contrato'; }
+  finally { $('#guardar').disabled = $('#otro').disabled = false; btn.textContent = btnTxt; }
 });
 $('#cancelar').onclick = () => $('#dlg').close();
 let borrarArmado = false;
