@@ -58,7 +58,7 @@ export const GRUPOS: Grupo[] = [
       {
         titulo: 'Con factura trabajas como autónoma',
         texto: 'Si cobras emitiendo factura, eres trabajadora autónoma: te das de alta en Hacienda y en la Seguridad Social (RETA), y pagas tu cuota según lo que ganas.',
-        hacer: 'Antes de aceptar un bolo, pregunta si te contratan con nómina o con factura: cambia el IVA, la retención y quién paga la Seguridad Social.',
+        hacer: 'Antes de aceptar un contrato, pregunta si te contratan con nómina o con factura: cambia el IVA, la retención y quién paga la Seguridad Social.',
         caso: 'factura',
         norma: 'Ley 20/2007, del Estatuto del trabajo autónomo',
         url: `${BOE}/l/2007/07/11/20/con`,
