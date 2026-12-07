@@ -1,10 +1,268 @@
 [
-  { "id": "ovi-1", "nombre": "Piso del Campoamor", "tipo": "Piso entero", "ciudad": "Oviedo", "zona": "Centro", "cerca": "5 min andando del Teatro Campoamor", "precio": 70, "ventajas": ["Se puede cantar", "Piano vertical", "Silencioso"], "recomiendan": 4, "cita": "Pude calentar la voz por la mañana sin molestar a nadie.", "quien": "Soprano, 2025", "contacto": "", "ejemplo": true },
-  { "id": "ovi-2", "nombre": "Casa de Pilar", "tipo": "Habitación en casa", "ciudad": "Oviedo", "zona": "El Antiguo", "cerca": "10 min andando del Auditorio", "precio": 45, "ventajas": ["Desayuno", "Silencioso"], "recomiendan": 2, "cita": "La dueña es melómana y entiende los horarios de ensayo.", "quien": "Barítono, 2024", "contacto": "", "ejemplo": true },
-  { "id": "mad-1", "nombre": "Estudio Ópera", "tipo": "Estudio", "ciudad": "Madrid", "zona": "Ópera", "cerca": "3 min andando del Teatro Real", "precio": 95, "ventajas": ["Se puede cantar", "Cocina", "Lavadora"], "recomiendan": 6, "cita": "Ideal para producciones largas: tiene lavadora y cocina.", "quien": "Mezzosoprano, 2025", "contacto": "", "ejemplo": true },
-  { "id": "bcn-1", "nombre": "Pis de la Rambla", "tipo": "Piso entero", "ciudad": "Barcelona", "zona": "El Raval", "cerca": "4 min andando del Liceu", "precio": 85, "ventajas": ["Piano digital", "Insonorizado"], "recomiendan": 3, "cita": "Ventanas dobles: ni se oye la calle ni te oyen a ti.", "quien": "Tenor, 2025", "contacto": "", "ejemplo": true },
-  { "id": "bil-1", "nombre": "Apartamento Ría", "tipo": "Piso entero", "ciudad": "Bilbao", "zona": "Abandoibarra", "cerca": "8 min andando del Euskalduna", "precio": 80, "ventajas": ["Se puede cantar", "Cocina"], "recomiendan": 2, "cita": "Muy cerca del Euskalduna y con supermercado al lado.", "quien": "Bajo, 2024", "contacto": "", "ejemplo": true },
-  { "id": "sev-1", "nombre": "Casa del Arenal", "tipo": "Habitación en casa", "ciudad": "Sevilla", "zona": "El Arenal", "cerca": "5 min andando del Maestranza", "precio": 50, "ventajas": ["Aire acondicionado", "Silencioso"], "recomiendan": 3, "cita": "Fresca en verano, que en Sevilla se agradece para la voz.", "quien": "Soprano, 2024", "contacto": "", "ejemplo": true },
-  { "id": "vlc-1", "nombre": "Piso Ciutat de les Arts", "tipo": "Piso entero", "ciudad": "Valencia", "zona": "Ciutat de les Arts", "cerca": "10 min andando de Les Arts", "precio": 75, "ventajas": ["Piano vertical", "Cocina", "Lavadora"], "recomiendan": 5, "cita": "Lo comparten varios del coro cada temporada.", "quien": "Contralto, 2025", "contacto": "", "ejemplo": true },
-  { "id": "stu-1", "nombre": "Wohnung am Schlossgarten", "tipo": "Piso entero", "ciudad": "Stuttgart", "zona": "Mitte", "cerca": "7 min andando de la Staatsoper", "precio": 90, "ventajas": ["Se puede cantar", "Lavadora"], "recomiendan": 2, "cita": "El casero habla español y deja cantar hasta las 21:00.", "quien": "Soprano, 2025", "contacto": "", "ejemplo": true }
+ {
+  "id": "ovi-1",
+  "nombre": "Piso del Campoamor",
+  "tipo": "Piso entero",
+  "ciudad": "Oviedo",
+  "zona": "Centro",
+  "precio": 70,
+  "ventajas": [
+   "Se puede cantar",
+   "Piano vertical",
+   "Silencioso"
+  ],
+  "recomiendan": 4,
+  "contacto": "",
+  "ejemplo": true,
+  "teatro": "Teatro Campoamor",
+  "minutos": 5,
+  "canto": "Sí, sin horario",
+  "piano": "Vertical, afinado en 2026",
+  "ruido": "Ventanas dobles",
+  "cocina": "Completa",
+  "anfitrion": "Marcos",
+  "op": [
+   {
+    "t": "Pude calentar la voz por la mañana sin molestar a nadie.",
+    "q": "Soprano, 2025"
+   },
+   {
+    "t": "El piano está bien para repasar.",
+    "q": "Tenor, 2025"
+   }
+  ]
+ },
+ {
+  "id": "ovi-2",
+  "nombre": "Casa de Pilar",
+  "tipo": "Habitación en casa",
+  "ciudad": "Oviedo",
+  "zona": "El Antiguo",
+  "precio": 45,
+  "ventajas": [
+   "Desayuno",
+   "Silencioso"
+  ],
+  "recomiendan": 2,
+  "contacto": "",
+  "ejemplo": true,
+  "teatro": "Auditorio Príncipe Felipe",
+  "minutos": 10,
+  "canto": "Sí, de 10:00 a 20:00",
+  "piano": "No",
+  "ruido": "Calle peatonal",
+  "cocina": "Compartida",
+  "anfitrion": "Pilar",
+  "op": [
+   {
+    "t": "La dueña es melómana y entiende los horarios de ensayo.",
+    "q": "Barítono, 2024"
+   },
+   {
+    "t": "Pude vocalizar por la mañana sin problema.",
+    "q": "Mezzosoprano, 2024"
+   }
+  ]
+ },
+ {
+  "id": "mad-1",
+  "nombre": "Estudio Ópera",
+  "tipo": "Estudio",
+  "ciudad": "Madrid",
+  "zona": "Ópera",
+  "precio": 95,
+  "ventajas": [
+   "Se puede cantar",
+   "Cocina",
+   "Lavadora"
+  ],
+  "recomiendan": 6,
+  "contacto": "",
+  "ejemplo": true,
+  "teatro": "Teatro Real",
+  "minutos": 3,
+  "canto": "Sí, hasta las 21:00",
+  "piano": "No",
+  "ruido": "Patio interior",
+  "cocina": "Completa",
+  "anfitrion": "Elena",
+  "op": [
+   {
+    "t": "Ideal para producciones largas: tiene lavadora y cocina.",
+    "q": "Mezzosoprano, 2025"
+   }
+  ]
+ },
+ {
+  "id": "bcn-1",
+  "nombre": "Pis de la Rambla",
+  "tipo": "Piso entero",
+  "ciudad": "Barcelona",
+  "zona": "El Raval",
+  "precio": 85,
+  "ventajas": [
+   "Piano digital",
+   "Insonorizado"
+  ],
+  "recomiendan": 3,
+  "contacto": "",
+  "ejemplo": true,
+  "teatro": "Gran Teatre del Liceu",
+  "minutos": 4,
+  "canto": "Sí, insonorizado",
+  "piano": "Digital",
+  "ruido": "Ventanas dobles",
+  "cocina": "Pequeña",
+  "anfitrion": "Jordi",
+  "op": [
+   {
+    "t": "Ventanas dobles: ni se oye la calle ni te oyen a ti.",
+    "q": "Tenor, 2025"
+   }
+  ]
+ },
+ {
+  "id": "bil-1",
+  "nombre": "Apartamento Ría",
+  "tipo": "Piso entero",
+  "ciudad": "Bilbao",
+  "zona": "Abandoibarra",
+  "precio": 80,
+  "ventajas": [
+   "Se puede cantar",
+   "Cocina"
+  ],
+  "recomiendan": 2,
+  "contacto": "",
+  "ejemplo": true,
+  "teatro": "Palacio Euskalduna",
+  "minutos": 8,
+  "canto": "Sí, hasta las 20:00",
+  "piano": "No",
+  "ruido": "Tranquilo",
+  "cocina": "Completa",
+  "anfitrion": "Ane",
+  "op": [
+   {
+    "t": "Muy cerca del Euskalduna y con supermercado al lado.",
+    "q": "Bajo, 2024"
+   }
+  ]
+ },
+ {
+  "id": "sev-1",
+  "nombre": "Casa del Arenal",
+  "tipo": "Habitación en casa",
+  "ciudad": "Sevilla",
+  "zona": "El Arenal",
+  "precio": 50,
+  "ventajas": [
+   "Aire acondicionado",
+   "Silencioso"
+  ],
+  "recomiendan": 3,
+  "contacto": "",
+  "ejemplo": true,
+  "teatro": "Teatro de la Maestranza",
+  "minutos": 5,
+  "canto": "Mejor no",
+  "piano": "No",
+  "ruido": "Muy tranquilo",
+  "cocina": "Compartida",
+  "anfitrion": "Rocío",
+  "op": [
+   {
+    "t": "Fresca en verano, que en Sevilla se agradece para la voz.",
+    "q": "Soprano, 2024"
+   }
+  ]
+ },
+ {
+  "id": "vlc-1",
+  "nombre": "Piso Ciutat de les Arts",
+  "tipo": "Piso entero",
+  "ciudad": "Valencia",
+  "zona": "Ciutat de les Arts",
+  "precio": 75,
+  "ventajas": [
+   "Piano vertical",
+   "Cocina",
+   "Lavadora"
+  ],
+  "recomiendan": 5,
+  "contacto": "",
+  "ejemplo": true,
+  "teatro": "Palau de les Arts",
+  "minutos": 10,
+  "canto": "Sí, sin horario",
+  "piano": "Vertical",
+  "ruido": "Tranquilo",
+  "cocina": "Completa",
+  "anfitrion": "Vicent",
+  "op": [
+   {
+    "t": "Lo comparten varios del coro cada temporada.",
+    "q": "Contralto, 2025"
+   },
+   {
+    "t": "Cabemos tres del coro con habitación propia.",
+    "q": "Tenor, 2025"
+   }
+  ]
+ },
+ {
+  "id": "stu-1",
+  "nombre": "Wohnung am Schlossgarten",
+  "tipo": "Piso entero",
+  "ciudad": "Stuttgart",
+  "zona": "Mitte",
+  "precio": 90,
+  "ventajas": [
+   "Se puede cantar",
+   "Lavadora"
+  ],
+  "recomiendan": 2,
+  "contacto": "",
+  "ejemplo": true,
+  "teatro": "Staatsoper Stuttgart",
+  "minutos": 7,
+  "canto": "Sí, hasta las 21:00",
+  "piano": "No",
+  "ruido": "Tranquilo",
+  "cocina": "Completa",
+  "anfitrion": "Klaus",
+  "op": [
+   {
+    "t": "El casero habla español y deja cantar hasta las 21:00.",
+    "q": "Soprano, 2025"
+   }
+  ]
+ },
+ {
+  "id": "ovi-3",
+  "nombre": "Estudio Uría",
+  "tipo": "Estudio",
+  "ciudad": "Oviedo",
+  "zona": "Uría",
+  "teatro": "Teatro Campoamor",
+  "minutos": 9,
+  "precio": 58,
+  "ventajas": [
+   "Silencioso"
+  ],
+  "recomiendan": 2,
+  "canto": "Mejor no",
+  "piano": "No",
+  "ruido": "Patio interior",
+  "cocina": "Pequeña",
+  "anfitrion": "Inmobiliaria local",
+  "op": [
+   {
+    "t": "Muy silencioso para dormir antes del estreno.",
+    "q": "Bajo, 2024"
+   }
+  ],
+  "contacto": "",
+  "ejemplo": true
+ }
 ]

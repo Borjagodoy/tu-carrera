@@ -181,6 +181,14 @@ legend{font-family:Onest,system-ui,sans-serif;font-weight:600;font-size:20px;pad
 .vjb{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
 .vjb .hci{margin:0;width:40px;height:40px;flex:none}
 .vjb b{display:block}
+.opts{display:grid;gap:8px}
+.opts .tg:has(input:checked){border-color:var(--ink);background:var(--surf)}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pills label{display:inline-flex;margin:0;cursor:pointer}
+.pills input{position:absolute;opacity:0;pointer-events:none}
+.pills span{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1.5px solid var(--line);border-radius:999px;font-size:14px;font-weight:500}
+.pills input:checked+span{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pills input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
 .btn3.alrec{margin:4px 0 10px;white-space:normal;text-align:center;max-width:100%;height:auto;padding-block:6px}
 .vjb>div{min-width:0}
 .vjb .alrec{margin:8px 0 0}
@@ -993,6 +1001,32 @@ body[data-view=normas] .fab{display:none}
     <label>Neto que te ingresan<span class="eur"><input data-n="neto" type="number" min="0" step="0.01" inputmode="decimal" /></span></label>
     <label class="drop full ndrop"><input type="file" accept="application/pdf,image/jpeg,image/png" class="sr" /><b class="ndt">Arrastra aquí la nómina o toca para elegirla</b><span class="lbl nfa">Se guarda en tu carpeta de nóminas del año.</span></label>
   </div></fieldset></template>
+<dialog id="dlgRec">
+  <form class="dlg" id="formRec" method="dialog">
+    <button type="button" class="x" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button>
+    <h2 id="recTit">¿Qué tal el alojamiento?</h2>
+    <p class="sub" id="recSub" style="margin:-8px 0 14px"></p>
+    <p style="margin:0 0 8px;font-weight:600">¿Lo recomendarías a otro artista?</p>
+    <div class="opts">
+      <label class="tg"><input type="radio" name="recomienda" value="si" /><span><b>Sí, lo recomiendo</b></span></label>
+      <label class="tg"><input type="radio" name="recomienda" value="no" /><span><b>No lo recomendaría</b></span></label>
+    </div>
+    <div id="recMas" hidden>
+      <p style="margin:16px 0 8px;font-weight:600">¿Qué tenía?</p>
+      <div class="pills">
+        <label><input type="checkbox" name="tiene" value="Se puede cantar" checked /><span>Se podía cantar</span></label>
+        <label><input type="checkbox" name="tiene" value="Piano" /><span>Piano</span></label>
+        <label><input type="checkbox" name="tiene" value="Silencioso" /><span>Silencioso</span></label>
+        <label><input type="checkbox" name="tiene" value="Cerca del teatro" /><span>Cerca del teatro</span></label>
+        <label><input type="checkbox" name="tiene" value="Cocina" /><span>Cocina</span></label>
+      </div>
+      <label style="margin-top:14px">Una frase para el siguiente (opcional)<textarea name="frase" placeholder="Ej.: la dueña entiende los horarios de ensayo"></textarea></label>
+      <label style="margin-top:10px">Tu cuerda (opcional)<input name="cuerda" placeholder="Soprano, tenor, pianista…" /></label>
+      <p class="note">Saldrá con tu cuerda y el año, nunca con tu nombre. Lo revisamos antes de publicarlo.</p>
+    </div>
+    <div class="foot"><span style="flex:1"></span><button type="button" class="ghost" id="recNo">Ahora no</button><button type="submit" class="btn2" id="recEnv" hidden>Enviar</button></div>
+  </form>
+</dialog>
 <dialog id="dlgV">
   <form class="dlg" id="formV" method="dialog">
     <button type="button" class="x" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button>
@@ -1001,7 +1035,7 @@ body[data-view=normas] .fab{display:none}
     <div class="form2">
       <fieldset id="fsAloj"><legend>Alojamiento</legend>
         <div class="seg seg2" data-name="alojEstado"><button type="button" data-v="pendiente">Por reservar</button><button type="button" data-v="reservado">Reservado</button></div>
-        <a class="btn3 sm alrec" id="vAlojRec" href="/alojamientos" target="_blank" rel="noopener">Ver casas recomendadas por otros artistas</a>
+        <a class="btn3 sm alrec" id="vAlojRec" href="/alojamientos">Ver casas recomendadas por otros artistas</a>
         <div class="fields">
           <label class="full">Hotel o casa<input name="hotel" placeholder="Nombre del alojamiento" /></label>
           <label class="full">Dirección<input name="direccion" /></label>
@@ -1126,7 +1160,7 @@ const $ = (s: string) => document.querySelector(s) as any;
 import * as G from '../../lib/google';
 import { crearFactura, siguienteNumero, COLORES_FACTURA, colorClaro } from '../../lib/factura';
 import JSZip from 'jszip';
-import { urlAloj } from '../../lib/alojamientos';
+import { urlAloj, urlRecomendar } from '../../lib/alojamientos';
 const CLIENT = document.body.dataset.client || '';
 const DEMO = !CLIENT;
 const eur = (n: number) => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: n % 1 ? 2 : 0 }).format(n || 0);
@@ -1238,7 +1272,7 @@ const MUESTRA = [
   { id: 'd5', titulo: 'Gala lírica de invierno', ciudad: 'Oviedo', alojamiento: 'si', desplazamiento: 'si', cliente: 'Auditorio de ejemplo', fecha: `${hoy.getFullYear()}-12-16`, fechaConcierto: `${hoy.getFullYear()}-12-16`, importe: 2500, agenciaPct: 12, ivaPct: 0, retencionPct: 0, notas: '' },
   { id: 'd4', titulo: 'Concierto de Navidad', ciudad: 'Badajoz', tipo: 'Concierto con orquesta', cliente: 'Ayuntamiento de ejemplo', fecha: `${hoy.getFullYear()}-12-15`, fechaConcierto: `${hoy.getFullYear()}-12-13`, importe: 1800, agenciaPct: 10, ivaPct: 10, retencionPct: 15, notas: '' },
 ];
-function demoLoad() { try { const s = JSON.parse(localStorage.getItem('mar-demo5') || 'null'); if (s) return s; } catch {} return { contratos: MUESTRA, viajes: [], gastos: [
+function demoLoad() { try { const s = JSON.parse(localStorage.getItem('mar-demo5') || 'null'); if (s) return s; } catch {} return { contratos: MUESTRA, viajes: [{ contratoId: 'd3', alojEstado: 'reservado', hotel: 'Wohnung am Schlossgarten', direccion: 'Mitte, Stuttgart', entrada: `${hoy.getFullYear()}-09-04`, salida: `${hoy.getFullYear()}-09-06`, alojPrecio: '180', alojPaga: 'organizador' }], gastos: [
   { id: 'g1', fecha: `${hoy.getFullYear()}-03-10`, concepto: 'Clases con repertorista', categoria: 'clases', base: 400, ivaPct: 21, deduciblePct: 100, contratoId: '', notas: '' },
   { id: 'g2', fecha: `${hoy.getFullYear()}-10-02`, concepto: 'Vestido para recital', categoria: 'vestuario', base: 250, ivaPct: 21, deduciblePct: 100, contratoId: '', notas: '' }
 ], ajustes: { ...AJ_DEF, metaConciertos: 8, metaIngresos: 20000, metaDebuts: 2 } }; }
@@ -1286,7 +1320,19 @@ function setData(d: any) {
   state = { viajes: [], gastos: [], ...d, ajustes: { ...AJ_DEF, ...(d.ajustes || {}) } };
   if (d.carpetaUrl && /^https:\/\//.test(d.carpetaUrl)) { $('#driveBtn').href = d.carpetaUrl; $('#driveBtn').hidden = false; }
   if (d.hojaUrl && /^https:\/\//.test(d.hojaUrl)) { $('#hojaBtn').href = d.hojaUrl; $('#hojaBtn').hidden = false; }
-  irA();
+  irA(); alojElegido();
+}
+/** Vuelta desde /alojamientos con «Ya lo reservé»: abre el viaje con la casa ya puesta. */
+function alojElegido() {
+  const q = new URLSearchParams(location.search), id = q.get('c'), nom = q.get('aloj');
+  if (!id || !nom) return;
+  history.replaceState(null, '', location.pathname + location.hash);
+  const c = state.contratos.find((x: any) => x.id === id); if (!c) return;
+  abrirViaje(c);
+  FV.elements.hotel.value = nom; FV.elements.direccion.value = q.get('dir') || FV.elements.direccion.value;
+  if (q.get('precio')) FV.elements.alojPrecio.value = q.get('precio');
+  setSeg('alojEstado', 'reservado');
+  toast('Revisa los datos y pulsa «Guardar viaje»');
 }
 
 /* ---------- pintar ---------- */
@@ -1717,6 +1763,7 @@ function inicio() {
     else if (!c.facNum) tareas.push({ ic: IC.doc, txt: 'Enviar la factura', sub: `${c.titulo} · cantaste hace ${-n} días`, urg: n, cls: '', acc: 'Crear factura', fn: () => abrirFactura(c) });
     else tareas.push({ ic: IC.euro, txt: `Cobrar ${eur0(calc(c, state.ajustes).ingreso)}`, sub: `${c.titulo} · factura ${c.facNum}`, urg: n, cls: n < -60 ? 'hot' : '', acc: 'Ya me han pagado', fn: () => marcarCobrado(c) });
   });
+  porRecomendar(45).forEach((c: any) => tareas.push({ ic: IC.aloj, txt: `¿Qué tal en ${viajeDe(c.id).hotel}?`, sub: `${c.titulo} · recomiéndalo a otros artistas`, urg: 40, cls: '', acc: 'Opinar', fn: () => abrirRec(c) }));
   const yA = hoy.getFullYear(), qi = trim(hoyStr);
   const cand = [...hacienda(yA - 1).res, ...hacienda(yA).res].find((r: any) => diasHasta(r.plazo.fecha) >= 0 && r.total > 0);
   if (cand && diasHasta(cand.plazo.fecha) <= 30) tareas.push({ ic: IC.bank, txt: `Pagar a Hacienda ${eur0(cand.total)}`, sub: `IVA e IRPF del trimestre · hasta el ${cand.plazo.corto}`, urg: diasHasta(cand.plazo.fecha), cls: diasHasta(cand.plazo.fecha) <= 7 ? 'hot' : '', acc: 'Ver', fn: () => { location.hash = 'hacienda'; } });
@@ -1761,6 +1808,13 @@ $('#fab').onclick = () => abrir();
 const ICV = { aloj: '<svg class="ic" viewBox="0 0 24 24"><path d="M3 18v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7M3 14h18M7 9V6h10v3"/></svg>', trans: '<svg class="ic" viewBox="0 0 24 24"><path d="M5 17h14l-1-8H6zM8 17v3M16 17v3M6 9l2-5h8l2 5"/></svg>' };
 const fCorta = (f: string) => { if (!f) return ''; const d = new Date(f.length > 10 ? f : f + 'T12:00:00'); return isNaN(+d) ? '' : d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }) + (f.length > 10 ? ' ' + d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) : ''); };
 const viajeDe = (id: string) => (state.viajes || []).find((v: any) => v.contratoId === id) || { contratoId: id };
+/** Noches del viaje (o la víspera y el día del concierto) para el listado de alojamientos. */
+function nochesViaje(c: any) {
+  const v = viajeDe(c.id); if (v.entrada && v.salida) return { c: c.id, entrada: v.entrada, salida: v.salida };
+  if (!dCon(c)) return { c: c.id };
+  const d = new Date(dCon(c) + 'T12:00:00'); d.setDate(d.getDate() - 1); const e = ymd(d); d.setDate(d.getDate() + 2);
+  return { c: c.id, entrada: e, salida: ymd(d) };
+}
 function viajes() {
   const con = state.contratos.filter((c: any) => c.alojamiento === 'si' || c.desplazamiento === 'si').sort((a: any, b: any) => dCon(a).localeCompare(dCon(b)));
   const fut = con.filter((c: any) => dCon(c) >= hoyStr), pas = con.filter((c: any) => dCon(c) < hoyStr).reverse();
@@ -1768,6 +1822,8 @@ function viajes() {
   $('#vjSub').textContent = !fut.length ? 'No tienes viajes próximos. Marca «Necesito alojamiento» o «desplazamiento» en un contrato y aparecerá aquí.' : pend ? `Te quedan ${pend} cosa${pend > 1 ? 's' : ''} por reservar.` : 'Todo reservado. ¡Buen viaje!';
   pintaViajes($('#vjLista'), fut); pintaViajes($('#vjPasLista'), pas);
   $('#vjPas').hidden = !pas.length;
+  const nr = porRecomendar(3650).length;
+  $('#vjPas summary').textContent = nr ? `Viajes ya pasados · ¿recomiendas ${nr > 1 ? 'alguno de tus ' + nr + ' alojamientos' : 'tu alojamiento'}?` : 'Viajes ya pasados';
 }
 function pintaViajes(L: HTMLElement, lista: any[]) {
   L.replaceChildren();
@@ -1791,7 +1847,7 @@ function pintaViajes(L: HTMLElement, lista: any[]) {
       det.textContent = tipo === 'aloj' ? [v.hotel, v.entrada && `${fCorta(v.entrada)} – ${fCorta(v.salida)}`, v.alojLocalizador && `Reserva ${v.alojLocalizador}`].filter(Boolean).join(', ') || 'Aún sin datos'
         : [({ tren: 'Tren', avion: 'Avión', coche: 'Coche', bus: 'Autobús', otro: 'Otro' } as any)[v.transTipo] || '', v.ida && `Ida ${fCorta(v.ida)}`, v.vuelta && `Vuelta ${fCorta(v.vuelta)}`, v.transLocalizador && `Loc. ${v.transLocalizador}`].filter(Boolean).join(', ') || 'Aún sin datos';
       t.append(tt, det);
-      if (tipo === 'aloj' && !ok && dCon(c) >= hoyStr) { const a = document.createElement('a'); a.className = 'btn3 sm alrec'; a.href = urlAloj(c.ciudad); a.target = '_blank'; a.rel = 'noopener'; a.textContent = c.ciudad ? `Casas recomendadas en ${String(c.ciudad).split(',')[0]}` : 'Casas recomendadas por artistas'; t.append(a); }
+      if (tipo === 'aloj' && !ok && dCon(c) >= hoyStr) { const a = document.createElement('a'); a.className = 'btn3 sm alrec'; a.href = urlAloj(c.ciudad, nochesViaje(c)); a.textContent = c.ciudad ? `Casas recomendadas en ${String(c.ciudad).split(',')[0]}` : 'Casas recomendadas por artistas'; t.append(a); }
       b.append(i, t); row.append(b);
     };
     bloque('aloj', c.alojamiento === 'si'); bloque('trans', c.desplazamiento === 'si');
@@ -1799,6 +1855,7 @@ function pintaViajes(L: HTMLElement, lista: any[]) {
     const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn2'; btn.textContent = 'Organizar viaje'; btn.onclick = () => abrirViaje(c);
     const sh = document.createElement('button'); sh.type = 'button'; sh.className = 'ghost'; sh.textContent = 'Compartir hoja de ruta'; sh.onclick = () => compartirRuta(c);
     bx.append(btn, sh);
+    if (dCon(c) < hoyStr && c.alojamiento === 'si' && v.hotel && !recoHecha(c.id)) { const r = document.createElement('button'); r.type = 'button'; r.className = 'ghost'; r.textContent = 'Recomendar el alojamiento'; r.onclick = () => abrirRec(c); bx.append(r); }
     el.append(hd, row, bx); L.append(el);
   });
 }
@@ -1811,13 +1868,44 @@ function abrirViaje(c: any) {
   G_CAB_VIAJE.forEach(k => { if (FV.elements[k] && v[k] !== undefined && v[k] !== '') FV.elements[k].value = v[k]; });
   if (!v.entrada && dCon(c)) { const d = new Date(dCon(c) + 'T12:00:00'); d.setDate(d.getDate() - 1); FV.elements.entrada.value = ymd(d); d.setDate(d.getDate() + 2); FV.elements.salida.value = ymd(d); }
   setSeg('alojEstado', v.alojEstado || 'pendiente'); setSeg('transEstado', v.transEstado || 'pendiente');
-  const rec = $('#vAlojRec') as HTMLAnchorElement; rec.href = urlAloj(c.ciudad); rec.textContent = c.ciudad ? `Ver casas recomendadas por otros artistas en ${String(c.ciudad).split(',')[0]}` : 'Ver casas recomendadas por otros artistas';
+  const rec = $('#vAlojRec') as HTMLAnchorElement; rec.href = urlAloj(c.ciudad, nochesViaje(c)); rec.textContent = c.ciudad ? `Ver casas recomendadas por otros artistas en ${String(c.ciudad).split(',')[0]}` : 'Ver casas recomendadas por otros artistas';
   $('#fsAloj').hidden = c.alojamiento !== 'si'; $('#fsTrans').hidden = c.desplazamiento !== 'si';
   $('#vGastoNota').textContent = 'Si lo pagas tú, guárdalo también en «Gastos» con su factura: así cuenta para Hacienda.';
   $('#dlgV').showModal();
 }
 const G_CAB_VIAJE = ['hotel', 'direccion', 'entrada', 'salida', 'alojLocalizador', 'alojPrecio', 'alojPaga', 'transTipo', 'ida', 'vuelta', 'transLocalizador', 'transPrecio', 'transPaga', 'notas'];
 $('#vCancel').onclick = () => $('#dlgV').close();
+
+/* ---------- recomendar alojamiento ---------- */
+const RECO_K = 'tc-recos';
+const recos = (): string[] => { try { return JSON.parse(localStorage.getItem(RECO_K) || '[]'); } catch { return []; } };
+const recoHecha = (id: string) => recos().includes(id);
+const marcaReco = (id: string) => { try { localStorage.setItem(RECO_K, JSON.stringify([...new Set([...recos(), id])])); } catch {} };
+/** Conciertos pasados (hace como mucho `dias`) con alojamiento guardado y sin opinión todavía. */
+const porRecomendar = (dias: number) => state.contratos.filter((c: any) => c.alojamiento === 'si' && dCon(c) < hoyStr && diasHasta(new Date(dCon(c) + 'T12:00:00')) >= -dias && viajeDe(c.id).hotel && !recoHecha(c.id));
+const FR = $('#formRec'); let recoId = '';
+function abrirRec(c: any) {
+  recoId = c.id; FR.reset(); const v = viajeDe(c.id);
+  $('#recTit').textContent = `¿Qué tal en ${v.hotel}?`;
+  $('#recSub').textContent = [c.titulo, ciudad(c) || c.ciudad].filter(Boolean).join(', ');
+  try { FR.elements.cuerda.value = localStorage.getItem('tc-cuerda') || ''; } catch {}
+  recSi(); $('#dlgRec').showModal();
+}
+function recSi() { $('#recMas').hidden = FR.elements.recomienda.value !== 'si'; $('#recEnv').hidden = !FR.elements.recomienda.value; }
+FR.querySelectorAll('input[name=recomienda]').forEach((i: any) => i.addEventListener('change', recSi));
+$('#recNo').onclick = () => { marcaReco(recoId); $('#dlgRec').close(); render(); };
+FR.addEventListener('submit', (e: Event) => {
+  e.preventDefault();
+  const c = state.contratos.find((x: any) => x.id === recoId), v = viajeDe(recoId);
+  const si = FR.elements.recomienda.value === 'si';
+  const tiene = [...FR.querySelectorAll('input[name=tiene]:checked')].map((i: any) => i.value);
+  const n = v.entrada && v.salida ? Math.max(1, Math.round((+new Date(v.salida + 'T12:00:00') - +new Date(v.entrada + 'T12:00:00')) / 864e5)) : 0;
+  const cuerda = FR.elements.cuerda.value.trim(); try { localStorage.setItem('tc-cuerda', cuerda); } catch {}
+  const url = urlRecomendar({ nombre: v.hotel || '', ciudad: String(c?.ciudad || '').split(',')[0], direccion: v.direccion || '', precio: n && +v.alojPrecio ? String(Math.round(+v.alojPrecio / n)) : '', recomienda: si ? 'Sí' : 'No', tiene: si ? tiene.join(', ') : '', frase: si ? FR.elements.frase.value.trim() : '', cuerda, fechas: [v.entrada, v.salida].filter(Boolean).join(' a '), anio: dCon(c).slice(0, 4) });
+  marcaReco(recoId); $('#dlgRec').close(); render();
+  if (url) { window.open(url, '_blank', 'noopener'); toast('Gracias. Pulsa «Enviar» en el formulario que se ha abierto'); }
+  else toast(si ? 'Gracias. Las recomendaciones se activarán muy pronto' : 'Gracias, lo tendremos en cuenta');
+});
 FV.addEventListener('submit', async (e: Event) => {
   e.preventDefault();
   const v: any = { contratoId: viajeId, alojEstado: document.querySelector<HTMLElement>('.seg2[data-name=alojEstado]')!.dataset.val, transEstado: document.querySelector<HTMLElement>('.seg2[data-name=transEstado]')!.dataset.val };
