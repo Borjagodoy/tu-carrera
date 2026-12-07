@@ -66,6 +66,7 @@ main{max-width:1100px;margin:-64px auto 0;padding:0 max(5vw,16px) 48px}
 .row a,.row button{font-size:14px;min-height:36px;padding:0 14px;border-radius:999px;background:var(--rose);color:var(--wine2);text-decoration:none;display:inline-flex;align-items:center;font-weight:600}
 .empty{text-align:center;padding:40px 16px;color:var(--soft)}
 .back{color:var(--soft);text-decoration:none;font-weight:600;display:inline-flex;align-items:center;min-height:44px}.back:hover{color:var(--ink)}
+.cliHint .chip{width:auto!important;height:auto!important;min-height:36px!important;line-height:1.2!important;flex:0 0 auto!important;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:inherit;font-size:14px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}.cliHint .chip:hover{border-color:var(--ink)}.cliHint .chip.nuevo{border-style:dashed}
 .cliHint{margin:-4px 0 0;font-size:14px;color:var(--soft);display:flex;gap:8px;align-items:center;flex-wrap:wrap}.cliHint.ok{color:var(--ok)}
 dialog{border:0;border-radius:22px;padding:0;width:min(760px,96vw);background:var(--card);color:var(--ink);box-shadow:0 30px 80px #0006}
 dialog::backdrop{background:#1F232899}
@@ -956,7 +957,7 @@ body[data-view=normas] .fab{display:none}
           <label class="full">¿Qué vas a cantar?<input name="titulo" required placeholder="Ej.: Recital La Salerosa" /></label>
           <label>¿Qué día?<input name="fechaConcierto" type="date" required /></label>
           <label>¿Dónde?<input name="ciudad" placeholder="Ciudad, país" /></label>
-          <label class="full">¿Quién te contrata?<input name="cliente" list="dlCli" autocomplete="off" placeholder="Teatro, festival, orquesta…" /></label>
+          <label class="full">Cliente: quién te contrata y te paga<input name="cliente" list="dlCli" autocomplete="off" placeholder="Escribe el teatro, festival u orquesta" /></label>
           <p class="full cliHint" id="cliHint" hidden></p>
           <details class="full opts"><summary>Más sobre el concierto (tipo, obra, debut)</summary>
             <div class="fields" style="margin-top:10px">
@@ -2508,7 +2509,7 @@ FK.addEventListener('submit', async (e: Event) => {
   e.preventDefault(); if (!FK.reportValidity()) return;
   const d: any = Object.fromEntries(new FormData(FK) as any);
   const btn = $('#kGo'); btn.disabled = true; btn.textContent = 'Guardando…';
-  try { await guardaCliente({ ...d, id: kEdit && !kEdit.auto ? kEdit.id : '' }); $('#dlgK').close(); toast('Cliente guardado'); pistaCli(); }
+  try { await guardaCliente({ ...d, id: kEdit && !kEdit.auto ? kEdit.id : '' }); $('#dlgK').close(); toast('Cliente guardado'); if (cliDesdeContrato && $('#dlg').open && !String(F.elements.cliente.value).trim()) F.elements.cliente.value = String(d.nombre || '').trim(); cliDesdeContrato = false; pistaCli(); }
   catch (err: any) { toast('No se pudo guardar: ' + err.message); }
   finally { btn.disabled = false; btn.textContent = 'Guardar cliente'; }
 });
@@ -2521,13 +2522,21 @@ $('#kBorrar').onclick = async () => {
   } catch (err: any) { toast('No se pudo borrar: ' + err.message); }
 };
 /** En el contrato: dice si el cliente ya está guardado y ofrece guardar sus datos si no. */
+let cliDesdeContrato = false;
 function pistaCli() {
   const h = $('#cliHint'), n = String(F.elements.cliente.value || '').trim(); h.replaceChildren(); h.classList.remove('ok');
-  if (!n) { h.hidden = true; return; }
+  if (!n) {
+    // Vacío: enseña los clientes de siempre para elegir con un toque, y la opción de crear uno.
+    const ks = listaClientes().sort((a: any, b: any) => b.n - a.n || String(b.ult).localeCompare(String(a.ult))).slice(0, 6);
+    const t = document.createElement('span'); t.textContent = ks.length ? 'Tus clientes:' : 'Aún no tienes clientes guardados.';
+    const chips = ks.map((k: any) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = k.nombre; b.onclick = () => { F.elements.cliente.value = k.nombre; F.elements.cliente.dispatchEvent(new Event('input', { bubbles: true })); }; return b; });
+    const nu = document.createElement('button'); nu.type = 'button'; nu.className = 'chip nuevo'; nu.textContent = '+ Cliente nuevo'; nu.onclick = () => { cliDesdeContrato = true; abrirCliente(null, ''); };
+    h.hidden = false; h.append(t, ...chips, nu); return;
+  }
   const k = buscaCliente(n); h.hidden = false;
   if (k && k.nif && k.dir) { h.classList.add('ok'); h.textContent = '✓ Cliente guardado: sus datos irán a la factura.'; return; }
-  const t = document.createElement('span'); t.textContent = k ? 'Faltan su NIF o su dirección.' : 'Cliente nuevo.';
-  const b = document.createElement('button'); b.type = 'button'; b.className = 'btn3 sm'; b.textContent = k ? 'Completar sus datos' : 'Guardar sus datos';
+  const t = document.createElement('span'); t.textContent = k ? 'Faltan su NIF o su dirección.' : 'No está en tus clientes.';
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'btn3 sm'; b.textContent = k ? 'Completar sus datos' : 'Guardarlo como cliente';
   b.onclick = () => abrirCliente(k || null, n);
   h.append(t, b);
 }
