@@ -301,6 +301,7 @@ body{font-size:17px}
 .ccA{display:flex;gap:8px;align-items:center;justify-content:flex-end}
 .pill.nx{background:#eef0f6;color:#3d4766}
 .cc.prop{border-style:dashed}
+.xconf{width:100%;min-height:48px;margin:0 0 14px}
 .lmes{font-family:Onest,system-ui,sans-serif;font-size:15px;font-weight:600;color:var(--soft);margin:14px 4px 2px}.lmes:first-child{margin-top:0}
 .tipos{display:grid;gap:10px;margin-top:6px}
 .tipos button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:3px;padding:16px 18px;min-height:64px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg)}
@@ -996,7 +997,7 @@ body[data-view=normas] .fab{display:none}
           <label class="full">¿Qué vas a cantar?<input name="titulo" required placeholder="Ej.: Recital La Salerosa" /></label>
           <label>¿Qué día?<input name="fechaConcierto" type="date" required /></label>
           <label>¿Dónde?<input name="ciudad" placeholder="Ciudad, país" /></label>
-          <label class="full">Cliente: quién te contrata y te paga<input name="cliente" list="dlCli" autocomplete="off" placeholder="Escribe el teatro, festival u orquesta" /></label>
+          <label class="full">Cliente: quién te contrata y te paga<input name="cliente" autocomplete="off" placeholder="Escribe el teatro, festival u orquesta" /></label>
           <p class="full cliHint" id="cliHint" hidden></p>
           <details class="full opts"><summary>Más sobre el concierto (tipo, obra, debut)</summary>
             <div class="fields" style="margin-top:10px">
@@ -1204,6 +1205,7 @@ body[data-view=normas] .fab{display:none}
   <form class="dlg" id="formX" method="dialog">
     <button type="button" class="x" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button>
     <h2 id="xTit">Nueva propuesta</h2>
+    <button type="button" class="btn2 solo-prop xconf" id="xConf" hidden>✓ Propuesta confirmada</button>
     <div class="fields">
       <label class="full"><span class="solo-prop">Título</span><span class="solo-otro">¿Qué es?</span><input name="titulo" required /></label>
       <fieldset class="full fflex solo-prop"><legend>¿Cuándo? Pon solo lo que sepas</legend>
@@ -1213,7 +1215,8 @@ body[data-view=normas] .fab{display:none}
       </fieldset>
       <label class="solo-otro">¿Qué día?<input name="fechaD" type="date" /></label>
       <label class="solo-prop">Caché (opcional)<span class="eur"><input name="importe" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" /></span></label>
-      <label><span class="solo-prop">Teatro</span><span class="solo-otro">Teatro o entidad (opcional)</span><input name="cliente" list="dlCli" autocomplete="off" placeholder="Teatro, festival, orquesta…" /></label>
+      <label><span class="solo-prop">Teatro</span><span class="solo-otro">Teatro o entidad (opcional)</span><input name="cliente" autocomplete="off" placeholder="Escribe o elige uno de abajo" /></label>
+      <p class="full cliHint" id="xCliHint" hidden></p>
       <label>Lugar<input name="ciudad" placeholder="Ciudad, país" /></label>
       <div class="toggles full solo-otro">
         <label class="tg"><input type="checkbox" name="alojamiento" /><span class="sw"></span><span><b>Necesito alojamiento</b><small>Aparecerá en «Viajes» para organizarlo</small></span></label>
@@ -1712,7 +1715,7 @@ function tarjetaExtra(c: any) {
   el.append(fe);
   const ac = document.createElement('div'); ac.className = 'ccA';
   const b = document.createElement('button'); b.type = 'button'; b.className = 'btn3 sm';
-  if (prop) { b.textContent = 'Ya está cerrado'; b.title = 'Pasar a contrato confirmado'; b.onclick = () => confirmarPropuesta(c); }
+  if (prop) { b.textContent = 'Propuesta confirmada'; b.title = 'Rellena los datos del contrato'; b.onclick = () => confirmarPropuesta(c); }
   else { b.textContent = 'Apuntar un gasto'; b.onclick = () => abrirGasto(null, c.id); }
   const mm = document.createElement('details'); mm.className = 'more';
   mm.innerHTML = '<summary class="btn3 sm" aria-label="Más opciones">Más ▾</summary><div class="menu"></div>';
@@ -2684,6 +2687,22 @@ $('#kBorrar').onclick = async () => {
 };
 /** En el contrato: dice si el cliente ya está guardado y ofrece guardar sus datos si no. */
 let cliDesdeContrato = false;
+/** Teatros y clientes que contienen lo escrito (sin tildes ni mayúsculas). */
+const sinT = (x: string) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+function coincidencias(n: string) {
+  const q = sinT(n), vistos = new Set<string>(), r: string[] = [];
+  [...listaClientes().map((k: any) => k.nombre), ...(state.extras || []).map((c: any) => c.cliente)].forEach((x: string) => { const k = sinT(x); if (x && !vistos.has(k) && (!q || k.includes(q)) && k !== q) { vistos.add(k); r.push(x); } });
+  return r.slice(0, 6);
+}
+function chipCli(nombre: string, inp: HTMLInputElement) { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = nombre; b.onclick = () => { inp.value = nombre; inp.dispatchEvent(new Event('input', { bubbles: true })); }; return b; }
+/** Teatro de propuestas y «otros»: chips para elegir con un toque, sin desplegable. */
+function pistaTeatro() {
+  const h = $('#xCliHint'), inp = FX.elements.cliente as HTMLInputElement, n = inp.value.trim(); h.replaceChildren();
+  const ms = coincidencias(n); h.hidden = !ms.length;
+  if (!ms.length) return;
+  const t = document.createElement('span'); t.textContent = n ? '¿Es alguno de estos?' : 'Tus teatros:';
+  h.append(t, ...ms.map(m => chipCli(m, inp)));
+}
 function pistaCli() {
   const h = $('#cliHint'), n = String(F.elements.cliente.value || '').trim(); h.replaceChildren(); h.classList.remove('ok');
   if (!n) {
@@ -2695,6 +2714,7 @@ function pistaCli() {
     h.hidden = false; h.append(t, ...chips, nu); return;
   }
   const k = buscaCliente(n); h.hidden = false;
+  if (!k) { const ms = coincidencias(n); if (ms.length) { const t = document.createElement('span'); t.textContent = '¿Es alguno de estos?'; h.append(t, ...ms.map(m => chipCli(m, F.elements.cliente))); return; } }
   if (k && k.nif && k.dir) { h.classList.add('ok'); h.textContent = '✓ Cliente guardado: sus datos irán a la factura.'; return; }
   const t = document.createElement('span'); t.textContent = k ? 'Faltan su NIF o su dirección.' : 'No está en tus clientes.';
   const b = document.createElement('button'); b.type = 'button'; b.className = 'btn3 sm'; b.textContent = k ? 'Completar sus datos' : 'Guardarlo como cliente';
@@ -3190,6 +3210,7 @@ const FX = $('#formX'); let extraId: string | null = null;
 MLARGO.forEach((m, i) => FX.elements.mes.add(new Option(m[0].toUpperCase() + m.slice(1), String(i + 1).padStart(2, '0'))));
 const pintaDia = () => { const d = FX.elements.dia as HTMLInputElement; d.disabled = !FX.elements.mes.value; if (d.disabled) d.value = ''; };
 FX.elements.mes.addEventListener('change', pintaDia);
+FX.elements.cliente.addEventListener('input', () => pistaTeatro());
 function abrirExtra(tipo: string, c: any = null) {
   FX.reset(); extraId = c ? c.id : null; FX.dataset.t = tipo === 'otro' ? 'otro' : 'propuesta';
   const prop = FX.dataset.t === 'propuesta', f = c ? dCon(c) : '';
@@ -3200,8 +3221,8 @@ function abrirExtra(tipo: string, c: any = null) {
   FX.elements.importe.value = c && +c.importe ? c.importe : '';
   FX.elements.anio.value = f.slice(0, 4) || String(hoy.getFullYear()); FX.elements.mes.value = f.slice(5, 7); FX.elements.dia.value = f.length === 10 ? String(+f.slice(8)) : ''; pintaDia();
   FX.elements.fechaD.value = f.length === 10 ? f : '';
-  FX.elements.alojamiento.checked = c?.alojamiento === 'si'; FX.elements.desplazamiento.checked = c?.desplazamiento === 'si';
-  $('#xBorrar').hidden = !c;
+  pistaTeatro(); FX.elements.alojamiento.checked = c?.alojamiento === 'si'; FX.elements.desplazamiento.checked = c?.desplazamiento === 'si';
+  $('#xBorrar').hidden = !c; $('#xConf').hidden = !c;
   $('#dlgX').showModal();
 }
 /** Una propuesta que se cierra pasa a contrato: se abre el formulario de contrato con sus datos. */
@@ -3230,6 +3251,7 @@ FX.addEventListener('submit', async (e: Event) => {
   finally { btn.disabled = $('#xGasto').disabled = false; }
 });
 $('#xCancel').onclick = () => $('#dlgX').close();
+$('#xConf').onclick = () => { const c = todosC().find((x: any) => x.id === extraId); $('#dlgX').close(); if (c) confirmarPropuesta(c); };
 let xArmado = false;
 $('#xBorrar').onclick = async () => {
   const b = $('#xBorrar');
