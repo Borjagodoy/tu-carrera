@@ -301,6 +301,7 @@ body{font-size:17px}
 .ccA{display:flex;gap:8px;align-items:center;justify-content:flex-end}
 .pill.nx{background:#eef0f6;color:#3d4766}
 .cc.prop{border-style:dashed}
+.choque{margin:0;padding:10px 12px;border-radius:12px;background:#FFF4B0;color:var(--ink);font-size:14px;line-height:1.4}.choque b{font-weight:600}
 .cbar{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;margin:0 0 14px;align-items:center}
 .cbar>*{min-height:46px;margin:0!important}.cbar select{width:auto;min-width:0}
 .cbar .cord{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:12px;padding:0 14px;font-weight:600;white-space:nowrap}
@@ -1019,6 +1020,7 @@ body[data-view=normas] .fab{display:none}
               <label>Último día de ensayo<input name="ensayoFin" type="date" /></label>
             </div>
           </details>
+          <p class="full choque" id="cChoque" hidden role="status"></p>
           <label class="tg full"><input type="checkbox" name="calendario" /><span class="sw"></span><span><b>Añadirlo a mi calendario</b><small id="calTxt">El concierto y los ensayos aparecerán en tu Google Calendar</small></span></label>
         </div>
         </section>
@@ -1221,6 +1223,7 @@ body[data-view=normas] .fab{display:none}
         <label>Día<input name="dia" type="number" min="1" max="31" step="1" inputmode="numeric" placeholder="–" /></label>
       </fieldset>
       <label class="solo-otro">¿Qué día?<input name="fechaD" type="date" /></label>
+      <p class="full choque" id="xChoque" hidden role="status"></p>
       <label class="solo-prop">Caché (opcional)<span class="eur"><input name="importe" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" /></span></label>
       <label><span class="solo-prop">Teatro</span><span class="solo-otro">Teatro o entidad (opcional)</span><input name="cliente" autocomplete="off" placeholder="Escribe o elige uno de abajo" /></label>
       <p class="full cliHint" id="xCliHint" hidden></p>
@@ -3155,7 +3158,7 @@ function abrir(c: any = null, base: any = null) {
   ($('#facPrev') as HTMLDetailsElement).open = !!(c && c.facNum);
   $('#facDropTxt').textContent = 'Arrastra aquí la factura que ya enviaste o toca para elegirla';
   $('#facActual').textContent = c && c.facUrl ? 'Sube otra solo si quieres cambiarla.' : 'Se guarda en tu carpeta de facturas del año.';
-  muestraPdf(); pintaCalc(); $('#dlg').showModal();
+  muestraPdf(); pintaCalc(); choqueContrato(); $('#dlg').showModal();
 }
 {
   const fd = $('#facDrop'), fi = F.elements.facFile as HTMLInputElement;
@@ -3252,7 +3255,7 @@ function abrirExtra(tipo: string, c: any = null) {
   FX.elements.fechaD.value = f.length === 10 ? f : '';
   pistaTeatro(); FX.elements.alojamiento.checked = c?.alojamiento === 'si'; FX.elements.desplazamiento.checked = c?.desplazamiento === 'si';
   $('#xBorrar').hidden = !c; $('#xConf').hidden = !c;
-  $('#dlgX').showModal();
+  choqueExtra(); $('#dlgX').showModal();
 }
 /** Una propuesta que se cierra pasa a contrato: se abre el formulario de contrato con sus datos. */
 function confirmarPropuesta(c: any) {
@@ -3280,6 +3283,47 @@ FX.addEventListener('submit', async (e: Event) => {
   finally { btn.disabled = $('#xGasto').disabled = false; }
 });
 $('#xCancel').onclick = () => $('#dlgX').close();
+/* ---------- aviso de fechas ocupadas (conciertos, ensayos, propuestas y otros) ---------- */
+const MES_FIN = (m: string) => `${m}-31`;
+/** Tramo de fechas que ocupa algo ya guardado: ensayos + concierto; una propuesta con solo mes ocupa el mes entero. */
+function tramo(c: any): { ini: string; fin: string; dia: string } | null {
+  const f = dCon(c);
+  if (f.length === 10) { const ei = String(c.ensayoIni || ''), ef = String(c.ensayoFin || ''); return { ini: ei && ei < f ? ei : f, fin: ef && ef > f ? ef : f, dia: f }; }
+  if (f.length === 7) return { ini: `${f}-01`, fin: MES_FIN(f), dia: '' };
+  return null;
+}
+function choques(ini: string, fin: string, sinId: string | null) {
+  if (!ini) return [];
+  return todosC().filter((c: any) => c.id !== sinId).map((c: any) => ({ c, t: tramo(c) })).filter(({ t }) => t && t.ini <= fin && ini <= t.fin);
+}
+function pintaChoques(el: HTMLElement, ini: string, fin: string, sinId: string | null) {
+  const hs = choques(ini, fin, sinId); el.replaceChildren(); el.hidden = !hs.length; if (!hs.length) return;
+  const qu = (c: any) => c.estado === 'propuesta' ? 'propuesta' : c.estado === 'otro' ? 'cita' : 'contrato';
+  el.append(hs.length > 1 ? `⚠ En esas fechas ya tienes ${hs.length} cosas: ` : '⚠ En esas fechas ya tienes ');
+  hs.slice(0, 4).forEach(({ c, t }: any, i: number) => {
+    if (i) el.append(i === Math.min(hs.length, 4) - 1 ? ' y ' : ', ');
+    const b = document.createElement('b'); b.textContent = c.titulo; el.append(b);
+    const enDia = t.dia && t.dia >= ini && t.dia <= fin;
+    const cuando = !t.dia ? `en ${MLARGO[+dCon(c).slice(5, 7) - 1]}, sin día concreto` : enDia ? `${firme(c) ? 'concierto el ' : 'el '}${fCorta(t.dia)}` : `ensayos del ${fCorta(c.ensayoIni)} al ${fCorta(c.ensayoFin || c.ensayoIni)}`;
+    el.append(` (${qu(c)}, ${cuando})`);
+  });
+  el.append('. Puedes guardarlo igualmente.');
+}
+function choqueContrato() {
+  const f = F.elements.fechaConcierto.value, ei = F.elements.ensayoIni.value, ef = F.elements.ensayoFin.value;
+  if (!f) { $('#cChoque').hidden = true; return; }
+  pintaChoques($('#cChoque'), ei && ei < f ? ei : f, ef && ef > f ? ef : f, editId);
+}
+function choqueExtra() {
+  const E = FX.elements; let ini = '', fin = '';
+  if (FX.dataset.t === 'otro') { ini = fin = E.fechaD.value; }
+  else if (E.mes.value && /^\d{4}$/.test(E.anio.value)) { const m = `${E.anio.value}-${E.mes.value}`; if (E.dia.value) ini = fin = `${m}-${String(E.dia.value).padStart(2, '0')}`; else { ini = `${m}-01`; fin = MES_FIN(m); } }
+  if (!ini) { $('#xChoque').hidden = true; return; }
+  pintaChoques($('#xChoque'), ini, fin, extraId);
+}
+['fechaConcierto', 'ensayoIni', 'ensayoFin'].forEach(k => ['input', 'change'].forEach(ev => F.elements[k].addEventListener(ev, choqueContrato)));
+['anio', 'mes', 'dia', 'fechaD'].forEach(k => ['input', 'change'].forEach(ev => FX.elements[k].addEventListener(ev, choqueExtra)));
+
 $('#xConf').onclick = () => { const c = todosC().find((x: any) => x.id === extraId); $('#dlgX').close(); if (c) confirmarPropuesta(c); };
 let xArmado = false;
 $('#xBorrar').onclick = async () => {
