@@ -1490,6 +1490,8 @@ function alojElegido() {
 }
 
 /* ---------- pintar ---------- */
+/** Cambia al año de lo que se acaba de guardar, aunque ese año aún no estuviera en el selector. */
+function verAnio(y: string) { const sel = $('#anio') as HTMLSelectElement; if (/^\d{4}$/.test(y) && ![...sel.options].some(o => o.value === y)) sel.add(new Option(y, y)); if (/^\d{4}$/.test(y)) sel.value = y; render(); }
 function anios() {
   const ys = new Set<number>([hoy.getFullYear()]);
   todosC().forEach((c: any) => { const y = +String(firme(c) ? c.fecha : dCon(c)).slice(0, 4); if (y) ys.add(y); });
@@ -3175,9 +3177,9 @@ F.addEventListener('submit', async (e: Event) => {
         catch (ec: any) { v.calIds = prevC?.calIds || ''; avisoCal = calError(ec.message); }
       }
       setData(await api('saveContract', { contrato: { ...(prevC || {}), ...v }, file: file || null, facFile: facFile || null, nomFiles }));
-      if (avisoCal) { if (sigue) { $('#anio').value = String(v.fecha).slice(0, 4); render(); siguiente('Contrato guardado. ' + avisoCal); return; } $('#dlg').close(); toast('Contrato guardado. ' + avisoCal); $('#anio').value = String(v.fecha).slice(0, 4); render(); return; }
+      if (avisoCal) { if (sigue) { verAnio(String(v.fecha).slice(0, 4)); siguiente('Contrato guardado. ' + avisoCal); return; } $('#dlg').close(); toast('Contrato guardado. ' + avisoCal); verAnio(String(v.fecha).slice(0, 4)); return; }
     }
-    $('#anio').value = String(v.fecha).slice(0, 4); render();
+    verAnio(String(v.fecha).slice(0, 4));
     if (DEMO && v.calendario === 'si') descargaIcs([{ ...v, id: editId || 'nuevo' }], 'concierto.ics');
     if (sigue) { siguiente(v.calendario === 'si' && !DEMO ? 'Contrato guardado y añadido a tu calendario' : 'Contrato guardado'); return; }
     $('#dlg').close(); toast(v.calendario === 'si' ? (DEMO ? 'Contrato guardado. Abre el archivo descargado para pasarlo a tu calendario' : 'Contrato guardado y añadido a tu calendario') : 'Contrato guardado');
@@ -3246,7 +3248,7 @@ FX.addEventListener('submit', async (e: Event) => {
     let id = extraId;
     if (DEMO) { id = extraId || 'x' + Date.now(); v.id = id; ponTodos(extraId ? todosC().map((x: any) => x.id === extraId ? v : x) : [...todosC(), v]); demoSave(); }
     else { const antes = new Set(todosC().map((x: any) => x.id)); setData(await api('saveContract', { contrato: v, file: null, facFile: null, nomFiles: [] })); id = extraId || todosC().find((x: any) => !antes.has(x.id))?.id || null; }
-    $('#anio').value = fecha.slice(0, 4); render(); $('#dlgX').close();
+    verAnio(fecha.slice(0, 4)); $('#dlgX').close();
     toast(prop ? 'Propuesta guardada' : 'Guardado');
     if (conGasto && id) abrirGasto(null, id);
   } catch (err: any) { toast('No se pudo guardar: ' + err.message); }
