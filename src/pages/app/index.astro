@@ -502,6 +502,8 @@ input:focus,select:focus,textarea:focus{background-color:#fff!important;border-c
 .agi{border-radius:12px!important}
 .agi .dt,.cc .dt{background:var(--surf)!important;color:var(--ink)!important;border-radius:10px!important}
 .agi .dt span,.cc .dt small{text-transform:none!important;font-weight:500}
+.agi.prox{border-color:var(--ink)!important}.agi.prox .dt{background:var(--mark)!important}
+.agi.hecho{opacity:.75}
 .mini.pend{background:var(--mark2)!important;color:var(--ink)!important}.mini.ok{background:#E6F2EB!important}
 .mt{border-radius:16px!important}.mt b{font-family:Onest,system-ui,sans-serif;font-weight:700;letter-spacing:-.02em}
 .lnk{color:var(--ink)!important;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#D9DBD5}
@@ -662,8 +664,9 @@ body[data-view=normas] .fab{display:none}
         <ul class="todo" id="pendL"></ul>
       </section>
       <section class="panel" aria-labelledby="agT">
-        <div class="listh"><h2 id="agT" class="h3" style="margin:0">Tu agenda</h2><a href="#contratos" class="lnk" id="agVer">Ver todos</a></div>
+        <div class="listh"><h2 id="agT" class="h3" style="margin:0">Tu mes</h2><span class="lbl" id="agN"></span></div>
         <ul class="agenda" id="agL"></ul>
+        <div style="margin-top:10px"><a href="#contratos" class="lnk" id="agVer">Ver todos los contratos</a></div>
       </section>
     </div>
 
@@ -1864,17 +1867,23 @@ function inicio() {
   });
   if (tareas.length > 6) { const li = document.createElement('li'); li.className = 'more2'; li.textContent = `Y ${tareas.length - 6} más en Viajes y Contratos.`; L.append(li); }
 
-  /* --- Tu agenda --- */
+  /* --- Tu mes: todo lo de este mes, no solo el próximo --- */
   const A = $('#agL'); A.replaceChildren();
-  const prox6 = futuros.slice(prox ? 1 : 0, (prox ? 1 : 0) + 5);
-  if (!prox6.length) { const li = document.createElement('li'); li.className = 'empty'; li.innerHTML = `<span class="sub">${prox ? 'No hay más conciertos después de este. ¡A por el siguiente!' : 'Tu agenda está libre.'}</span>`; A.append(li); }
-  prox6.forEach((c: any) => {
-    const f = new Date(dCon(c) + 'T12:00:00'), ev = estadoViaje(c);
-    const li = document.createElement('li'); const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'agi'; bt.onclick = () => abrir(c);
+  const mesStr = hoyStr.slice(0, 7), mesNom = hoy.toLocaleDateString('es-ES', { month: 'long' });
+  const delMes = state.contratos.filter((c: any) => dCon(c).slice(0, 7) === mesStr).sort((a: any, b: any) => dCon(a).localeCompare(dCon(b)));
+  const quedan = delMes.filter((c: any) => dCon(c) >= hoyStr).length;
+  $('#agT').textContent = `Tu mes: ${mesNom}`;
+  $('#agN').textContent = delMes.length ? `${delMes.length} en total${quedan < delMes.length ? `, ${quedan ? `quedan ${quedan}` : 'todo hecho'}` : ''}` : '';
+  // Si el mes está vacío, se enseña lo siguiente para que la agenda no quede en blanco.
+  const lista = delMes.length ? delMes : futuros.slice(0, 4);
+  if (!delMes.length) { const li = document.createElement('li'); li.className = 'empty'; li.innerHTML = `<span class="sub">No tienes nada en ${mesNom}.${lista.length ? ' Esto es lo siguiente:' : ''}</span>`; A.append(li); }
+  lista.forEach((c: any) => {
+    const f = new Date(dCon(c) + 'T12:00:00'), ev = estadoViaje(c), n = diasHasta(f), hecho = dCon(c) < hoyStr;
+    const li = document.createElement('li'); const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'agi' + (hecho ? ' hecho' : c === prox ? ' prox' : ''); bt.onclick = () => abrir(c);
     const dt = document.createElement('span'); dt.className = 'dt'; const db = document.createElement('b'); db.textContent = String(f.getDate()); const dm = document.createElement('span'); dm.textContent = f.toLocaleDateString('es-ES', { month: 'short' }).replace('.', ''); dt.append(db, dm);
-    const tx = document.createElement('span'); tx.className = 'agt'; const b = document.createElement('b'); b.textContent = c.titulo || 'Concierto'; const sp = document.createElement('span'); sp.className = 'sub'; sp.textContent = [ciudad(c), enDias(diasHasta(f))].filter(Boolean).join(', '); tx.append(b, sp);
+    const tx = document.createElement('span'); tx.className = 'agt'; const b = document.createElement('b'); b.textContent = c.titulo || 'Concierto'; const sp = document.createElement('span'); sp.className = 'sub'; sp.textContent = [ciudad(c), hecho ? (c.cobrado === 'si' ? 'hecho y cobrado' : 'hecho, sin cobrar') : enDias(n)].filter(Boolean).join(', '); tx.append(b, sp);
     const ic = document.createElement('span'); ic.className = 'agic';
-    (['aloj', 'trans'] as const).forEach(k => { if (ev[k] !== 'no') { const e = document.createElement('span'); e.className = 'mini ' + ev[k]; e.innerHTML = IC[k]; e.title = (k === 'aloj' ? 'Alojamiento' : 'Viaje') + (ev[k] === 'ok' ? ' reservado' : ' por reservar'); ic.append(e); } });
+    if (!hecho) (['aloj', 'trans'] as const).forEach(k => { if (ev[k] !== 'no') { const e = document.createElement('span'); e.className = 'mini ' + ev[k]; e.innerHTML = IC[k]; e.title = (k === 'aloj' ? 'Alojamiento' : 'Viaje') + (ev[k] === 'ok' ? ' reservado' : ' por reservar'); ic.append(e); } });
     bt.append(dt, tx, ic); li.append(bt); A.append(li);
   });
 
