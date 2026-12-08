@@ -301,6 +301,8 @@ body{font-size:17px}
 .ccA{display:flex;gap:8px;align-items:center;justify-content:flex-end}
 .pill.nx{background:#eef0f6;color:#3d4766}
 .cc.prop{border-style:dashed}
+.ctipo{margin:0 0 12px;max-width:100%;overflow-x:auto}.ctipo small{margin-left:6px;font-size:12px;opacity:.7}.ctipo small:empty{display:none}
+#lista .gm>.list,#lista .gq>.list{margin:10px 0 6px}
 .xconf{width:100%;min-height:48px;margin:0 0 14px}
 .lmes{font-family:Onest,system-ui,sans-serif;font-size:15px;font-weight:600;color:var(--soft);margin:14px 4px 2px}.lmes:first-child{margin-top:0}
 .tipos{display:grid;gap:10px;margin-top:6px}
@@ -724,9 +726,10 @@ body[data-view=normas] .fab{display:none}
       <div class="seg" role="tablist" aria-label="Vista"><button type="button" role="tab" id="vLista" aria-selected="true">Lista</button><button type="button" role="tab" id="vCal" aria-selected="false">Calendario</button></div>
     </div>
   </div>
+  <div class="seg ctipo" role="tablist" aria-label="Qué ver" id="cTipo"><button type="button" role="tab" data-t="conf" aria-selected="true">Confirmados<small class="num"></small></button><button type="button" role="tab" data-t="propuesta" aria-selected="false">Propuestas<small class="num"></small></button><button type="button" role="tab" data-t="otro" aria-selected="false">Otros<small class="num"></small></button></div>
   <div class="gbar" id="cBar">
     <label class="gbus">Buscar<input id="buscar" type="search" placeholder="Concierto, teatro, ciudad…" /></label>
-    <label>Mostrar<select id="cEst"><option value="">Todo</option><option value="conf">Contratos confirmados</option><option value="propuesta">Propuestas</option><option value="otro">Otros (audiciones…)</option><option value="fut">Próximos</option><option value="pas">Ya hechos</option><option value="sincob">Sin cobrar</option><option value="sinfac">Sin factura</option></select></label>
+    <label>Mostrar<select id="cEst"><option value="">Todo</option><option value="fut">Próximos</option><option value="pas">Ya hechos</option><option value="sincob">Sin cobrar</option><option value="sinfac">Sin factura</option></select></label>
     <label>Mes<select id="cMes"><option value="">Todos</option></select></label>
     <label>Orden<select id="cOrd"><option value="desc">Más recientes primero</option><option value="asc">Más antiguos primero</option></select></label>
   </div>
@@ -1660,22 +1663,23 @@ function pintaNominas(h: any) {
 /** Clave para ordenar: una propuesta con solo mes o año va al final de ese mes o año. */
 const ordF = (c: any) => { const f = dCon(c); return f.length === 4 ? f + '-99-99' : f.length === 7 ? f + '-99' : f; };
 const TIPO_EXTRA: Record<string, string> = { propuesta: 'Propuesta', otro: 'Otro' };
-function lista(del: any[]) {
+let cTipo = 'conf'; try { cTipo = localStorage.getItem('tc-ctipo') || 'conf'; } catch {}
+const cAbiertos = new Set<string>(), cPlegados = new Set<string>();
+const esTipo = (c: any, t: string) => t === 'conf' ? firme(c) : c.estado === t;
+/** Lista de Contratos: Confirmados, Propuestas u Otros, de todos los años, plegable por año y mes (como Gastos). */
+function lista(_del?: any[]) {
   const q = ($('#buscar').value || '').trim().toLowerCase(), fe = ($('#cEst') as HTMLSelectElement).value, ord = ($('#cOrd') as HTMLSelectElement).value;
-  const y = String($('#anio').value);
-  const todos = [...del, ...(state.extras || []).filter((c: any) => dCon(c).startsWith(y))];
-  // Meses con algo este año, en orden del calendario
+  document.querySelectorAll<HTMLButtonElement>('#cTipo button').forEach(b => { b.setAttribute('aria-selected', String(b.dataset.t === cTipo)); const n = todosC().filter((c: any) => esTipo(c, b.dataset.t!)).length; b.querySelector('small')!.textContent = n ? String(n) : ''; });
+  const todos = todosC().filter((c: any) => esTipo(c, cTipo));
   const CM = $('#cMes') as HTMLSelectElement, mSel = CM.value;
-  const meses = [...new Set(todos.map(c => dCon(c).slice(0, 7)).filter(m => /^\d{4}-\d{2}$/.test(m)))].sort();
-  CM.replaceChildren(new Option('Todos', '')); meses.forEach(m => { const nm = MLARGO[+m.slice(5, 7) - 1]; CM.add(new Option(nm[0].toUpperCase() + nm.slice(1), m)); });
+  const meses = [...new Set(todos.map(c => dCon(c).slice(0, 7)).filter(m => /^\d{4}-\d{2}$/.test(m)))].sort().reverse();
+  CM.replaceChildren(new Option('Todos', '')); meses.forEach(m => { const nm = MLARGO[+m.slice(5, 7) - 1]; CM.add(new Option(`${nm[0].toUpperCase() + nm.slice(1)} ${m.slice(0, 4)}`, m)); });
   CM.value = meses.includes(mSel) ? mSel : '';
   const fm = CM.value, filtrando = !!(q || fe || fm);
   const items = todos.filter(c => {
     if (q && !`${c.titulo} ${c.cliente} ${c.ciudad} ${c.repertorio} ${c.notas}`.toLowerCase().includes(q)) return false;
     if (fm && !dCon(c).startsWith(fm)) return false;
     const pas = dCon(c) <= hoyStr, ok = firme(c);
-    if (fe === 'conf' && !ok) return false;
-    if ((fe === 'propuesta' || fe === 'otro') && c.estado !== fe) return false;
     if (fe === 'fut' && pas) return false;
     if (fe === 'pas' && !pas) return false;
     if (fe === 'sincob' && (!ok || !pas || c.cobrado === 'si')) return false;
@@ -1685,19 +1689,36 @@ function lista(del: any[]) {
   const R = $('#cRes'); R.hidden = !filtrando;
   if (filtrando) R.textContent = `${items.length} de ${todos.length}.`;
   const L = $('#lista'); L.replaceChildren();
-  if (!items.length) { const e = document.createElement('div'); e.className = 'empty panel'; e.textContent = filtrando ? 'Nada coincide con la búsqueda o los filtros.' : 'Aún no hay nada este año. Pulsa «+ Añadir» para crear el primero.'; L.append(e); return; }
-  // Agrupado por mes (y año): un título por cada mes.
-  let grupo = '';
-  items.forEach(c => {
-    const f = dCon(c), g = /^\d{4}-\d{2}/.test(f) ? f.slice(0, 7) : f.slice(0, 4);
-    if (g !== grupo) {
-      grupo = g; const h = document.createElement('h3'); h.className = 'lmes';
-      h.textContent = g.length === 7 ? `${MLARGO[+g.slice(5, 7) - 1].replace(/^./, m => m.toUpperCase())} ${g.slice(0, 4)}` : g ? `${g} · sin mes concreto` : 'Sin fecha';
-      L.append(h);
-    }
-    L.append(firme(c) ? tarjetaContrato(c) : tarjetaExtra(c));
+  const NOMBRE: Record<string, string> = { conf: 'contratos confirmados', propuesta: 'propuestas', otro: 'audiciones ni otras citas' };
+  if (!items.length) { const e = document.createElement('div'); e.className = 'empty panel'; e.textContent = filtrando ? 'Nada coincide con la búsqueda o los filtros.' : `Aún no hay ${NOMBRE[cTipo]}. Pulsa «+ Añadir» para crear el primero.`; L.append(e); return; }
+  const uno = (n: number) => `${n} ${cTipo === 'propuesta' ? (n === 1 ? 'propuesta' : 'propuestas') : cTipo === 'otro' ? (n === 1 ? 'cita' : 'citas') : (n === 1 ? 'contrato' : 'contratos')}`;
+  // El grupo que se abre solo: el mes de hoy o, si no hay, el más cercano a hoy.
+  const cerca = [...items].sort((a, b) => Math.abs(+new Date(ordF(a).slice(0, 10).replace(/-99/g, '-28') + 'T12:00:00') - +hoy) - Math.abs(+new Date(ordF(b).slice(0, 10).replace(/-99/g, '-28') + 'T12:00:00') - +hoy))[0];
+  const yAbre = dCon(cerca).slice(0, 4), mAbre = dCon(cerca).slice(0, 7);
+  const grupo = (cls: string, key: string, tit: string, n: number, defAbierto: boolean) => {
+    const d = document.createElement('details'); d.className = cls; d.dataset.k = key;
+    d.open = filtrando || (cPlegados.has(key) ? false : cAbiertos.has(key) ? true : defAbierto);
+    d.addEventListener('toggle', () => { if (d.open) { cAbiertos.add(key); cPlegados.delete(key); } else { cPlegados.add(key); cAbiertos.delete(key); } });
+    const sm = document.createElement('summary'); sm.innerHTML = '<span class="gt"><b></b><span class="sub"></span></span>';
+    sm.querySelector('b')!.textContent = tit; sm.querySelector('.sub')!.textContent = uno(n);
+    d.append(sm); return d;
+  };
+  const anios = [...new Set(items.map(c => dCon(c).slice(0, 4) || 'Sin fecha'))];
+  anios.forEach(y => {
+    const enY = items.filter(c => (dCon(c).slice(0, 4) || 'Sin fecha') === y);
+    const dy = grupo('gq', `${cTipo}-${y}`, y, enY.length, y === yAbre);
+    const ms = [...new Set(enY.map(c => /^\d{4}-\d{2}/.test(dCon(c)) ? dCon(c).slice(0, 7) : ''))];
+    ms.forEach(m => {
+      const enM = enY.filter(c => (/^\d{4}-\d{2}/.test(dCon(c)) ? dCon(c).slice(0, 7) : '') === m);
+      const box = document.createElement('div'); box.className = 'list'; enM.forEach(c => box.append(firme(c) ? tarjetaContrato(c) : tarjetaExtra(c)));
+      if (!m) { if (ms.length === 1) { dy.append(box); return; } const dm = grupo('gm', `${cTipo}-${y}-x`, 'Sin mes concreto', enM.length, y === yAbre); dm.append(box); dy.append(dm); return; }
+      const nm = MLARGO[+m.slice(5, 7) - 1]; const dm = grupo('gm', `${cTipo}-${m}`, nm[0].toUpperCase() + nm.slice(1), enM.length, m === mAbre);
+      dm.append(box); dy.append(dm);
+    });
+    L.append(dy);
   });
 }
+document.querySelectorAll<HTMLButtonElement>('#cTipo button').forEach(b => b.addEventListener('click', () => { cTipo = b.dataset.t!; try { localStorage.setItem('tc-ctipo', cTipo); } catch {} lista(); }));
 /** Tarjeta de una propuesta o de un «otro» (audición, prueba…): sin cuentas ni factura. */
 function tarjetaExtra(c: any) {
   const f = dCon(c), prop = c.estado === 'propuesta';
@@ -1846,7 +1867,7 @@ const todosC = () => [...state.contratos, ...(state.extras || [])];
 const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 function setVista(v: string) {
   vista = v; $('#vLista').setAttribute('aria-selected', String(v === 'lista')); $('#vCal').setAttribute('aria-selected', String(v === 'cal'));
-  $('#lista').hidden = v !== 'lista'; $('#calView').hidden = v !== 'cal'; $('#cBar').hidden = v !== 'lista'; $('#cRes').hidden = v !== 'lista' || !$('#cRes').textContent;
+  $('#lista').hidden = v !== 'lista'; $('#calView').hidden = v !== 'cal'; $('#cBar').hidden = v !== 'lista'; $('#cTipo').hidden = v !== 'lista'; $('#cRes').hidden = v !== 'lista' || !$('#cRes').textContent;
   try { localStorage.setItem('mar-vista', v); } catch {}
   if (v === 'cal') calendario();
 }
@@ -3144,7 +3165,7 @@ F.addEventListener('submit', async (e: Event) => {
   e.preventDefault();
   if (!F.reportValidity()) return;
   const otro = (e as SubmitEvent).submitter?.id === 'otro' && !editId;
-  const v: any = vals(); delete v.pdf; delete v.facFile; v.id = editId || undefined; v.estado = 'confirmado';
+  const v: any = vals(); delete v.pdf; delete v.facFile; v.id = editId || undefined; v.estado = 'confirmado'; cTipo = 'conf';
   try { localStorage.setItem('tc-calendario', v.calendario); } catch {}
   // El permiso del calendario se pide ya, dentro del clic, porque Google abre una ventana.
   const prevCal = todosC().find((c: any) => c.id === editId);
@@ -3248,7 +3269,7 @@ FX.addEventListener('submit', async (e: Event) => {
     let id = extraId;
     if (DEMO) { id = extraId || 'x' + Date.now(); v.id = id; ponTodos(extraId ? todosC().map((x: any) => x.id === extraId ? v : x) : [...todosC(), v]); demoSave(); }
     else { const antes = new Set(todosC().map((x: any) => x.id)); setData(await api('saveContract', { contrato: v, file: null, facFile: null, nomFiles: [] })); id = extraId || todosC().find((x: any) => !antes.has(x.id))?.id || null; }
-    verAnio(fecha.slice(0, 4)); $('#dlgX').close();
+    cTipo = prop ? 'propuesta' : 'otro'; verAnio(fecha.slice(0, 4)); $('#dlgX').close();
     toast(prop ? 'Propuesta guardada' : 'Guardado');
     if (conGasto && id) abrirGasto(null, id);
   } catch (err: any) { toast('No se pudo guardar: ' + err.message); }
