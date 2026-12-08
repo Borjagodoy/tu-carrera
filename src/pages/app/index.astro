@@ -283,6 +283,15 @@ body{font-size:17px}
 .ccN{text-align:right;display:grid}.ccN b{font-size:20px;color:var(--ok)}.ccN small{font-size:12px;color:var(--soft)}
 .ccA{display:flex;gap:8px;align-items:center;justify-content:flex-end}
 .pill.nx{background:#eef0f6;color:#3d4766}
+.cc.prop{border-style:dashed}
+.lmes{font-family:Onest,system-ui,sans-serif;font-size:15px;font-weight:600;color:var(--soft);margin:14px 4px 2px}.lmes:first-child{margin-top:0}
+.tipos{display:grid;gap:10px;margin-top:6px}
+.tipos button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:3px;padding:16px 18px;min-height:64px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg)}
+.tipos button:hover,.tipos button:focus-visible{border-color:var(--ink);background:var(--surf)}
+.tipos b{font-size:18px}.tipos small{color:var(--soft);font-size:14px}
+.fflex{border:0;padding:0;margin:0;display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:10px;min-width:0}.fflex legend{font-size:14px;font-weight:500;margin-bottom:6px;padding:0}
+#formX[data-t=propuesta] .solo-otro,#formX[data-t=otro] .solo-prop{display:none!important}
+
 .more{position:relative}.more summary{list-style:none}.more summary::-webkit-details-marker{display:none}
 .more .menu{position:absolute;right:0;top:calc(100% + 6px);z-index:8;min-width:240px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px #1F232828;padding:6px;display:grid}
 .more .menu a,.more .menu button{all:unset;box-sizing:border-box;cursor:pointer;padding:11px 12px;border-radius:10px;font-size:15px;color:var(--ink)}
@@ -636,7 +645,7 @@ body[data-view=normas] .fab{display:none}
     <div class="acts">
       <select id="anio" aria-label="Año"></select>
       <a href="#perfil" class="pbtn" id="pbtn" aria-label="Tu perfil"><img id="uFoto" alt="" referrerpolicy="no-referrer" /><svg class="ic" id="uIc" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span id="uNom">Perfil</span></a>
-      <button class="btn2" id="nuevo">+ Añadir contrato</button>
+      <button class="btn2" id="nuevo">+ Añadir</button>
     </div>
   </div>
   <nav class="tabs" aria-label="Secciones">
@@ -696,7 +705,7 @@ body[data-view=normas] .fab{display:none}
   </div>
   <div class="gbar" id="cBar">
     <label class="gbus">Buscar<input id="buscar" type="search" placeholder="Concierto, teatro, ciudad…" /></label>
-    <label>Mostrar<select id="cEst"><option value="">Todos</option><option value="fut">Próximos</option><option value="pas">Ya hechos</option><option value="sincob">Sin cobrar</option><option value="sinfac">Sin factura</option></select></label>
+    <label>Mostrar<select id="cEst"><option value="">Todo</option><option value="conf">Contratos confirmados</option><option value="propuesta">Propuestas</option><option value="otro">Otros (audiciones…)</option><option value="fut">Próximos</option><option value="pas">Ya hechos</option><option value="sincob">Sin cobrar</option><option value="sinfac">Sin factura</option></select></label>
     <label>Mes<select id="cMes"><option value="">Todos</option></select></label>
     <label>Orden<select id="cOrd"><option value="desc">Más recientes primero</option><option value="asc">Más antiguos primero</option></select></label>
   </div>
@@ -952,7 +961,7 @@ body[data-view=normas] .fab{display:none}
   </div>
   <p class="legal"><a href="#normas">Leyes que te afectan como artista</a> · Las cifras son estimaciones orientativas para organizarte, no asesoría fiscal. Tu gestoría tiene la última palabra sobre lo que se declara y se paga. Solo cuenta los gastos que hayas apuntado en «Gastos».</p>
 </main>
-<button type="button" class="fab" id="fab" aria-label="Añadir contrato">+</button>
+<button type="button" class="fab" id="fab" aria-label="Añadir">+</button>
 <dialog id="dlg">
   <form class="dlg" id="form" method="dialog">
     <button type="button" class="x" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button>
@@ -1157,6 +1166,45 @@ body[data-view=normas] .fab{display:none}
   </form>
 </dialog>
 
+<dialog id="dlgTipo" aria-labelledby="tipoTit">
+  <div class="dlg">
+    <button type="button" class="x" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button>
+    <h2 id="tipoTit">¿Qué quieres añadir?</h2>
+    <div class="tipos">
+      <button type="button" data-t="contrato"><b>Contrato</b><small>Ya está cerrado: con caché, factura o nómina</small></button>
+      <button type="button" data-t="propuesta"><b>Propuesta</b><small>Te lo han ofrecido, pero aún no está confirmado</small></button>
+      <button type="button" data-t="otro"><b>Otros</b><small>Audición, prueba o cita sin contrato ni factura. Puedes apuntarle gastos y viaje</small></button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlgX">
+  <form class="dlg" id="formX" method="dialog">
+    <button type="button" class="x" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button>
+    <h2 id="xTit">Nueva propuesta</h2>
+    <div class="fields">
+      <label class="full"><span class="solo-prop">Título</span><span class="solo-otro">¿Qué es?</span><input name="titulo" required /></label>
+      <fieldset class="full fflex solo-prop"><legend>¿Cuándo? Pon solo lo que sepas</legend>
+        <label>Año<input name="anio" type="number" min="2000" max="2100" step="1" inputmode="numeric" /></label>
+        <label>Mes<select name="mes"><option value="">No lo sé</option></select></label>
+        <label>Día<input name="dia" type="number" min="1" max="31" step="1" inputmode="numeric" placeholder="–" /></label>
+      </fieldset>
+      <label class="solo-otro">¿Qué día?<input name="fechaD" type="date" /></label>
+      <label class="solo-prop">Caché (opcional)<span class="eur"><input name="importe" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" /></span></label>
+      <label><span class="solo-prop">Teatro</span><span class="solo-otro">Teatro o entidad (opcional)</span><input name="cliente" list="dlCli" autocomplete="off" placeholder="Teatro, festival, orquesta…" /></label>
+      <label>Lugar<input name="ciudad" placeholder="Ciudad, país" /></label>
+      <div class="toggles full solo-otro">
+        <label class="tg"><input type="checkbox" name="alojamiento" /><span class="sw"></span><span><b>Necesito alojamiento</b><small>Aparecerá en «Viajes» para organizarlo</small></span></label>
+        <label class="tg"><input type="checkbox" name="desplazamiento" /><span class="sw"></span><span><b>Necesito desplazamiento</b><small>Tren, avión o coche</small></span></label>
+      </div>
+      <label class="full">Notas (opcional)<textarea name="notas" rows="2"></textarea></label>
+    </div>
+    <p class="sub solo-prop" style="margin:10px 0 0">Las propuestas no cuentan en tus ingresos ni en Hacienda hasta que las pases a contrato.</p>
+    <p class="sub solo-otro" style="margin:10px 0 0">No lleva factura ni cuenta como ingreso. Los gastos que le apuntes sí cuentan.</p>
+    <div class="foot"><button type="button" class="ghost" id="xBorrar" hidden>Borrar</button><span style="flex:1"></span><button type="button" class="ghost" id="xCancel">Cancelar</button><button type="submit" class="ghost solo-otro" id="xGasto">Guardar y apuntar un gasto</button><button type="submit" class="btn2" id="xGo">Guardar</button></div>
+  </form>
+</dialog>
+
 <datalist id="dlCli"></datalist>
 <dialog id="dlgK">
   <form class="dlg" id="formK" method="dialog">
@@ -1346,13 +1394,15 @@ const MUESTRA = [
   { id: 'd2', titulo: 'Gala lírica', ciudad: 'Madrid', cliente: 'Festival de ejemplo', fecha: `${hoy.getFullYear()}-05-20`, fechaConcierto: `${hoy.getFullYear()}-05-17`, importe: 2200, agenciaPct: 10, ivaPct: 10, retencionPct: 15, notas: '', cobrado: 'si', tipo: 'Gala', repertorio: 'Arias de ópera', debut: 'no' },
   { id: 'd3', titulo: 'Concierto en Alemania', ciudad: 'Stuttgart, Alemania', alojamiento: 'si', desplazamiento: 'si', cliente: 'Promotor extranjero', fecha: `${hoy.getFullYear()}-09-08`, fechaConcierto: `${hoy.getFullYear()}-09-05`, importe: 4000, agenciaPct: 12, ivaPct: 0, retencionPct: 0, notas: '', cobrado: 'no', tipo: 'Ópera', repertorio: 'Gilda (Rigoletto)', debut: 'si' },
   { id: 'd5', titulo: 'Gala lírica de invierno', ciudad: 'Oviedo', alojamiento: 'si', desplazamiento: 'si', cliente: 'Auditorio de ejemplo', fecha: `${hoy.getFullYear()}-12-16`, fechaConcierto: `${hoy.getFullYear()}-12-16`, importe: 2500, agenciaPct: 12, ivaPct: 0, retencionPct: 0, notas: '' },
+  { id: 'x1', estado: 'propuesta', titulo: 'Tosca (Floria Tosca)', cliente: 'Teatro de ejemplo', ciudad: 'Sevilla', fecha: `${hoy.getFullYear()}-11`, fechaConcierto: `${hoy.getFullYear()}-11`, importe: 3500 },
+  { id: 'x2', estado: 'otro', titulo: 'Audición para la temporada', cliente: 'Ópera de ejemplo', ciudad: 'Valencia', fecha: `${hoy.getFullYear()}-10-07`, fechaConcierto: `${hoy.getFullYear()}-10-07`, desplazamiento: 'si', importe: 0 },
   { id: 'd4', titulo: 'Concierto de Navidad', ciudad: 'Badajoz', tipo: 'Concierto con orquesta', cliente: 'Ayuntamiento de ejemplo', fecha: `${hoy.getFullYear()}-12-15`, fechaConcierto: `${hoy.getFullYear()}-12-13`, importe: 1800, agenciaPct: 10, ivaPct: 10, retencionPct: 15, notas: '' },
 ];
 function demoLoad() { try { const s = JSON.parse(localStorage.getItem('mar-demo5') || 'null'); if (s) return s; } catch {} return { contratos: MUESTRA, viajes: [{ contratoId: 'd3', alojEstado: 'reservado', hotel: 'Wohnung am Schlossgarten', direccion: 'Mitte, Stuttgart', entrada: `${hoy.getFullYear()}-09-04`, salida: `${hoy.getFullYear()}-09-06`, alojPrecio: '180', alojPaga: 'organizador' }], gastos: [
   { id: 'g1', fecha: `${hoy.getFullYear()}-03-10`, concepto: 'Clases con repertorista', categoria: 'clases', base: 400, ivaPct: 21, deduciblePct: 100, contratoId: '', notas: '' },
   { id: 'g2', fecha: `${hoy.getFullYear()}-10-02`, concepto: 'Vestido para recital', categoria: 'vestuario', base: 250, ivaPct: 21, deduciblePct: 100, contratoId: '', notas: '' }
 ], clientes: [{ id: 'k1', nombre: 'Teatro de ejemplo', nif: 'B00000000', dir: 'Calle Mayor 1\n06001 Badajoz', email: 'administracion@teatro.example', tel: '', contacto: '', notas: 'Pagan a 30 días' }], ajustes: { ...AJ_DEF, metaConciertos: 8, metaIngresos: 20000, metaDebuts: 2 } }; }
-function demoSave() { try { localStorage.setItem('mar-demo5', JSON.stringify({ contratos: state.contratos, viajes: state.viajes, gastos: state.gastos, clientes: state.clientes, ajustes: state.ajustes })); } catch {} }
+function demoSave() { try { localStorage.setItem('mar-demo5', JSON.stringify({ contratos: todosC(), viajes: state.viajes, gastos: state.gastos, clientes: state.clientes, ajustes: state.ajustes })); } catch {} }
 
 async function api(action: string, payload: any = {}): Promise<any> {
   try { return await api0(action, payload); }
@@ -1395,7 +1445,8 @@ async function api0(action: string, payload: any = {}) {
   throw new Error('Acción desconocida');
 }
 function setData(d: any) {
-  state = { viajes: [], gastos: [], clientes: [], ...d, ajustes: { ...AJ_DEF, ...(d.ajustes || {}) } };
+  const todos = d.contratos || [];
+  state = { viajes: [], gastos: [], clientes: [], ...d, contratos: todos.filter(firme), extras: todos.filter((c: any) => !firme(c)), ajustes: { ...AJ_DEF, ...(d.ajustes || {}) } };
   if (d.carpetaUrl && /^https:\/\//.test(d.carpetaUrl)) { $('#driveBtn').href = d.carpetaUrl; $('#driveBtn').hidden = false; }
   if (d.hojaUrl && /^https:\/\//.test(d.hojaUrl)) { $('#hojaBtn').href = d.hojaUrl; $('#hojaBtn').hidden = false; }
   irA(); alojElegido();
@@ -1405,7 +1456,7 @@ function alojElegido() {
   const q = new URLSearchParams(location.search), id = q.get('c'), nom = q.get('aloj');
   if (!id || !nom) return;
   history.replaceState(null, '', location.pathname + location.hash);
-  const c = state.contratos.find((x: any) => x.id === id); if (!c) return;
+  const c = todosC().find((x: any) => x.id === id); if (!c) return;
   abrirViaje(c);
   FV.elements.hotel.value = nom; FV.elements.direccion.value = q.get('dir') || FV.elements.direccion.value;
   if (q.get('precio')) FV.elements.alojPrecio.value = q.get('precio');
@@ -1416,7 +1467,7 @@ function alojElegido() {
 /* ---------- pintar ---------- */
 function anios() {
   const ys = new Set<number>([hoy.getFullYear()]);
-  state.contratos.forEach((c: any) => { const y = +String(c.fecha).slice(0, 4); if (y) ys.add(y); });
+  todosC().forEach((c: any) => { const y = +String(firme(c) ? c.fecha : dCon(c)).slice(0, 4); if (y) ys.add(y); });
   const sel = $('#anio'), cur = +sel.value || hoy.getFullYear();
   sel.innerHTML = [...ys].sort((a, b) => b - a).map(y => `<option${y === cur ? ' selected' : ''}>${y}</option>`).join('');
 }
@@ -1579,29 +1630,77 @@ function pintaNominas(h: any) {
   const ul = d.querySelector('ul')!; avisos.forEach(t => { const li = document.createElement('li'); li.textContent = t; ul.append(li); });
   B.append(d);
 }
+/** Clave para ordenar: una propuesta con solo mes o año va al final de ese mes o año. */
+const ordF = (c: any) => { const f = dCon(c); return f.length === 4 ? f + '-99-99' : f.length === 7 ? f + '-99' : f; };
+const TIPO_EXTRA: Record<string, string> = { propuesta: 'Propuesta', otro: 'Otro' };
 function lista(del: any[]) {
   const q = ($('#buscar').value || '').trim().toLowerCase(), fe = ($('#cEst') as HTMLSelectElement).value, ord = ($('#cOrd') as HTMLSelectElement).value;
-  // Meses con contratos este año, en orden del calendario
+  const y = String($('#anio').value);
+  const todos = [...del, ...(state.extras || []).filter((c: any) => dCon(c).startsWith(y))];
+  // Meses con algo este año, en orden del calendario
   const CM = $('#cMes') as HTMLSelectElement, mSel = CM.value;
-  const meses = [...new Set(del.map(c => dCon(c).slice(0, 7)).filter(m => /^\d{4}-\d{2}$/.test(m)))].sort();
+  const meses = [...new Set(todos.map(c => dCon(c).slice(0, 7)).filter(m => /^\d{4}-\d{2}$/.test(m)))].sort();
   CM.replaceChildren(new Option('Todos', '')); meses.forEach(m => { const nm = MLARGO[+m.slice(5, 7) - 1]; CM.add(new Option(nm[0].toUpperCase() + nm.slice(1), m)); });
   CM.value = meses.includes(mSel) ? mSel : '';
   const fm = CM.value, filtrando = !!(q || fe || fm);
-  const items = del.filter(c => {
+  const items = todos.filter(c => {
     if (q && !`${c.titulo} ${c.cliente} ${c.ciudad} ${c.repertorio} ${c.notas}`.toLowerCase().includes(q)) return false;
     if (fm && !dCon(c).startsWith(fm)) return false;
-    const pas = dCon(c) <= hoyStr;
+    const pas = dCon(c) <= hoyStr, ok = firme(c);
+    if (fe === 'conf' && !ok) return false;
+    if ((fe === 'propuesta' || fe === 'otro') && c.estado !== fe) return false;
     if (fe === 'fut' && pas) return false;
     if (fe === 'pas' && !pas) return false;
-    if (fe === 'sincob' && (!pas || c.cobrado === 'si')) return false;
-    if (fe === 'sinfac' && (c.facNum || esNom(c))) return false;
+    if (fe === 'sincob' && (!ok || !pas || c.cobrado === 'si')) return false;
+    if (fe === 'sinfac' && (!ok || c.facNum || esNom(c))) return false;
     return true;
-  }).sort((x, z) => ord === 'asc' ? dCon(x).localeCompare(dCon(z)) : dCon(z).localeCompare(dCon(x)));
+  }).sort((x, z) => ord === 'asc' ? ordF(x).localeCompare(ordF(z)) : ordF(z).localeCompare(ordF(x)));
   const R = $('#cRes'); R.hidden = !filtrando;
-  if (filtrando) R.textContent = `${items.length} de ${del.length} contratos.`;
+  if (filtrando) R.textContent = `${items.length} de ${todos.length}.`;
   const L = $('#lista'); L.replaceChildren();
-  if (!items.length) { const e = document.createElement('div'); e.className = 'empty panel'; e.textContent = filtrando ? 'Ningún contrato coincide con la búsqueda o los filtros.' : 'Aún no hay contratos este año. Pulsa «+ Añadir contrato» para crear el primero.'; L.append(e); return; }
-  items.forEach(c => L.append(tarjetaContrato(c)));
+  if (!items.length) { const e = document.createElement('div'); e.className = 'empty panel'; e.textContent = filtrando ? 'Nada coincide con la búsqueda o los filtros.' : 'Aún no hay nada este año. Pulsa «+ Añadir» para crear el primero.'; L.append(e); return; }
+  // Agrupado por mes (y año): un título por cada mes.
+  let grupo = '';
+  items.forEach(c => {
+    const f = dCon(c), g = /^\d{4}-\d{2}/.test(f) ? f.slice(0, 7) : f.slice(0, 4);
+    if (g !== grupo) {
+      grupo = g; const h = document.createElement('h3'); h.className = 'lmes';
+      h.textContent = g.length === 7 ? `${MLARGO[+g.slice(5, 7) - 1].replace(/^./, m => m.toUpperCase())} ${g.slice(0, 4)}` : g ? `${g} · sin mes concreto` : 'Sin fecha';
+      L.append(h);
+    }
+    L.append(firme(c) ? tarjetaContrato(c) : tarjetaExtra(c));
+  });
+}
+/** Tarjeta de una propuesta o de un «otro» (audición, prueba…): sin cuentas ni factura. */
+function tarjetaExtra(c: any) {
+  const f = dCon(c), prop = c.estado === 'propuesta';
+  const el = document.createElement('article'); el.className = 'cc ccx2' + (prop ? ' prop' : '');
+  const fe = document.createElement('button'); fe.type = 'button'; fe.className = 'ccmain'; fe.setAttribute('aria-label', `Abrir ${c.titulo}`); fe.onclick = () => abrirExtra(c.estado, c);
+  fe.innerHTML = '<span class="dt"><b></b><small></small></span><span class="ccx"><b class="ccT"></b><span class="sub ccS"></span><span class="ccP"></span></span><span class="ccN"><b class="num"></b><small></small></span>';
+  fe.querySelector('.dt b')!.textContent = f.length === 10 ? String(+f.slice(8)) : f.length === 7 ? MES3[+f.slice(5, 7) - 1] : f.slice(0, 4) || '–';
+  fe.querySelector('.dt small')!.textContent = f.length === 10 ? MES3[+f.slice(5, 7) - 1] : f.length === 7 ? f.slice(0, 4) : '';
+  fe.querySelector('.ccT')!.textContent = c.titulo;
+  fe.querySelector('.ccS')!.textContent = [c.cliente, ciudad(c)].filter(Boolean).join(', ');
+  const P = fe.querySelector('.ccP')!;
+  const pill = (t: string, cl: string) => { const s2 = document.createElement('span'); s2.className = 'pill ' + cl; s2.textContent = t; P.append(s2); };
+  pill(TIPO_EXTRA[c.estado] || 'Otro', prop ? 'pend' : 'nx');
+  const gC = gastosDe(c.id).reduce((t: number, g: any) => t + calcG(g).base, 0);
+  if (prop && +c.importe) { fe.querySelector('.ccN b')!.textContent = eur0(+c.importe); fe.querySelector('.ccN small')!.textContent = 'caché propuesto'; }
+  else if (gC) { fe.querySelector('.ccN b')!.textContent = eur0(gC); (fe.querySelector('.ccN b') as HTMLElement).style.color = 'var(--ink)'; fe.querySelector('.ccN small')!.textContent = 'de gastos'; }
+  el.append(fe);
+  const ac = document.createElement('div'); ac.className = 'ccA';
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'btn3 sm';
+  if (prop) { b.textContent = 'Ya está cerrado'; b.title = 'Pasar a contrato confirmado'; b.onclick = () => confirmarPropuesta(c); }
+  else { b.textContent = 'Apuntar un gasto'; b.onclick = () => abrirGasto(null, c.id); }
+  const mm = document.createElement('details'); mm.className = 'more';
+  mm.innerHTML = '<summary class="btn3 sm" aria-label="Más opciones">Más ▾</summary><div class="menu"></div>';
+  const M = mm.querySelector('.menu')!;
+  const item = (t: string, fn: () => void) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = t; x.addEventListener('click', () => { mm.open = false; fn(); }); M.append(x); };
+  item('Editar', () => abrirExtra(c.estado, c));
+  if (!prop) { if (c.alojamiento === 'si' || c.desplazamiento === 'si') item('Organizar el viaje', () => { location.hash = 'viajes'; abrirViaje(c); }); }
+  else item('Apuntar un gasto', () => abrirGasto(null, c.id));
+  ac.append(b, mm); el.append(ac);
+  return el;
 }
 const MES3 = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
 function tarjetaContrato(c: any) {
@@ -1714,6 +1813,9 @@ roA.observe($('#figA'));
 /* ---------- calendario ---------- */
 let vista = 'lista', mesVer = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
 const dCon = (c: any) => String(c.fechaConcierto || c.fecha || '');
+/** Propuestas y «otros» (audiciones…) van aparte: no cuentan en cobros, facturas ni Hacienda. */
+const firme = (c: any) => !c.estado || c.estado === 'confirmado';
+const todosC = () => [...state.contratos, ...(state.extras || [])];
 const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 function setVista(v: string) {
   vista = v; $('#vLista').setAttribute('aria-selected', String(v === 'lista')); $('#vCal').setAttribute('aria-selected', String(v === 'cal'));
@@ -1886,7 +1988,7 @@ function inicio() {
 }
 document.querySelector('details.yr')?.addEventListener('toggle', () => render());
 $('#cHac').onclick = () => { location.hash = 'hacienda'; };
-$('#fab').onclick = () => abrir();
+$('#fab').onclick = () => elegir();
 
 /* ---------- viajes ---------- */
 const ICV = { aloj: '<svg class="ic" viewBox="0 0 24 24"><path d="M3 18v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7M3 14h18M7 9V6h10v3"/></svg>', trans: '<svg class="ic" viewBox="0 0 24 24"><path d="M5 17h14l-1-8H6zM8 17v3M16 17v3M6 9l2-5h8l2 5"/></svg>' };
@@ -1900,7 +2002,7 @@ function nochesViaje(c: any) {
   return { c: c.id, entrada: e, salida: ymd(d) };
 }
 function viajes() {
-  const con = state.contratos.filter((c: any) => c.alojamiento === 'si' || c.desplazamiento === 'si').sort((a: any, b: any) => dCon(a).localeCompare(dCon(b)));
+  const con = todosC().filter((c: any) => c.estado !== 'propuesta' && (c.alojamiento === 'si' || c.desplazamiento === 'si')).sort((a: any, b: any) => dCon(a).localeCompare(dCon(b)));
   const fut = con.filter((c: any) => dCon(c) >= hoyStr), pas = con.filter((c: any) => dCon(c) < hoyStr).reverse();
   let pend = 0; fut.forEach((c: any) => { const v = viajeDe(c.id); if (c.alojamiento === 'si' && v.alojEstado !== 'reservado') pend++; if (c.desplazamiento === 'si' && v.transEstado !== 'reservado') pend++; });
   $('#vjSub').textContent = !fut.length ? 'No tienes viajes próximos. Marca «Necesito alojamiento» o «desplazamiento» en un contrato y aparecerá aquí.' : pend ? `Te quedan ${pend} cosa${pend > 1 ? 's' : ''} por reservar.` : 'Todo reservado. ¡Buen viaje!';
@@ -1980,7 +2082,7 @@ FR.querySelectorAll('input[name=recomienda]').forEach((i: any) => i.addEventList
 $('#recNo').onclick = () => { marcaReco(recoId); $('#dlgRec').close(); render(); };
 FR.addEventListener('submit', (e: Event) => {
   e.preventDefault();
-  const c = state.contratos.find((x: any) => x.id === recoId), v = viajeDe(recoId);
+  const c = todosC().find((x: any) => x.id === recoId), v = viajeDe(recoId);
   const si = FR.elements.recomienda.value === 'si';
   const tiene = [...FR.querySelectorAll('input[name=tiene]:checked')].map((i: any) => i.value);
   const n = v.entrada && v.salida ? Math.max(1, Math.round((+new Date(v.salida + 'T12:00:00') - +new Date(v.entrada + 'T12:00:00')) / 864e5)) : 0;
@@ -2004,7 +2106,7 @@ FV.addEventListener('submit', async (e: Event) => {
 
 /** Lo que pagas tú del alojamiento y del viaje se apunta solo como gasto del concierto. */
 async function gastosDesdeViaje(v: any) {
-  const c = state.contratos.find((x: any) => x.id === v.contratoId); if (!c) return 0;
+  const c = todosC().find((x: any) => x.id === v.contratoId); if (!c) return 0;
   const items: [string, string, any, string, boolean, string, string][] = [
     ['aloj', 'alojamiento', v.alojPrecio, v.alojPaga, c.alojamiento === 'si', `Alojamiento${v.hotel ? ', ' + v.hotel : ''}`, String(v.entrada || '').slice(0, 10)],
     ['trans', 'viajes', v.transPrecio, v.transPaga, c.desplazamiento === 'si', `Viaje${v.transTipo ? ' en ' + v.transTipo : ''}`, String(v.ida || '').slice(0, 10)],
@@ -2142,7 +2244,7 @@ function gastos(y: number) {
   const q = (($('#gBus') as HTMLInputElement).value || '').trim().toLowerCase(), fc = GF.value, fe = ($('#gEst') as HTMLSelectElement).value;
   const filtrando = !!(q || fc || fe);
   const vis = h.gas.filter((x: any) => {
-    const con = state.contratos.find((c: any) => c.id === x.contratoId);
+    const con = todosC().find((c: any) => c.id === x.contratoId);
     if (q && !`${x.concepto} ${catTxt(x.categoria)} ${x.notas || ''} ${con?.titulo || ''} ${con?.cliente || ''}`.toLowerCase().includes(q)) return false;
     if (fc && x.categoria !== fc) return false;
     if (fe === 'sinfac' && /^https:\/\//.test(x.facturaUrl || '')) return false;
@@ -2186,7 +2288,7 @@ function itemGasto(x: any) {
     const k = calcG(x), el = document.createElement('article'); el.className = 'item';
     el.innerHTML = '<div><h3></h3><div class="meta"></div></div><div class="neto"><span class="lbl">Total</span><b class="num" style="color:var(--ink)"></b></div><div class="row"></div>';
     el.querySelector('h3')!.textContent = x.concepto;
-    const con = state.contratos.find((c: any) => c.id === x.contratoId);
+    const con = todosC().find((c: any) => c.id === x.contratoId);
     el.querySelector('.meta')!.textContent = [catTxt(x.categoria), fCorta(x.fecha), con ? `para ${con.titulo}` : ''].filter(Boolean).join(', ');
     el.querySelector('.neto b')!.textContent = eur(k.total);
     const row = el.querySelector('.row')!;
@@ -2264,7 +2366,7 @@ function pintaConGasto() { const c = !!$('#gCon').value; $('#gOtro').hidden = !c
 function abrirGasto(x: any = null, contratoId = '') {
   FG.reset(); gastoId = x ? x.id : null; $('#gLineas').replaceChildren();
   $('#gCon').innerHTML = '<option value="">No, es un gasto general</option>';
-  [...state.contratos].sort((a: any, b: any) => dCon(b).localeCompare(dCon(a))).forEach((c: any) => { const o = document.createElement('option'); o.value = c.id; o.textContent = `${c.titulo} (${fCorta(dCon(c))})`; $('#gCon').append(o); });
+  todosC().sort((a: any, b: any) => dCon(b).localeCompare(dCon(a))).forEach((c: any) => { const o = document.createElement('option'); o.value = c.id; o.textContent = `${c.titulo} (${fCorta(dCon(c))})`; $('#gCon').append(o); });
   $('#gCon').value = x ? (x.contratoId || '') : contratoId;
   nuevaLinea(x || {});
   $('#gTit').textContent = x ? 'Editar gasto' : 'Nuevo gasto'; $('#gBorrar').hidden = !x;
@@ -2930,6 +3032,7 @@ async function leeNom(fs: HTMLElement, f: File) {
 F.elements.importe.addEventListener('input', (e: Event) => { if (e.isTrusted) delete (F.elements.importe as HTMLInputElement).dataset.auto; });
 $('#nomAdd').onclick = () => { const fs = nuevaNom(); (fs.querySelector('[data-n=fecha]') as HTMLInputElement).focus(); };
 function abrir(c: any = null, base: any = null) {
+  if (c && !firme(c)) { abrirExtra(c.estado, c); return; }
   F.reset(); editId = c ? c.id : null; tocadosC.clear(); ocrC++; F.querySelectorAll('.auto').forEach(x => x.classList.remove('auto'));
   const a = state.ajustes, d = c || { fecha: hoyStr, agenciaPct: a.agenciaPct, ivaPct: a.ivaPct, retencionPct: a.retencionPct, ...(base || {}) };
   F.elements.alojamiento.checked = d.alojamiento === 'si'; F.elements.desplazamiento.checked = d.desplazamiento === 'si'; F.elements.cobrado.checked = d.cobrado === 'si'; F.elements.debut.checked = d.debut === 'si';
@@ -2942,8 +3045,8 @@ function abrir(c: any = null, base: any = null) {
   if (!nomC) { if (!['10', '21', '0'].includes(String(F.elements.ivaPct.value))) F.elements.ivaPct.value = a.ivaPct; }
   delete (F.elements.importe as HTMLInputElement).dataset.auto;
   NL.replaceChildren(); let ns0: any = d.nominas; if (typeof ns0 === 'string') { try { ns0 = JSON.parse(ns0); } catch { ns0 = []; } } (Array.isArray(ns0) ? ns0 : []).forEach((n: any) => nuevaNom(n)); numeraN();
-  $('#dlgTit').textContent = c ? 'Editar contrato' : 'Nuevo contrato';
-  $('#borrar').hidden = !c; $('#otro').hidden = !!c;
+  $('#dlgTit').textContent = c ? (c._conf ? 'Pasar la propuesta a contrato' : 'Editar contrato') : 'Nuevo contrato';
+  $('#borrar').hidden = !c || !!c._conf; $('#otro').hidden = !!c;
   $('#pdfActual').textContent = c && c.pdfUrl ? 'Sube otro solo si quieres cambiarlo.' : 'Se guarda solo en tu Drive, ordenado por año.';
   adjunto($('#drop'), c?.pdfUrl, `Contrato guardado: ${c?.titulo || ''}`);
   adjunto($('#facDrop'), c && !esNom(c) ? (facLocal[c.id] || c.facUrl) : '', c?.facNum && c.facNum !== 'Subida' ? `Factura ${c.facNum}` : 'Factura guardada');
@@ -2965,10 +3068,10 @@ F.addEventListener('submit', async (e: Event) => {
   e.preventDefault();
   if (!F.reportValidity()) return;
   const otro = (e as SubmitEvent).submitter?.id === 'otro' && !editId;
-  const v: any = vals(); delete v.pdf; delete v.facFile; v.id = editId || undefined;
+  const v: any = vals(); delete v.pdf; delete v.facFile; v.id = editId || undefined; v.estado = 'confirmado';
   try { localStorage.setItem('tc-calendario', v.calendario); } catch {}
   // El permiso del calendario se pide ya, dentro del clic, porque Google abre una ventana.
-  const prevCal = state.contratos.find((c: any) => c.id === editId);
+  const prevCal = todosC().find((c: any) => c.id === editId);
   const usaCal = !DEMO && (v.calendario === 'si' || !!prevCal?.calIds);
   const pCal: Promise<void> | null = usaCal ? G.permisoCalendario() : null;
   pCal?.catch(() => {});
@@ -2977,7 +3080,7 @@ F.addEventListener('submit', async (e: Event) => {
   const facNum = String(v.facNumPrev || '').trim(); delete v.facNumPrev;
   if (v.modalidad === 'nomina') { if (facFile) v.facNum = 'Nómina'; }
   else if (facNum) v.facNum = facNum; else if (facFile && !v.facNum) v.facNum = 'Subida';
-  const prevC = state.contratos.find((c: any) => c.id === editId);
+  const prevC = todosC().find((c: any) => c.id === editId);
   if (!prevC || normC(prevC.cliente) !== normC(v.cliente)) { const kc = buscaCliente(v.cliente); v.clienteNif = kc?.nif || ''; v.clienteDir = kc?.dir || ''; v.clienteEmail = kc?.email || ''; }
   v.fechaCobro = v.cobrado === 'si' ? (prevC?.fechaCobro || hoyStr) : '';
   const file: File | undefined = F.elements.pdf.files[0];
@@ -2987,9 +3090,9 @@ F.addEventListener('submit', async (e: Event) => {
   const siguiente = (msg: string) => { abrir(null, sigue); toast(msg + '. Ya puedes añadir el siguiente'); setTimeout(() => F.elements.titulo.focus(), 50); };
   try {
     if (DEMO) {
-      const prev = state.contratos.find((c: any) => c.id === editId);
-      const c = { ...prev, ...v, id: editId || 'd' + Date.now() };
-      state.contratos = editId ? state.contratos.map((x: any) => x.id === editId ? c : x) : [...state.contratos, c];
+      const prev = todosC().find((c: any) => c.id === editId);
+      const c = { ...prev, ...v, id: editId || 'd' + Date.now() }; delete c._conf;
+      ponTodos(editId ? todosC().map((x: any) => x.id === editId ? c : x) : [...todosC(), c]);
       demoSave(); render();
     } else {
       let avisoCal = '';
@@ -3017,12 +3120,75 @@ $('#borrar').onclick = async () => {
   const pCalB = !DEMO && cb?.calIds ? G.permisoCalendario() : null; pCalB?.catch(() => {});
   try {
     if (pCalB) { try { await pCalB; await G.sincronizaCalendario({ ...cb, calendario: 'no' }); } catch {} }
-    if (DEMO) { state.contratos = state.contratos.filter((c: any) => c.id !== editId); demoSave(); render(); }
+    if (DEMO) { ponTodos(todosC().filter((c: any) => c.id !== editId)); demoSave(); render(); }
     else setData(await api('deleteContract', { id: editId }));
     $('#dlg').close(); toast('Contrato borrado (el PDF sigue en Drive)');
   } catch (err: any) { toast('No se pudo borrar: ' + err.message); }
 };
-$('#nuevo').onclick = () => abrir();
+$('#nuevo').onclick = () => elegir();
+
+/* ---------- añadir: contrato, propuesta u otros ---------- */
+function ponTodos(all: any[]) { state.contratos = all.filter(firme); state.extras = all.filter((c: any) => !firme(c)); }
+function elegir() { $('#dlgTipo').showModal(); }
+document.querySelectorAll<HTMLButtonElement>('#dlgTipo .tipos button').forEach(b => b.onclick = () => {
+  $('#dlgTipo').close(); const t = b.dataset.t!;
+  if (t === 'contrato') abrir(); else abrirExtra(t);
+});
+const FX = $('#formX'); let extraId: string | null = null;
+MLARGO.forEach((m, i) => FX.elements.mes.add(new Option(m[0].toUpperCase() + m.slice(1), String(i + 1).padStart(2, '0'))));
+const pintaDia = () => { const d = FX.elements.dia as HTMLInputElement; d.disabled = !FX.elements.mes.value; if (d.disabled) d.value = ''; };
+FX.elements.mes.addEventListener('change', pintaDia);
+function abrirExtra(tipo: string, c: any = null) {
+  FX.reset(); extraId = c ? c.id : null; FX.dataset.t = tipo === 'otro' ? 'otro' : 'propuesta';
+  const prop = FX.dataset.t === 'propuesta', f = c ? dCon(c) : '';
+  $('#xTit').textContent = (c ? 'Editar ' : 'Nueva ') + (prop ? 'propuesta' : 'cita (audición, prueba…)');
+  (FX.elements.titulo as HTMLInputElement).placeholder = prop ? 'Ej.: Tosca en el Liceu' : 'Ej.: Audición para el Teatro Real';
+  (FX.elements.fechaD as HTMLInputElement).required = !prop; (FX.elements.anio as HTMLInputElement).required = prop;
+  ['titulo', 'cliente', 'ciudad', 'notas'].forEach(k => FX.elements[k].value = c?.[k] || '');
+  FX.elements.importe.value = c && +c.importe ? c.importe : '';
+  FX.elements.anio.value = f.slice(0, 4) || String(hoy.getFullYear()); FX.elements.mes.value = f.slice(5, 7); FX.elements.dia.value = f.length === 10 ? String(+f.slice(8)) : ''; pintaDia();
+  FX.elements.fechaD.value = f.length === 10 ? f : '';
+  FX.elements.alojamiento.checked = c?.alojamiento === 'si'; FX.elements.desplazamiento.checked = c?.desplazamiento === 'si';
+  $('#xBorrar').hidden = !c;
+  $('#dlgX').showModal();
+}
+/** Una propuesta que se cierra pasa a contrato: se abre el formulario de contrato con sus datos. */
+function confirmarPropuesta(c: any) {
+  const f = dCon(c), dia = f.length === 10 ? f : '';
+  abrir({ ...c, estado: 'confirmado', _conf: true, fechaConcierto: dia, fecha: dia || hoyStr, agenciaPct: state.ajustes.agenciaPct, ivaPct: state.ajustes.ivaPct, retencionPct: state.ajustes.retencionPct, modalidad: 'factura' });
+  if (!dia) toast('Pon el día del concierto y revisa el caché');
+}
+FX.addEventListener('submit', async (e: Event) => {
+  e.preventDefault(); if (!FX.reportValidity()) return;
+  const E = FX.elements, prop = FX.dataset.t === 'propuesta';
+  const conGasto = (e as SubmitEvent).submitter?.id === 'xGasto' && !prop;
+  const fecha = prop ? [String(E.anio.value).padStart(4, '0'), E.mes.value, E.mes.value && E.dia.value ? String(E.dia.value).padStart(2, '0') : ''].filter(Boolean).join('-') : E.fechaD.value;
+  const prev = todosC().find((x: any) => x.id === extraId) || {};
+  const v: any = { ...prev, id: extraId || undefined, estado: prop ? 'propuesta' : 'otro', titulo: E.titulo.value.trim(), fechaConcierto: fecha, fecha, importe: prop ? +E.importe.value || 0 : 0,
+    cliente: E.cliente.value.trim(), ciudad: E.ciudad.value.trim(), notas: E.notas.value, alojamiento: !prop && E.alojamiento.checked ? 'si' : 'no', desplazamiento: !prop && E.desplazamiento.checked ? 'si' : 'no', modalidad: '' };
+  const btn = $('#xGo'); btn.disabled = $('#xGasto').disabled = true;
+  try {
+    let id = extraId;
+    if (DEMO) { id = extraId || 'x' + Date.now(); v.id = id; ponTodos(extraId ? todosC().map((x: any) => x.id === extraId ? v : x) : [...todosC(), v]); demoSave(); }
+    else { const antes = new Set(todosC().map((x: any) => x.id)); setData(await api('saveContract', { contrato: v, file: null, facFile: null, nomFiles: [] })); id = extraId || todosC().find((x: any) => !antes.has(x.id))?.id || null; }
+    $('#anio').value = fecha.slice(0, 4); render(); $('#dlgX').close();
+    toast(prop ? 'Propuesta guardada' : 'Guardado');
+    if (conGasto && id) abrirGasto(null, id);
+  } catch (err: any) { toast('No se pudo guardar: ' + err.message); }
+  finally { btn.disabled = $('#xGasto').disabled = false; }
+});
+$('#xCancel').onclick = () => $('#dlgX').close();
+let xArmado = false;
+$('#xBorrar').onclick = async () => {
+  const b = $('#xBorrar');
+  if (!xArmado) { xArmado = true; b.textContent = '¿Seguro? Pulsa otra vez'; setTimeout(() => { xArmado = false; b.textContent = 'Borrar'; }, 4000); return; }
+  xArmado = false; b.textContent = 'Borrar';
+  try {
+    if (DEMO) { ponTodos(todosC().filter((c: any) => c.id !== extraId)); demoSave(); render(); }
+    else setData(await api('deleteContract', { id: extraId }));
+    $('#dlgX').close(); toast('Borrado');
+  } catch (err: any) { toast('No se pudo borrar: ' + err.message); }
+};
 $('#anio').onchange = () => { const y = +$('#anio').value; mesVer = y === hoy.getFullYear() ? new Date(y, hoy.getMonth(), 1) : new Date(y, 0, 1); render(); };
 $('#buscar').oninput = () => lista(hacienda(+$('#anio').value).del);
 
