@@ -679,7 +679,7 @@ body[data-view=normas] .fab{display:none}
   <div id="demo" class="banner" hidden>Estás viendo un ejemplo con datos inventados. Lo que cambies solo se guarda en este navegador.</div>
   <div class="view" data-view="inicio">
     <section class="panel onb" id="onb" hidden>
-      <div><h3 class="h3" style="margin:0">Primeros pasos</h3><p class="sub" style="margin:4px 0 0">Tres cosas y tendrás tu carrera en orden.</p></div>
+      <div><h3 class="h3" style="margin:0">Primeros pasos</h3><p class="sub" style="margin:4px 0 0">Tres cosas y tendrás tu carrera en orden.</p><button type="button" class="lnk" id="onbX" style="all:unset;cursor:pointer;margin-top:10px;display:inline-block;text-decoration:underline;text-underline-offset:3px;color:var(--soft)">Ocultar</button></div>
       <ol class="steps" id="onbSteps"></ol>
     </section>
     <section class="hero2" id="hero" aria-labelledby="heroT"></section>
@@ -2605,7 +2605,9 @@ function onboarding() {
     ['Apunta un gasto con su factura', (state.gastos || []).length > 0, () => { location.hash = 'gastos'; abrirGasto(); }],
   ];
   const hechos = pasos.filter(p => p[1]).length;
-  $('#onb').hidden = hechos === pasos.length;
+  let oculto = false; try { oculto = localStorage.getItem('tc-onb-oculto') === '1'; } catch {}
+  $('#onb').hidden = oculto || hechos === pasos.length;
+  $('#onbX').onclick = () => { try { localStorage.setItem('tc-onb-oculto', '1'); } catch {} $('#onb').hidden = true; };
   const L = $('#onbSteps'); L.replaceChildren();
   pasos.forEach(([t, ok, fn]) => { const li = document.createElement('li'); const b = document.createElement('button'); b.type = 'button'; if (ok) b.className = 'ok'; const ck = document.createElement('span'); ck.className = 'ck'; ck.textContent = ok ? '✓' : ''; const tx = document.createElement('span'); tx.textContent = t; b.append(ck, tx); b.onclick = fn; li.append(b); L.append(li); });
 }
