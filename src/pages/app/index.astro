@@ -301,6 +301,10 @@ body{font-size:17px}
 .ccA{display:flex;gap:8px;align-items:center;justify-content:flex-end}
 .pill.nx{background:#eef0f6;color:#3d4766}
 .cc.prop{border-style:dashed}
+.cbar{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;margin:0 0 14px;align-items:center}
+.cbar>*{min-height:46px;margin:0!important}.cbar select{width:auto;min-width:0}
+.cbar .cord{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:12px;padding:0 14px;font-weight:600;white-space:nowrap}
+@media(max-width:700px){.cbar{grid-template-columns:1fr 1fr auto}.cbar select{padding-right:34px;font-size:15px}.cbar #buscar{grid-column:1/-1}}
 .ctipo{margin:0 0 12px;max-width:100%;overflow-x:auto}.ctipo small{margin-left:6px;font-size:12px;opacity:.7}.ctipo small:empty{display:none}
 #lista .gm>.list,#lista .gq>.list{margin:10px 0 6px}
 .xconf{width:100%;min-height:48px;margin:0 0 14px}
@@ -727,11 +731,11 @@ body[data-view=normas] .fab{display:none}
     </div>
   </div>
   <div class="seg ctipo" role="tablist" aria-label="Qué ver" id="cTipo"><button type="button" role="tab" data-t="conf" aria-selected="true">Confirmados<small class="num"></small></button><button type="button" role="tab" data-t="propuesta" aria-selected="false">Propuestas<small class="num"></small></button><button type="button" role="tab" data-t="otro" aria-selected="false">Otros<small class="num"></small></button></div>
-  <div class="gbar" id="cBar">
-    <label class="gbus">Buscar<input id="buscar" type="search" placeholder="Concierto, teatro, ciudad…" /></label>
-    <label>Mostrar<select id="cEst"><option value="">Todo</option><option value="fut">Próximos</option><option value="pas">Ya hechos</option><option value="sincob">Sin cobrar</option><option value="sinfac">Sin factura</option></select></label>
-    <label>Mes<select id="cMes"><option value="">Todos</option></select></label>
-    <label>Orden<select id="cOrd"><option value="desc">Más recientes primero</option><option value="asc">Más antiguos primero</option></select></label>
+  <div class="cbar" id="cBar">
+    <input id="buscar" type="search" placeholder="Buscar concierto, teatro, ciudad…" aria-label="Buscar" />
+    <select id="cAnio" aria-label="Año"><option value="">Año</option></select>
+    <select id="cMes" aria-label="Mes"><option value="">Mes</option></select>
+    <button type="button" class="cord" id="cOrd" data-v="desc" aria-label="Cambiar el orden">↓ Recientes</button>
   </div>
   <p class="sub" id="cRes" hidden></p>
   <div class="list" id="lista"></div>
@@ -1668,22 +1672,21 @@ const cAbiertos = new Set<string>(), cPlegados = new Set<string>();
 const esTipo = (c: any, t: string) => t === 'conf' ? firme(c) : c.estado === t;
 /** Lista de Contratos: Confirmados, Propuestas u Otros, de todos los años, plegable por año y mes (como Gastos). */
 function lista(_del?: any[]) {
-  const q = ($('#buscar').value || '').trim().toLowerCase(), fe = ($('#cEst') as HTMLSelectElement).value, ord = ($('#cOrd') as HTMLSelectElement).value;
+  const q = ($('#buscar').value || '').trim().toLowerCase(), ord = $('#cOrd').dataset.v;
   document.querySelectorAll<HTMLButtonElement>('#cTipo button').forEach(b => { b.setAttribute('aria-selected', String(b.dataset.t === cTipo)); const n = todosC().filter((c: any) => esTipo(c, b.dataset.t!)).length; b.querySelector('small')!.textContent = n ? String(n) : ''; });
   const todos = todosC().filter((c: any) => esTipo(c, cTipo));
-  const CM = $('#cMes') as HTMLSelectElement, mSel = CM.value;
-  const meses = [...new Set(todos.map(c => dCon(c).slice(0, 7)).filter(m => /^\d{4}-\d{2}$/.test(m)))].sort().reverse();
-  CM.replaceChildren(new Option('Todos', '')); meses.forEach(m => { const nm = MLARGO[+m.slice(5, 7) - 1]; CM.add(new Option(`${nm[0].toUpperCase() + nm.slice(1)} ${m.slice(0, 4)}`, m)); });
-  CM.value = meses.includes(mSel) ? mSel : '';
-  const fm = CM.value, filtrando = !!(q || fe || fm);
+  // Año y mes: solo los que tienen algo.
+  const CA = $('#cAnio') as HTMLSelectElement, CM = $('#cMes') as HTMLSelectElement, aSel = CA.value, mSel = CM.value;
+  const ys = [...new Set(todos.map(c => dCon(c).slice(0, 4)).filter(y => /^\d{4}$/.test(y)))].sort().reverse();
+  CA.replaceChildren(new Option('Año', '')); ys.forEach(y => CA.add(new Option(y, y))); CA.value = ys.includes(aSel) ? aSel : '';
+  const fa = CA.value;
+  const ms = [...new Set(todos.filter(c => !fa || dCon(c).startsWith(fa)).map(c => dCon(c).slice(5, 7)).filter(m => /^\d{2}$/.test(m)))].sort();
+  CM.replaceChildren(new Option('Mes', '')); ms.forEach(m => { const nm = MLARGO[+m - 1]; CM.add(new Option(nm[0].toUpperCase() + nm.slice(1), m)); }); CM.value = ms.includes(mSel) ? mSel : '';
+  const fm = CM.value, filtrando = !!(q || fa || fm);
   const items = todos.filter(c => {
     if (q && !`${c.titulo} ${c.cliente} ${c.ciudad} ${c.repertorio} ${c.notas}`.toLowerCase().includes(q)) return false;
-    if (fm && !dCon(c).startsWith(fm)) return false;
-    const pas = dCon(c) <= hoyStr, ok = firme(c);
-    if (fe === 'fut' && pas) return false;
-    if (fe === 'pas' && !pas) return false;
-    if (fe === 'sincob' && (!ok || !pas || c.cobrado === 'si')) return false;
-    if (fe === 'sinfac' && (!ok || c.facNum || esNom(c))) return false;
+    if (fa && !dCon(c).startsWith(fa)) return false;
+    if (fm && dCon(c).slice(5, 7) !== fm) return false;
     return true;
   }).sort((x, z) => ord === 'asc' ? ordF(x).localeCompare(ordF(z)) : ordF(z).localeCompare(ordF(x)));
   const R = $('#cRes'); R.hidden = !filtrando;
@@ -2377,9 +2380,10 @@ function itemGasto(x: any) {
   }
 }
 const repintaC = () => lista(hacienda(+$('#anio').value).del);
-['#cEst', '#cMes'].forEach(s2 => $(s2).addEventListener('change', repintaC));
-$('#cOrd').addEventListener('change', () => { try { localStorage.setItem('tc-orden', ($('#cOrd') as HTMLSelectElement).value); } catch {} repintaC(); });
-try { const o = localStorage.getItem('tc-orden'); if (o === 'asc' || o === 'desc') ($('#cOrd') as HTMLSelectElement).value = o; } catch {}
+['#cAnio', '#cMes'].forEach(s2 => $(s2).addEventListener('change', repintaC));
+const pintaOrd = (v: string) => { const b = $('#cOrd'); b.dataset.v = v; b.textContent = v === 'asc' ? '↑ Antiguos' : '↓ Recientes'; b.title = v === 'asc' ? 'Lo más antiguo arriba' : 'Lo más reciente arriba'; };
+$('#cOrd').addEventListener('click', () => { const v = $('#cOrd').dataset.v === 'asc' ? 'desc' : 'asc'; pintaOrd(v); try { localStorage.setItem('tc-orden', v); } catch {} repintaC(); });
+try { const o = localStorage.getItem('tc-orden'); pintaOrd(o === 'asc' ? 'asc' : 'desc'); } catch {}
 const repintaG = () => gastos(+$('#anio').value);
 $('#gBus').addEventListener('input', repintaG); $('#gFil').addEventListener('change', repintaG); $('#gEst').addEventListener('change', repintaG);
 $('#gAnio').addEventListener('change', () => { const a = $('#anio') as HTMLSelectElement; a.value = ($('#gAnio') as HTMLSelectElement).value; a.dispatchEvent(new Event('change')); });
