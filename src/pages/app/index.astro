@@ -138,6 +138,23 @@ body:not([data-view=contratos]):not([data-view=clientes]) #cwrap{display:none}
 .day.today .n{background:var(--wine);color:#fff;border-radius:999px;width:24px;height:24px;display:grid;place-items:center}
 .chip{display:block;width:100%;text-align:left;min-height:0;padding:3px 7px;border-radius:6px;font-size:12px;font-weight:600;background:var(--ok);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chip.tax{background:var(--rose);color:var(--wine2);cursor:default}
+.chip.k-produccion{background:var(--ink);color:#fff}
+.chip.k-recital{background:var(--ok);color:#fff}
+.chip.k-audicion{background:var(--mark);color:var(--ink)}
+.chip.prop{background:#fff;border:1.5px dashed currentColor}
+.chip.prop.k-produccion{color:var(--ink)}.chip.prop.k-recital{color:var(--ok)}.chip.prop.k-audicion{color:var(--ink);border-color:#C9A800;background:var(--mark2)}
+.leyenda{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 12px;padding:0;list-style:none;font-size:13px;color:var(--soft)}
+.leyenda li{display:flex;align-items:center;gap:6px}
+.leyenda i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.leyenda .k-produccion{background:var(--ink)}.leyenda .k-recital{background:var(--ok)}.leyenda .k-audicion{background:var(--mark);border:1px solid #C9A800}.leyenda .prop{background:#fff;border:1.5px dashed var(--soft)}
+.mesl .it .pt{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:6px;vertical-align:1px}
+#calGrid{touch-action:pan-y}
+.grid.va-izq{animation:calIzq .22s ease-out}.grid.va-der{animation:calDer .22s ease-out}
+@keyframes calIzq{from{transform:translateX(24px);opacity:.3}to{transform:none;opacity:1}}
+@keyframes calDer{from{transform:translateX(-24px);opacity:.3}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.grid.va-izq,.grid.va-der{animation:none}}
+.desliza{display:none;font-size:13px;color:var(--soft);margin:8px 0 0;text-align:center}
+@media(hover:none) and (pointer:coarse){.desliza{display:block}}
 .mesl{margin-top:16px;display:grid;gap:8px}
 .mesl .it{display:grid;grid-template-columns:4.5em minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);cursor:pointer;text-align:left;min-height:52px;font-weight:400;color:var(--ink)}
 .mesl .it b{font-family:Onest,system-ui,sans-serif}
@@ -704,7 +721,9 @@ body[data-view=normas] .fab{display:none}
   <div class="list" id="lista"></div>
   <section class="panel" id="calView" hidden aria-labelledby="mesTit">
     <div class="calh"><button type="button" class="nav" id="mesPrev" aria-label="Mes anterior">‹</button><h3 id="mesTit"></h3><button type="button" class="nav" id="mesNext" aria-label="Mes siguiente">›</button><button type="button" class="hoyb" id="mesHoy">Hoy</button><button type="button" class="ghost" id="icsBtn" style="min-height:44px">Pasar a mi calendario</button></div>
+    <ul class="leyenda" aria-label="Colores del calendario"><li><i class="k-produccion"></i>Producción</li><li><i class="k-recital"></i>Recital</li><li><i class="k-audicion"></i>Audición</li><li><i class="prop"></i>Propuesta (sin confirmar)</li></ul>
     <div class="grid" id="calGrid"></div>
+    <p class="desliza">Desliza a los lados para cambiar de mes</p>
     <div id="calMes" class="mesl"></div>
   </section>
 
@@ -1721,11 +1740,23 @@ function setVista(v: string) {
   try { localStorage.setItem('mar-vista', v); } catch {}
   if (v === 'cal') calendario();
 }
+// Color en el calendario: audición, recital o producción (el resto de contratos).
+const claseCal = (c: any): string => {
+  const t = `${c.tipo || ''} ${c.titulo || ''}`.toLowerCase();
+  if (c.estado === 'otro' || /audici/.test(t)) return 'audicion';
+  if (/recital/.test(t)) return 'recital';
+  return 'produccion';
+};
+const NOM_CLASE: Record<string, string> = { audicion: 'Audición', recital: 'Recital', produccion: 'Producción' };
+const animaMes = (dir: string) => { const g = $('#calGrid'); g.classList.remove('va-izq', 'va-der'); void g.offsetWidth; g.classList.add(dir); };
+const esPropuesta = (c: any) => c.estado === 'propuesta';
+// Contratos confirmados + propuestas y otros (que viven aparte para no tocar cuentas).
+const enCal = (): any[] => [...state.contratos, ...((state as any).extras || [])];
 function calendario() {
   const y = mesVer.getFullYear(), m = mesVer.getMonth();
   $('#mesTit').textContent = `${MLARGO[m][0].toUpperCase()}${MLARGO[m].slice(1)} ${y}`;
   const porDia: Record<string, any[]> = {};
-  state.contratos.forEach((c: any) => { (porDia[dCon(c)] ||= []).push(c); });
+  enCal().forEach((c: any) => { (porDia[dCon(c)] ||= []).push(c); });
   const tax: Record<string, string> = {};
   [y - 1, y].forEach(yy => plazos(yy).forEach((p, i) => { tax[ymd(p.fecha)] = `Hacienda T${i + 1}`; }));
   const G = $('#calGrid'); G.replaceChildren();
@@ -1736,26 +1767,38 @@ function calendario() {
     const d = new Date(ini); d.setDate(ini.getDate() + i); const k = ymd(d);
     const cel = document.createElement('div'); cel.className = 'day' + (d.getMonth() !== m ? ' out' : '') + (k === hoyStr ? ' today' : '');
     const n = document.createElement('span'); n.className = 'n'; n.textContent = String(d.getDate()); cel.append(n);
-    (porDia[k] || []).forEach(c => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = c.titulo; b.title = `${c.titulo}, ${c.cliente || ''}`; b.onclick = () => abrir(c); cel.append(b); });
+    (porDia[k] || []).forEach(c => { const cl = claseCal(c), pr = esPropuesta(c); const b = document.createElement('button'); b.type = 'button'; b.className = `chip k-${cl}${pr ? ' prop' : ''}`; b.textContent = c.titulo; b.title = `${NOM_CLASE[cl]}${pr ? ' (propuesta)' : ''}: ${c.titulo}${c.cliente ? ', ' + c.cliente : ''}`; b.setAttribute('aria-label', b.title); b.onclick = () => abrir(c); cel.append(b); });
     if (tax[k]) { const t = document.createElement('span'); t.className = 'chip tax'; t.textContent = tax[k]; t.title = 'Último día para pagar IVA (303) e IRPF (130)'; cel.append(t); }
     G.append(cel);
   }
   const L = $('#calMes'); L.replaceChildren();
-  const delMes = state.contratos.filter((c: any) => dCon(c).startsWith(`${y}-${String(m + 1).padStart(2, '0')}`)).sort((a: any, b: any) => dCon(a).localeCompare(dCon(b)));
-  if (!delMes.length) { const p = document.createElement('p'); p.className = 'note'; p.textContent = 'No hay conciertos este mes.'; L.append(p); }
+  const delMes = enCal().filter((c: any) => dCon(c).startsWith(`${y}-${String(m + 1).padStart(2, '0')}`)).sort((a: any, b: any) => dCon(a).localeCompare(dCon(b)));
+  if (!delMes.length) { const p = document.createElement('p'); p.className = 'note'; p.textContent = 'No hay nada apuntado este mes.'; L.append(p); }
   delMes.forEach((c: any) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'it'; b.onclick = () => abrir(c);
-    const f = document.createElement('span'); f.className = 'lbl'; f.textContent = new Date(dCon(c) + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
-    const t = document.createElement('span'); t.textContent = c.cliente ? `${c.titulo}, ${c.cliente}` : c.titulo;
-    const v = document.createElement('b'); v.className = 'num'; v.style.color = 'var(--ok)'; v.textContent = eur(calc(c, state.ajustes).neto);
+    const f = document.createElement('span'); f.className = 'lbl'; f.textContent = dCon(c).length < 10 ? 'Sin día' : new Date(dCon(c) + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+    const t = document.createElement('span'); const cl = claseCal(c), pt = document.createElement('i'); pt.className = 'pt'; pt.style.background = cl === 'audicion' ? 'var(--mark)' : cl === 'recital' ? 'var(--ok)' : 'var(--ink)'; pt.title = NOM_CLASE[cl]; t.append(pt, c.cliente ? `${c.titulo}, ${c.cliente}` : c.titulo); if (esPropuesta(c)) t.append(' (propuesta)');
+    const v = document.createElement('b'); v.className = 'num'; v.style.color = 'var(--ok)'; v.textContent = c.estado === 'otro' || !(+c.importe > 0) ? '' : eur(calc(c, state.ajustes).neto);
     b.append(f, t, v); L.append(b);
   });
 }
 $('#vLista').onclick = () => setVista('lista');
 $('#vCal').onclick = () => setVista('cal');
-$('#mesPrev').onclick = () => { mesVer = new Date(mesVer.getFullYear(), mesVer.getMonth() - 1, 1); calendario(); };
-$('#mesNext').onclick = () => { mesVer = new Date(mesVer.getFullYear(), mesVer.getMonth() + 1, 1); calendario(); };
+$('#mesPrev').onclick = () => { mesVer = new Date(mesVer.getFullYear(), mesVer.getMonth() - 1, 1); calendario(); animaMes('va-der'); };
+$('#mesNext').onclick = () => { mesVer = new Date(mesVer.getFullYear(), mesVer.getMonth() + 1, 1); calendario(); animaMes('va-izq'); };
 $('#mesHoy').onclick = () => { mesVer = new Date(hoy.getFullYear(), hoy.getMonth(), 1); calendario(); };
+// Deslizar el calendario a los lados para cambiar de mes (pantallas táctiles).
+(() => {
+  const g = $('#calGrid'); let x0 = 0, y0 = 0, t0 = 0, activo = false;
+  g.addEventListener('touchstart', (e: TouchEvent) => { if (e.touches.length !== 1) { activo = false; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now(); activo = true; }, { passive: true });
+  g.addEventListener('touchend', (e: TouchEvent) => {
+    if (!activo) return; activo = false;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5 || Date.now() - t0 > 800) return;
+    $(dx < 0 ? '#mesNext' : '#mesPrev').click();
+  }, { passive: true });
+  g.addEventListener('touchcancel', () => { activo = false; }, { passive: true });
+})();
 document.addEventListener('keydown', (e: KeyboardEvent) => { if (vista !== 'cal' || document.querySelector('dialog[open]') || (e.target as HTMLElement).matches('input,textarea,select')) return; if (e.key === 'ArrowLeft') $('#mesPrev').click(); if (e.key === 'ArrowRight') $('#mesNext').click(); });
 
 /* ---------- pestañas e inicio ---------- */
