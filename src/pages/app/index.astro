@@ -67,6 +67,8 @@ main{max-width:1100px;margin:-64px auto 0;padding:0 max(5vw,16px) 48px}
 .empty{text-align:center;padding:40px 16px;color:var(--soft)}
 .back{color:var(--soft);text-decoration:none;font-weight:600;display:inline-flex;align-items:center;min-height:44px}.back:hover{color:var(--ink)}
 .cliHint .chip{width:auto!important;height:auto!important;min-height:36px!important;line-height:1.2!important;flex:0 0 auto!important;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:inherit;font-size:14px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}.cliHint .chip:hover{border-color:var(--ink)}.cliHint .chip.nuevo{border-style:dashed}
+.lblsub{display:block;font-weight:400;font-size:13px;color:var(--soft);margin:1px 0 4px}
+.cliHint .cliSel{display:flex;flex-direction:column;gap:2px;flex:1 1 220px;padding:10px 12px;border:1px solid var(--ink);border-radius:12px;background:var(--card);color:var(--ink)}.cliHint .cliSel b{font-size:16px}.cliHint .cliSel small{color:var(--soft);font-size:13px}.cliHint .cliSel .ok{color:var(--ok)}
 .cliHint{margin:-4px 0 0;font-size:14px;color:var(--soft);display:flex;gap:8px;align-items:center;flex-wrap:wrap}.cliHint.ok{color:var(--ok)}
 dialog{border:0;border-radius:22px;padding:0;width:min(760px,96vw);background:var(--card);color:var(--ink);box-shadow:0 30px 80px #0006}
 dialog::backdrop{background:#1F232899}
@@ -1014,9 +1016,10 @@ body[data-view=normas] .fab{display:none}
           <label class="full">¿Qué vas a cantar?<input name="titulo" required placeholder="Ej.: Recital La Salerosa" /></label>
           <label>¿Desde qué día?<input name="fechaConcierto" type="date" required /></label>
           <label>¿Hasta qué día? (si dura más de uno)<input name="fechaFin" type="date" /></label>
-          <label class="full">¿Dónde?<input name="ciudad" placeholder="Ciudad, país" /></label>
-          <label class="full">Cliente: quién te contrata y te paga<input name="cliente" autocomplete="off" placeholder="Escribe el teatro, festival u orquesta" /></label>
+          <label class="full">¿Quién te contrata y te paga? <small class="lblsub">Es tu cliente: el teatro, festival u orquesta que pone su nombre en la factura</small><input name="cliente" autocomplete="off" placeholder="Escribe o elige abajo" /></label>
           <p class="full cliHint" id="cliHint" hidden></p>
+          <label class="full">¿En qué ciudad es el concierto? <small class="lblsub">Donde cantas, aunque el cliente sea de otro sitio. Se usa para el viaje, el calendario y «Carrera».</small><input name="ciudad" autocomplete="off" placeholder="Ciudad, país (si es fuera de España)" /></label>
+          <p class="full cliHint" id="ciuHint" hidden></p>
           <details class="full opts"><summary>Más sobre el concierto (tipo, obra, debut)</summary>
             <div class="fields" style="margin-top:10px">
               <label>Tipo<select name="tipo"><option value="">Elige…</option><option>Ópera</option><option>Zarzuela</option><option>Recital</option><option>Concierto con orquesta</option><option>Oratorio o sacro</option><option>Gala</option><option>Grabación</option><option>Masterclass o docencia</option><option>Otro</option></select></label>
@@ -2803,7 +2806,7 @@ FK.addEventListener('submit', async (e: Event) => {
   e.preventDefault(); if (!FK.reportValidity()) return;
   const d: any = Object.fromEntries(new FormData(FK) as any);
   const btn = $('#kGo'); btn.disabled = true; btn.textContent = 'Guardando…';
-  try { await guardaCliente({ ...d, id: kEdit && !kEdit.auto ? kEdit.id : '' }); $('#dlgK').close(); toast('Cliente guardado'); if (cliDesdeContrato && $('#dlg').open && !String(F.elements.cliente.value).trim()) F.elements.cliente.value = String(d.nombre || '').trim(); cliDesdeContrato = false; pistaCli(); }
+  try { await guardaCliente({ ...d, id: kEdit && !kEdit.auto ? kEdit.id : '' }); $('#dlgK').close(); toast('Cliente guardado'); if (cliDesdeContrato && $('#dlg').open && !String(F.elements.cliente.value).trim()) F.elements.cliente.value = String(d.nombre || '').trim(); cliDesdeContrato = false; pistaCli(); if ($('#dlg').open) pistaCiu(true); }
   catch (err: any) { toast('No se pudo guardar: ' + err.message); }
   finally { btn.disabled = false; btn.textContent = 'Guardar cliente'; }
 });
@@ -2845,11 +2848,37 @@ function pistaCli() {
   }
   const k = buscaCliente(n); h.hidden = false;
   if (!k) { const ms = coincidencias(n); if (ms.length) { const t = document.createElement('span'); t.textContent = '¿Es alguno de estos?'; h.append(t, ...ms.map(m => chipCli(m, F.elements.cliente))); return; } }
-  if (k && k.nif && k.dir) { h.classList.add('ok'); h.textContent = '✓ Cliente guardado: sus datos irán a la factura.'; return; }
-  const t = document.createElement('span'); t.textContent = k ? 'Faltan su NIF o su dirección.' : 'No está en tus clientes.';
-  const b = document.createElement('button'); b.type = 'button'; b.className = 'btn3 sm'; b.textContent = k ? 'Completar sus datos' : 'Guardarlo como cliente';
-  b.onclick = () => abrirCliente(k || null, n);
-  h.append(t, b);
+  // Ficha del cliente elegido: quién es, de dónde, y si sus datos de factura están completos.
+  const box = document.createElement('span'); box.className = 'cliSel';
+  const nb = document.createElement('b'); nb.textContent = k ? k.nombre : n;
+  const sb = document.createElement('small'); const ciu = k ? ciudadesCli(k.nombre)[0] : '';
+  sb.textContent = k ? [k.dir ? String(k.dir).split('\n').pop() : '', ciu && `Último concierto con él: ${ciu}`, k.n ? `${k.n} ${k.n === 1 ? 'contrato' : 'contratos'}` : ''].filter(Boolean).join(' · ') || 'En tus clientes' : 'Cliente nuevo: todavía no está en tu lista de clientes';
+  const st = document.createElement('small'); box.append(nb, sb, st);
+  const listo = k && k.nif && k.dir;
+  st.textContent = listo ? '✓ Tiene NIF y dirección: saldrán solos en la factura' : k ? 'Le faltan el NIF o la dirección para poder facturarle' : 'Guárdalo una vez y su NIF y dirección saldrán solos en tus facturas';
+  if (listo) st.className = 'ok';
+  h.append(box);
+  if (!listo) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn3 sm'; b.textContent = k ? 'Completar sus datos' : '+ Añadir a mis clientes'; b.onclick = () => { cliDesdeContrato = true; abrirCliente(k || null, n); }; h.append(b); }
+}
+/** Ciudades donde has cantado para un cliente, de la más reciente a la más antigua. */
+function ciudadesCli(nombre: string) {
+  const q = normC(nombre), r: string[] = [];
+  todosC().filter((c: any) => q && normC(c.cliente) === q && String(c.ciudad || '').trim()).sort((a: any, b: any) => dCon(b).localeCompare(dCon(a))).forEach((c: any) => { const x = String(c.ciudad).trim(); if (!r.some(y => sinT(y) === sinT(x))) r.push(x); });
+  return r;
+}
+/** Ciudad: propone la del último concierto con ese cliente y, si no, tus ciudades de siempre. */
+function pistaCiu(cambioCli = false) {
+  const h = $('#ciuHint'), inp = F.elements.ciudad as HTMLInputElement, cli = String(F.elements.cliente.value || '').trim();
+  const delCli = ciudadesCli(cli);
+  if (cambioCli && (!inp.value.trim() || inp.dataset.auto === '1')) { inp.value = delCli[0] || ''; if (delCli[0]) inp.dataset.auto = '1'; else delete inp.dataset.auto; }
+  h.replaceChildren(); const v = inp.value.trim();
+  const cnt: Record<string, number> = {}; todosC().forEach((c: any) => { const x = String(c.ciudad || '').trim(); if (x) cnt[x] = (cnt[x] || 0) + 1; });
+  const ops = [...delCli, ...Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])].filter((x, i, a) => a.findIndex(y => sinT(y) === sinT(x)) === i && sinT(x) !== sinT(v) && (!v || sinT(x).includes(sinT(v)))).slice(0, 6);
+  const t = document.createElement('span');
+  if (v && inp.dataset.auto === '1') t.textContent = `Puesta desde tu último concierto con ${cli}. Cámbiala si este es en otro sitio.`;
+  else if (ops.length) t.textContent = v ? '¿Es alguna de estas?' : delCli.length ? `Donde has cantado con ${cli}:` : 'Tus ciudades:';
+  h.hidden = !t.textContent; if (h.hidden) return;
+  h.append(t, ...(inp.dataset.auto === '1' ? [] : ops.map(x => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = x; b.onclick = () => { inp.value = x; delete inp.dataset.auto; pistaCiu(); }; return b; })));
 }
 const CAMPOS_FC = [['clienteNif', 'nif'], ['clienteDir', 'dir'], ['clienteEmail', 'email']] as const;
 /** Rellena NIF, dirección y email con los del cliente elegido; si se cambia a uno nuevo, vacía los del anterior. */
@@ -3092,7 +3121,8 @@ FP.addEventListener('submit', async (e: Event) => {
 
 /* ---------- formulario ---------- */
 const F = $('#form');
-F.elements.cliente.addEventListener('input', () => pistaCli());
+F.elements.cliente.addEventListener('input', () => { pistaCli(); pistaCiu(true); });
+F.elements.ciudad.addEventListener('input', (e: Event) => { if (e.isTrusted) delete (F.elements.ciudad as HTMLInputElement).dataset.auto; pistaCiu(); });
 function vals() {
   const d: any = Object.fromEntries(new FormData(F) as any); const nom = d.modalidad === 'nomina';
   const r: any = { ...d, modalidad: nom ? 'nomina' : 'factura', alojamiento: d.alojamiento ? 'si' : 'no', desplazamiento: d.desplazamiento ? 'si' : 'no', cobrado: d.cobrado ? 'si' : 'no', debut: d.debut ? 'si' : 'no', calendario: d.calendario ? 'si' : 'no', ensayoFin: d.ensayoIni ? (d.ensayoFin && d.ensayoFin >= d.ensayoIni ? d.ensayoFin : d.ensayoIni) : '', fechaFin: d.fechaFin && d.fechaFin > d.fechaConcierto ? d.fechaFin : '', importe: +d.importe || 0, agenciaPct: +d.agenciaPct || 0, ivaPct: nom ? 0 : +d.ivaPct, retencionPct: nom ? (d.retNom === '' ? 2 : +d.retNom) : +d.retencionPct, ssPct: nom ? (d.ssPct === '' ? SS_NOM : +d.ssPct) : '', diasCot: nom && d.diasCot !== '' ? +d.diasCot : '', nominas: nom ? leeNoms() : [] };
@@ -3261,7 +3291,7 @@ function abrir(c: any = null, base: any = null) {
   ($('#ensOpt') as HTMLDetailsElement).open = !!d.ensayoIni;
   ['titulo', 'cliente', 'ciudad', 'tipo', 'repertorio', 'fechaConcierto', 'fechaFin', 'fecha', 'importe', 'agenciaPct', 'ivaPct', 'retencionPct', 'notas', 'diasCot', 'ensayoIni', 'ensayoFin'].forEach(k => { if (d[k] !== undefined) F.elements[k].value = d[k]; });
   F.elements.fechaFin.min = F.elements.fechaConcierto.value || '';
-  F.elements.ensayoFin.min = F.elements.ensayoIni.value || ''; pistaCli();
+  F.elements.ensayoFin.min = F.elements.ensayoIni.value || ''; delete (F.elements.ciudad as HTMLInputElement).dataset.auto; pistaCli(); pistaCiu();
   const nomC = esNom(d); (F.querySelector(`input[name=modalidad][value=${nomC ? 'nomina' : 'factura'}]`) as HTMLInputElement).checked = true;
   F.elements.retNom.value = nomC ? d.retencionPct : 2; F.elements.ssPct.value = nomC && d.ssPct !== '' && d.ssPct !== undefined ? d.ssPct : SS_NOM;
   if (!nomC) { if (!['10', '21', '0'].includes(String(F.elements.ivaPct.value))) F.elements.ivaPct.value = a.ivaPct; }
