@@ -293,7 +293,7 @@ body{font-size:17px}
 .ccmain{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;padding:10px;border-radius:14px}
 .ccmain:focus-visible{outline:3px solid var(--wine2)}
 .dt{width:58px;height:62px;border-radius:14px;background:var(--rose);color:var(--wine);display:grid;place-content:center;text-align:center;line-height:1}
-.dt b{font-family:Onest,system-ui,sans-serif;font-size:24px}.dt small{font-size:11px;font-weight:700;letter-spacing:.04em;margin-top:3px}
+.dt b{font-family:Onest,system-ui,sans-serif;font-size:24px}.dt.rg b{font-size:17px;letter-spacing:-.02em}.dt.rg small{font-size:10px}.dt small{font-size:11px;font-weight:700;letter-spacing:.04em;margin-top:3px}
 .ccx{display:grid;gap:3px;min-width:0}.ccT{font-family:Onest,system-ui,sans-serif;font-size:19px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ccS{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ccP{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px}.ccP .pill{margin:0}
@@ -1012,8 +1012,9 @@ body[data-view=normas] .fab{display:none}
         <h4 class="step"><span>1</span>El concierto</h4>
         <div class="fields">
           <label class="full">¿Qué vas a cantar?<input name="titulo" required placeholder="Ej.: Recital La Salerosa" /></label>
-          <label>¿Qué día?<input name="fechaConcierto" type="date" required /></label>
-          <label>¿Dónde?<input name="ciudad" placeholder="Ciudad, país" /></label>
+          <label>¿Desde qué día?<input name="fechaConcierto" type="date" required /></label>
+          <label>¿Hasta qué día? (si dura más de uno)<input name="fechaFin" type="date" /></label>
+          <label class="full">¿Dónde?<input name="ciudad" placeholder="Ciudad, país" /></label>
           <label class="full">Cliente: quién te contrata y te paga<input name="cliente" autocomplete="off" placeholder="Escribe el teatro, festival u orquesta" /></label>
           <p class="full cliHint" id="cliHint" hidden></p>
           <details class="full opts"><summary>Más sobre el concierto (tipo, obra, debut)</summary>
@@ -1445,7 +1446,7 @@ const MUESTRA = [
   { id: 'p2', titulo: 'La del manojo de rosas', ciudad: 'Madrid', cliente: 'Auditorio de ejemplo', fecha: `${hoy.getFullYear() - 1}-10-20`, fechaConcierto: `${hoy.getFullYear() - 1}-10-18`, importe: 2000, agenciaPct: 10, ivaPct: 10, retencionPct: 15, cobrado: 'si', tipo: 'Zarzuela', repertorio: 'Clarita', debut: 'si' },
   { id: 'd1', titulo: 'Recital La Salerosa', ciudad: 'Buenos Aires, Argentina', cliente: 'Teatro de ejemplo', fecha: `${hoy.getFullYear()}-02-14`, fechaConcierto: `${hoy.getFullYear()}-02-12`, importe: 3000, agenciaPct: 10, ivaPct: 10, retencionPct: 15, notas: '', cobrado: 'si', tipo: 'Recital', repertorio: 'Canción española', debut: 'no' },
   { id: 'd2', titulo: 'Gala lírica', ciudad: 'Madrid', cliente: 'Festival de ejemplo', fecha: `${hoy.getFullYear()}-05-20`, fechaConcierto: `${hoy.getFullYear()}-05-17`, importe: 2200, agenciaPct: 10, ivaPct: 10, retencionPct: 15, notas: '', cobrado: 'si', tipo: 'Gala', repertorio: 'Arias de ópera', debut: 'no' },
-  { id: 'd3', titulo: 'Concierto en Alemania', ciudad: 'Stuttgart, Alemania', alojamiento: 'si', desplazamiento: 'si', cliente: 'Promotor extranjero', fecha: `${hoy.getFullYear()}-09-08`, fechaConcierto: `${hoy.getFullYear()}-09-05`, importe: 4000, agenciaPct: 12, ivaPct: 0, retencionPct: 0, notas: '', cobrado: 'no', tipo: 'Ópera', repertorio: 'Gilda (Rigoletto)', debut: 'si' },
+  { id: 'd3', titulo: 'Concierto en Alemania', ciudad: 'Stuttgart, Alemania', alojamiento: 'si', desplazamiento: 'si', cliente: 'Promotor extranjero', fecha: `${hoy.getFullYear()}-09-08`, fechaConcierto: `${hoy.getFullYear()}-09-05`, fechaFin: `${hoy.getFullYear()}-09-14`, importe: 4000, agenciaPct: 12, ivaPct: 0, retencionPct: 0, notas: '', cobrado: 'no', tipo: 'Ópera', repertorio: 'Gilda (Rigoletto)', debut: 'si' },
   { id: 'd5', titulo: 'Gala lírica de invierno', ciudad: 'Oviedo', alojamiento: 'si', desplazamiento: 'si', cliente: 'Auditorio de ejemplo', fecha: `${hoy.getFullYear()}-12-16`, fechaConcierto: `${hoy.getFullYear()}-12-16`, importe: 2500, agenciaPct: 12, ivaPct: 0, retencionPct: 0, notas: '' },
   { id: 'x1', estado: 'propuesta', titulo: 'Tosca (Floria Tosca)', cliente: 'Teatro de ejemplo', ciudad: 'Sevilla', fecha: `${hoy.getFullYear()}-11`, fechaConcierto: `${hoy.getFullYear()}-11`, importe: 3500 },
   { id: 'x2', estado: 'otro', titulo: 'Audición para la temporada', cliente: 'Ópera de ejemplo', ciudad: 'Valencia', fecha: `${hoy.getFullYear()}-10-07`, fechaConcierto: `${hoy.getFullYear()}-10-07`, desplazamiento: 'si', importe: 0 },
@@ -1791,8 +1792,10 @@ function tarjetaContrato(c: any) {
   const el = document.createElement('article'); el.className = 'cc';
   const fe = document.createElement('button'); fe.type = 'button'; fe.className = 'ccmain'; fe.setAttribute('aria-label', `Abrir ${c.titulo}`); fe.onclick = () => abrir(c);
   fe.innerHTML = '<span class="dt"><b></b><small></small></span><span class="ccx"><b class="ccT"></b><span class="sub ccS"></span><span class="ccP"></span></span><span class="ccN"><b class="num"></b><small>limpio para ti</small></span>';
-  fe.querySelector('.dt b')!.textContent = isNaN(+d) ? '–' : String(d.getDate());
-  fe.querySelector('.dt small')!.textContent = isNaN(+d) ? '' : MES3[d.getMonth()];
+  const dfC = dFin(c), dE = new Date(dfC + 'T12:00:00'), varios = dfC !== dCon(c);
+  fe.querySelector('.dt b')!.textContent = isNaN(+d) ? '–' : varios ? `${d.getDate()}–${dE.getDate()}` : String(d.getDate());
+  fe.querySelector('.dt small')!.textContent = isNaN(+d) ? '' : varios && dE.getMonth() !== d.getMonth() ? `${MES3[d.getMonth()]}–${MES3[dE.getMonth()]}` : MES3[d.getMonth()];
+  if (varios) fe.querySelector('.dt')!.classList.add('rg');
   fe.querySelector('.ccT')!.textContent = c.titulo;
   fe.querySelector('.ccS')!.textContent = [c.cliente, ciudad(c)].filter(Boolean).join(', ');
   const P = fe.querySelector('.ccP')!;
@@ -1943,6 +1946,12 @@ roA.observe($('#figA'));
 let vista = 'lista', mesVer = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
 const dCon = (c: any) => String(c.fechaConcierto || c.fecha || '');
 /** Propuestas y «otros» (audiciones…) van aparte: no cuentan en cobros, facturas ni Hacienda. */
+/** Último día del contrato: fechaFin si dura varios días; si no, el mismo día. */
+const dFin = (c: any) => { const f = dCon(c), e = String(c.fechaFin || ''); return f.length === 10 && e.length === 10 && e > f ? e : f; };
+const MESC = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString('es-ES', { month: 'short' }).replace('.', '');
+/** «12 dic» o «12 al 15 dic» o «30 dic al 2 ene». */
+const fRango = (c: any) => { const f = dCon(c), e = dFin(c); if (f.length < 10) return ''; const di = +f.slice(8), de = +e.slice(8);
+  return e === f ? `${di} ${MESC(f)}` : f.slice(0, 7) === e.slice(0, 7) ? `${di} al ${de} ${MESC(e)}` : `${di} ${MESC(f)} al ${de} ${MESC(e)}`; };
 const firme = (c: any) => !c.estado || c.estado === 'confirmado';
 const todosC = () => [...state.contratos, ...(state.extras || [])];
 const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -1968,7 +1977,7 @@ function calendario() {
   const y = mesVer.getFullYear(), m = mesVer.getMonth();
   $('#mesTit').textContent = `${MLARGO[m][0].toUpperCase()}${MLARGO[m].slice(1)} ${y}`;
   const porDia: Record<string, any[]> = {};
-  enCal().forEach((c: any) => { (porDia[dCon(c)] ||= []).push(c); });
+  enCal().forEach((c: any) => { const f = dCon(c), e = dFin(c); if (f.length < 10 || e === f) { (porDia[f] ||= []).push(c); return; } for (let d = new Date(f + 'T12:00:00'), n = 0; ymd(d) <= e && n < 366; d.setDate(d.getDate() + 1), n++) (porDia[ymd(d)] ||= []).push(c); });
   const tax: Record<string, string> = {};
   [y - 1, y].forEach(yy => plazos(yy).forEach((p, i) => { tax[ymd(p.fecha)] = `Hacienda T${i + 1}`; }));
   const G = $('#calGrid'); G.replaceChildren();
@@ -1988,7 +1997,7 @@ function calendario() {
   if (!delMes.length) { const p = document.createElement('p'); p.className = 'note'; p.textContent = 'No hay nada apuntado este mes.'; L.append(p); }
   delMes.forEach((c: any) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'it'; b.onclick = () => abrir(c);
-    const f = document.createElement('span'); f.className = 'lbl'; f.textContent = dCon(c).length < 10 ? 'Sin día' : new Date(dCon(c) + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+    const f = document.createElement('span'); f.className = 'lbl'; f.textContent = dCon(c).length < 10 ? 'Sin día' : fRango(c);
     const t = document.createElement('span'); const cl = claseCal(c), pt = document.createElement('i'); pt.className = 'pt'; pt.style.background = cl === 'audicion' ? 'var(--mark)' : cl === 'recital' ? 'var(--ok)' : 'var(--ink)'; pt.title = NOM_CLASE[cl]; t.append(pt, c.cliente ? `${c.titulo}, ${c.cliente}` : c.titulo); if (esPropuesta(c)) t.append(' (propuesta)');
     const v = document.createElement('b'); v.className = 'num'; v.style.color = 'var(--ok)'; v.textContent = c.estado === 'otro' || !(+c.importe > 0) ? '' : eur(calc(c, state.ajustes).neto);
     b.append(f, t, v); L.append(b);
@@ -2056,7 +2065,7 @@ function inicio() {
   $('#saludo').textContent = `${h < 14 ? 'Buenos días' : h < 21 ? 'Buenas tardes' : 'Buenas noches'}${nombre ? ', ' + nombre : ''}`;
   const t = hoy.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
   $('#hoyTxt').textContent = t[0].toUpperCase() + t.slice(1);
-  const futuros = state.contratos.filter((c: any) => dCon(c) >= hoyStr).sort((a: any, b: any) => dCon(a).localeCompare(dCon(b)));
+  const futuros = state.contratos.filter((c: any) => dFin(c) >= hoyStr).sort((a: any, b: any) => dCon(a).localeCompare(dCon(b)));
 
   /* --- Lo próximo --- */
   const H = $('#hero'); H.replaceChildren();
@@ -2066,11 +2075,11 @@ function inicio() {
     H.innerHTML = `<div class="hx"><span class="lbl">Tu próximo concierto</span><span class="cd"></span></div>
       <div class="hb2"><div class="dt big"><b></b><span></span></div><div class="ht"><h2 id="heroT"></h2><p class="sub hs"></p><div class="sts"></div></div></div>
       <div class="ha"></div>`;
-    H.querySelector('.cd')!.textContent = n === 0 ? '¡Es hoy!' : n === 1 ? 'Mañana' : `Faltan ${n} días`;
+    H.querySelector('.cd')!.textContent = n < 0 ? `Hasta el ${fCorta(dFin(prox))}` : n === 0 ? '¡Es hoy!' : n === 1 ? 'Mañana' : `Faltan ${n} días`;
     H.querySelector('.dt b')!.textContent = String(f.getDate());
     H.querySelector('.dt span')!.textContent = f.toLocaleDateString('es-ES', { month: 'short' }).replace('.', '');
     H.querySelector('h2')!.textContent = prox.titulo || 'Concierto';
-    H.querySelector('.hs')!.textContent = [fLarga(dCon(prox)), ciudad(prox), prox.cliente].filter(Boolean).join(', ');
+    H.querySelector('.hs')!.textContent = [dFin(prox) !== dCon(prox) ? `Del ${fRango(prox)}` : fLarga(dCon(prox)), ciudad(prox), prox.cliente].filter(Boolean).join(', ');
     const sts = H.querySelector('.sts')!;
     if (ev.aloj !== 'no') sts.append(chip(IC.aloj, ev.aloj === 'ok' ? 'Alojamiento reservado' : 'Alojamiento por reservar', ev.aloj));
     if (ev.trans !== 'no') sts.append(chip(IC.trans, ev.trans === 'ok' ? 'Viaje reservado' : 'Viaje por reservar', ev.trans));
@@ -2123,14 +2132,14 @@ function inicio() {
   const A = $('#agL'); A.replaceChildren();
   const mesStr = hoyStr.slice(0, 7), mesNom = hoy.toLocaleDateString('es-ES', { month: 'long' });
   const delMes = state.contratos.filter((c: any) => dCon(c).slice(0, 7) === mesStr).sort((a: any, b: any) => dCon(a).localeCompare(dCon(b)));
-  const quedan = delMes.filter((c: any) => dCon(c) >= hoyStr).length;
+  const quedan = delMes.filter((c: any) => dFin(c) >= hoyStr).length;
   $('#agT').textContent = `Tu mes: ${mesNom}`;
   $('#agN').textContent = delMes.length ? `${delMes.length} en total${quedan < delMes.length ? `, ${quedan ? `quedan ${quedan}` : 'todo hecho'}` : ''}` : '';
   // Si el mes está vacío, se enseña lo siguiente para que la agenda no quede en blanco.
   const lista = delMes.length ? delMes : futuros.slice(0, 4);
   if (!delMes.length) { const li = document.createElement('li'); li.className = 'empty'; li.innerHTML = `<span class="sub">No tienes nada en ${mesNom}.${lista.length ? ' Esto es lo siguiente:' : ''}</span>`; A.append(li); }
   lista.forEach((c: any) => {
-    const f = new Date(dCon(c) + 'T12:00:00'), ev = estadoViaje(c), n = diasHasta(f), hecho = dCon(c) < hoyStr;
+    const f = new Date(dCon(c) + 'T12:00:00'), ev = estadoViaje(c), n = diasHasta(f), hecho = dFin(c) < hoyStr;
     const li = document.createElement('li'); const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'agi' + (hecho ? ' hecho' : c === prox ? ' prox' : ''); bt.onclick = () => abrir(c);
     const dt = document.createElement('span'); dt.className = 'dt'; const db = document.createElement('b'); db.textContent = String(f.getDate()); const dm = document.createElement('span'); dm.textContent = f.toLocaleDateString('es-ES', { month: 'short' }).replace('.', ''); dt.append(db, dm);
     const tx = document.createElement('span'); tx.className = 'agt'; const b = document.createElement('b'); b.textContent = c.titulo || 'Concierto'; const sp = document.createElement('span'); sp.className = 'sub'; sp.textContent = [ciudad(c), hecho ? (c.cobrado === 'si' ? 'hecho y cobrado' : 'hecho, sin cobrar') : enDias(n)].filter(Boolean).join(', '); tx.append(b, sp);
@@ -2209,9 +2218,9 @@ document.querySelectorAll<HTMLElement>('.seg2').forEach(sg => sg.querySelectorAl
 const setSeg = (name: string, v: string) => { const sg = document.querySelector<HTMLElement>(`.seg2[data-name=${name}]`)!; sg.dataset.val = v; sg.querySelectorAll('button').forEach(x => x.setAttribute('aria-selected', String(x.dataset.v === v))); };
 function abrirViaje(c: any) {
   viajeId = c.id; const v = viajeDe(c.id); FV.reset();
-  $('#vTit').textContent = c.titulo; $('#vSub').textContent = [fCorta(dCon(c)), c.ciudad].filter(Boolean).join(', ');
+  $('#vTit').textContent = c.titulo; $('#vSub').textContent = [fRango(c) || fCorta(dCon(c)), c.ciudad].filter(Boolean).join(', ');
   G_CAB_VIAJE.forEach(k => { if (FV.elements[k] && v[k] !== undefined && v[k] !== '') FV.elements[k].value = v[k]; });
-  if (!v.entrada && dCon(c)) { const d = new Date(dCon(c) + 'T12:00:00'); d.setDate(d.getDate() - 1); FV.elements.entrada.value = ymd(d); d.setDate(d.getDate() + 2); FV.elements.salida.value = ymd(d); }
+  if (!v.entrada && dCon(c)) { const d = new Date(dCon(c) + 'T12:00:00'); d.setDate(d.getDate() - 1); FV.elements.entrada.value = ymd(d); const s2 = new Date(dFin(c) + 'T12:00:00'); s2.setDate(s2.getDate() + 1); FV.elements.salida.value = ymd(s2); }
   setSeg('alojEstado', v.alojEstado || 'pendiente'); setSeg('transEstado', v.transEstado || 'pendiente');
   const rec = $('#vAlojRec') as HTMLAnchorElement; rec.href = urlAloj(c.ciudad, nochesViaje(c)); rec.textContent = c.ciudad ? `Ver casas recomendadas por otros artistas en ${String(c.ciudad).split(',')[0]}` : 'Ver casas recomendadas por otros artistas';
   $('#fsAloj').hidden = c.alojamiento !== 'si'; $('#fsTrans').hidden = c.desplazamiento !== 'si';
@@ -2962,13 +2971,13 @@ $('#repForm').addEventListener('submit', (e: Event) => { e.preventDefault(); con
 const d8 = (f: string, add = 0) => { const d = new Date(f + 'T12:00:00'); d.setDate(d.getDate() + add); return ymd(d).replace(/-/g, ''); };
 function gcalUrl(c: any) {
   const det = [c.cliente, c.repertorio, 'Creado desde Tu carrera'].filter(Boolean).join('\n');
-  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent('🎶 ' + c.titulo)}&dates=${d8(dCon(c))}/${d8(dCon(c), 1)}&location=${encodeURIComponent(c.ciudad || '')}&details=${encodeURIComponent(det)}`;
+  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent('🎶 ' + c.titulo)}&dates=${d8(dCon(c))}/${d8(dFin(c), 1)}&location=${encodeURIComponent(c.ciudad || '')}&details=${encodeURIComponent(det)}`;
 }
 const esc2 = (t: string) => String(t || '').replace(/[\;,]/g, m => '\\' + m).replace(/\n/g, '\\n');
 /** Eventos .ics de un contrato: el concierto y, si la hay, la semana de ensayos. */
 function icsDe(c: any): string[] {
   const ev: string[] = [];
-  if (dCon(c)) ev.push('BEGIN:VEVENT', `UID:${c.id}@tu-carrera`, `DTSTAMP:${d8(hoyStr)}T000000Z`, `DTSTART;VALUE=DATE:${d8(dCon(c))}`, `DTEND;VALUE=DATE:${d8(dCon(c), 1)}`, `SUMMARY:${esc2('🎶 ' + c.titulo)}`, `LOCATION:${esc2(c.ciudad)}`, `DESCRIPTION:${esc2([c.cliente, c.repertorio].filter(Boolean).join(', '))}`, 'END:VEVENT');
+  if (dCon(c)) ev.push('BEGIN:VEVENT', `UID:${c.id}@tu-carrera`, `DTSTAMP:${d8(hoyStr)}T000000Z`, `DTSTART;VALUE=DATE:${d8(dCon(c))}`, `DTEND;VALUE=DATE:${d8(dFin(c), 1)}`, `SUMMARY:${esc2('🎶 ' + c.titulo)}`, `LOCATION:${esc2(c.ciudad)}`, `DESCRIPTION:${esc2([c.cliente, c.repertorio].filter(Boolean).join(', '))}`, 'END:VEVENT');
   if (c.ensayoIni) ev.push('BEGIN:VEVENT', `UID:${c.id}-ensayos@tu-carrera`, `DTSTAMP:${d8(hoyStr)}T000000Z`, `DTSTART;VALUE=DATE:${d8(c.ensayoIni)}`, `DTEND;VALUE=DATE:${d8(c.ensayoFin || c.ensayoIni, 1)}`, `SUMMARY:${esc2('Ensayos · ' + c.titulo)}`, `LOCATION:${esc2(c.ciudad)}`, 'END:VEVENT');
   return ev;
 }
@@ -3086,7 +3095,7 @@ const F = $('#form');
 F.elements.cliente.addEventListener('input', () => pistaCli());
 function vals() {
   const d: any = Object.fromEntries(new FormData(F) as any); const nom = d.modalidad === 'nomina';
-  const r: any = { ...d, modalidad: nom ? 'nomina' : 'factura', alojamiento: d.alojamiento ? 'si' : 'no', desplazamiento: d.desplazamiento ? 'si' : 'no', cobrado: d.cobrado ? 'si' : 'no', debut: d.debut ? 'si' : 'no', calendario: d.calendario ? 'si' : 'no', ensayoFin: d.ensayoIni ? (d.ensayoFin && d.ensayoFin >= d.ensayoIni ? d.ensayoFin : d.ensayoIni) : '', importe: +d.importe || 0, agenciaPct: +d.agenciaPct || 0, ivaPct: nom ? 0 : +d.ivaPct, retencionPct: nom ? (d.retNom === '' ? 2 : +d.retNom) : +d.retencionPct, ssPct: nom ? (d.ssPct === '' ? SS_NOM : +d.ssPct) : '', diasCot: nom && d.diasCot !== '' ? +d.diasCot : '', nominas: nom ? leeNoms() : [] };
+  const r: any = { ...d, modalidad: nom ? 'nomina' : 'factura', alojamiento: d.alojamiento ? 'si' : 'no', desplazamiento: d.desplazamiento ? 'si' : 'no', cobrado: d.cobrado ? 'si' : 'no', debut: d.debut ? 'si' : 'no', calendario: d.calendario ? 'si' : 'no', ensayoFin: d.ensayoIni ? (d.ensayoFin && d.ensayoFin >= d.ensayoIni ? d.ensayoFin : d.ensayoIni) : '', fechaFin: d.fechaFin && d.fechaFin > d.fechaConcierto ? d.fechaFin : '', importe: +d.importe || 0, agenciaPct: +d.agenciaPct || 0, ivaPct: nom ? 0 : +d.ivaPct, retencionPct: nom ? (d.retNom === '' ? 2 : +d.retNom) : +d.retencionPct, ssPct: nom ? (d.ssPct === '' ? SS_NOM : +d.ssPct) : '', diasCot: nom && d.diasCot !== '' ? +d.diasCot : '', nominas: nom ? leeNoms() : [] };
   delete r.retNom; return r;
 }
 /* Caché bruto o neto: si te dan el neto (lo que te llega), calculamos el bruto con el IVA, la retención y la Seguridad Social del formulario. */
@@ -3131,7 +3140,7 @@ F.elements.ensayoIni.addEventListener('change', () => {
   fin.min = ini || '';
   if (ini && (!fin.value || fin.value < ini)) { const d = new Date(ini + 'T12:00:00'); d.setDate(d.getDate() + 6); let f = ymd(d); if (con && con > ini && con <= f) { const c2 = new Date(con + 'T12:00:00'); c2.setDate(c2.getDate() - 1); f = ymd(c2); } fin.value = f; }
 });
-F.elements.fechaConcierto.addEventListener('change', () => { if (!editId) F.elements.fecha.value = F.elements.fechaConcierto.value; });
+F.elements.fechaConcierto.addEventListener('change', () => { const v = F.elements.fechaConcierto.value, fin = F.elements.fechaFin as HTMLInputElement; if (!editId) F.elements.fecha.value = v; fin.min = v || ''; if (fin.value && v && fin.value < v) fin.value = ''; });
 const dropEl = $('#drop');
 ['dragenter', 'dragover'].forEach(ev => dropEl.addEventListener(ev, (e: Event) => { e.preventDefault(); dropEl.classList.add('on'); }));
 ['dragleave', 'drop'].forEach(ev => dropEl.addEventListener(ev, () => dropEl.classList.remove('on')));
@@ -3250,7 +3259,8 @@ function abrir(c: any = null, base: any = null) {
   F.elements.alojamiento.checked = d.alojamiento === 'si'; F.elements.desplazamiento.checked = d.desplazamiento === 'si'; F.elements.cobrado.checked = d.cobrado === 'si'; F.elements.debut.checked = d.debut === 'si';
   F.elements.calendario.checked = c ? c.calendario === 'si' : localStorage.getItem('tc-calendario') === 'si';
   ($('#ensOpt') as HTMLDetailsElement).open = !!d.ensayoIni;
-  ['titulo', 'cliente', 'ciudad', 'tipo', 'repertorio', 'fechaConcierto', 'fecha', 'importe', 'agenciaPct', 'ivaPct', 'retencionPct', 'notas', 'diasCot', 'ensayoIni', 'ensayoFin'].forEach(k => { if (d[k] !== undefined) F.elements[k].value = d[k]; });
+  ['titulo', 'cliente', 'ciudad', 'tipo', 'repertorio', 'fechaConcierto', 'fechaFin', 'fecha', 'importe', 'agenciaPct', 'ivaPct', 'retencionPct', 'notas', 'diasCot', 'ensayoIni', 'ensayoFin'].forEach(k => { if (d[k] !== undefined) F.elements[k].value = d[k]; });
+  F.elements.fechaFin.min = F.elements.fechaConcierto.value || '';
   F.elements.ensayoFin.min = F.elements.ensayoIni.value || ''; pistaCli();
   const nomC = esNom(d); (F.querySelector(`input[name=modalidad][value=${nomC ? 'nomina' : 'factura'}]`) as HTMLInputElement).checked = true;
   F.elements.retNom.value = nomC ? d.retencionPct : 2; F.elements.ssPct.value = nomC && d.ssPct !== '' && d.ssPct !== undefined ? d.ssPct : SS_NOM;
@@ -3396,7 +3406,7 @@ const MES_FIN = (m: string) => `${m}-31`;
 /** Tramo de fechas que ocupa algo ya guardado: ensayos + concierto; una propuesta con solo mes ocupa el mes entero. */
 function tramo(c: any): { ini: string; fin: string; dia: string } | null {
   const f = dCon(c);
-  if (f.length === 10) { const ei = String(c.ensayoIni || ''), ef = String(c.ensayoFin || ''); return { ini: ei && ei < f ? ei : f, fin: ef && ef > f ? ef : f, dia: f }; }
+  if (f.length === 10) { const ei = String(c.ensayoIni || ''), ef = String(c.ensayoFin || ''); const e = dFin(c); return { ini: ei && ei < f ? ei : f, fin: ef && ef > e ? ef : e, dia: f, hasta: e }; }
   if (f.length === 7) return { ini: `${f}-01`, fin: MES_FIN(f), dia: '' };
   return null;
 }
@@ -3411,16 +3421,16 @@ function pintaChoques(el: HTMLElement, ini: string, fin: string, sinId: string |
   hs.slice(0, 4).forEach(({ c, t }: any, i: number) => {
     if (i) el.append(i === Math.min(hs.length, 4) - 1 ? ' y ' : ', ');
     const b = document.createElement('b'); b.textContent = c.titulo; el.append(b);
-    const enDia = t.dia && t.dia >= ini && t.dia <= fin;
-    const cuando = !t.dia ? `en ${MLARGO[+dCon(c).slice(5, 7) - 1]}, sin día concreto` : enDia ? `${firme(c) ? 'concierto el ' : 'el '}${fCorta(t.dia)}` : `ensayos del ${fCorta(c.ensayoIni)} al ${fCorta(c.ensayoFin || c.ensayoIni)}`;
+    const enDia = t.dia && t.dia <= fin && ini <= (t.hasta || t.dia);
+    const cuando = !t.dia ? `en ${MLARGO[+dCon(c).slice(5, 7) - 1]}, sin día concreto` : enDia ? (t.hasta && t.hasta !== t.dia ? `del ${fRango(c)}` : `${firme(c) ? 'concierto el ' : 'el '}${fCorta(t.dia)}`) : `ensayos del ${fCorta(c.ensayoIni)} al ${fCorta(c.ensayoFin || c.ensayoIni)}`;
     el.append(` (${qu(c)}, ${cuando})`);
   });
   el.append('. Puedes guardarlo igualmente.');
 }
 function choqueContrato() {
-  const f = F.elements.fechaConcierto.value, ei = F.elements.ensayoIni.value, ef = F.elements.ensayoFin.value;
+  const f = F.elements.fechaConcierto.value, ff = F.elements.fechaFin.value, e = ff && ff > f ? ff : f, ei = F.elements.ensayoIni.value, ef = F.elements.ensayoFin.value;
   if (!f) { $('#cChoque').hidden = true; return; }
-  pintaChoques($('#cChoque'), ei && ei < f ? ei : f, ef && ef > f ? ef : f, editId);
+  pintaChoques($('#cChoque'), ei && ei < f ? ei : f, ef && ef > e ? ef : e, editId);
 }
 function choqueExtra() {
   const E = FX.elements; let ini = '', fin = '';
@@ -3429,7 +3439,7 @@ function choqueExtra() {
   if (!ini) { $('#xChoque').hidden = true; return; }
   pintaChoques($('#xChoque'), ini, fin, extraId);
 }
-['fechaConcierto', 'ensayoIni', 'ensayoFin'].forEach(k => ['input', 'change'].forEach(ev => F.elements[k].addEventListener(ev, choqueContrato)));
+['fechaConcierto', 'fechaFin', 'ensayoIni', 'ensayoFin'].forEach(k => ['input', 'change'].forEach(ev => F.elements[k].addEventListener(ev, choqueContrato)));
 ['anio', 'mes', 'dia', 'fechaD'].forEach(k => ['input', 'change'].forEach(ev => FX.elements[k].addEventListener(ev, choqueExtra)));
 
 $('#xConf').onclick = () => { const c = todosC().find((x: any) => x.id === extraId); $('#dlgX').close(); if (c) confirmarPropuesta(c); };
