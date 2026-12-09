@@ -27,7 +27,7 @@ const CLIENT = import.meta.env.PUBLIC_GOOGLE_CLIENT_ID || '';
 :root{color-scheme:light;
 --bg:#FFFFFF;--card:#fff;--ink:#1F2328;--surf:#F3F4F1;
 --soft:#5B6168;--line:#E4E5E1;--wine:#1F2328;--wine2:#1F2328;--mark:#FFE45C;--mark2:#FFF4B0;
---rose:#F3F4F1;--iva:#1F2328;--irpf:#B9BDB4;--ok:#1E7A4C}
+--rose:#F3F4F1;--iva:#1F2328;--irpf:#B9BDB4;--r111:#FFE45C;--ok:#1E7A4C}
 :root,:root[data-theme=dark]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -956,6 +956,7 @@ body[data-view=normas] .fab{display:none}
       <div class="split">
         <span><i class="dot" style="background:var(--iva)"></i>IVA (303) <b class="num" id="hIva"></b></span>
         <span><i class="dot" style="background:var(--irpf)"></i>IRPF (130) <b class="num" id="hIrpf"></b></span>
+        <span id="h111s" hidden><i class="dot" style="background:var(--r111)"></i>Retenciones de tus gastos (111) <b class="num" id="h111"></b></span>
       </div>
       <p class="note" id="h130"></p>
     </div>
@@ -963,6 +964,7 @@ body[data-view=normas] .fab{display:none}
     <div class="cal">
       <h3>Calendario de pagos <span class="lbl" id="calAnio"></span></h3>
       <p class="note" style="margin:2px 0 10px">IVA (modelo 303) e IRPF (modelo 130) se presentan y pagan en el mismo plazo. Si domicilias el pago, el banco lo carga el último día, pero hay que presentarlo unos días antes.</p>
+      <p class="note" id="h111n" style="margin:-4px 0 10px" hidden>Modelo 111: cuando te factura un profesional con IRPF (un pianista, un fotógrafo…) tú le pagas la factura sin esa retención y la ingresas en Hacienda cada trimestre. Mismo plazo que el 303, salvo el 4.º trimestre: del 1 al 20 de enero. En enero se presenta además el resumen del año (modelo 190), hasta el 31.</p>
       <div class="gest"><div><b>Paquete para tu gestoría</b><span class="sub">Un archivo .zip con tus facturas, tus gastos con sus tickets y el resumen del trimestre.</span></div><div class="acts2"><select id="pqT" aria-label="Trimestre"><option value="0">1er trimestre</option><option value="1">2º trimestre</option><option value="2">3er trimestre</option><option value="3">4º trimestre</option></select><button type="button" class="btn2" id="pqGo">Descargar</button></div></div>
       <div class="gest nom" id="hNom" hidden></div>
       <a class="gest nlink" href="#normas"><div><b>Leyes que te afectan</b><span class="sub">IVA del 10 %, retención del 7 %, paro de artistas, cotizar entre contratos… explicado en sencillo y con el enlace al BOE.</span></div><span class="btn3 sm">Ver la guía</span></a>
@@ -1447,7 +1449,8 @@ const MUESTRA = [
 ];
 function demoLoad() { try { const s = JSON.parse(localStorage.getItem('mar-demo5') || 'null'); if (s) return s; } catch {} return { contratos: MUESTRA, viajes: [{ contratoId: 'd3', alojEstado: 'reservado', hotel: 'Wohnung am Schlossgarten', direccion: 'Mitte, Stuttgart', entrada: `${hoy.getFullYear()}-09-04`, salida: `${hoy.getFullYear()}-09-06`, alojPrecio: '180', alojPaga: 'organizador' }], gastos: [
   { id: 'g1', fecha: `${hoy.getFullYear()}-03-10`, concepto: 'Clases con repertorista', categoria: 'clases', base: 400, ivaPct: 21, deduciblePct: 100, contratoId: '', notas: '' },
-  { id: 'g2', fecha: `${hoy.getFullYear()}-10-02`, concepto: 'Vestido para recital', categoria: 'vestuario', base: 250, ivaPct: 21, deduciblePct: 100, contratoId: '', notas: '' }
+  { id: 'g2', fecha: `${hoy.getFullYear()}-10-02`, concepto: 'Vestido para recital', categoria: 'vestuario', base: 250, ivaPct: 21, deduciblePct: 100, contratoId: '', notas: '' },
+  { id: 'g3', fecha: `${hoy.getFullYear()}-11-14`, concepto: 'Pianista para el recital', categoria: 'clases', base: 300, ivaPct: 21, irpfPct: 15, deduciblePct: 100, contratoId: '', notas: '' }
 ], clientes: [{ id: 'k1', nombre: 'Teatro de ejemplo', nif: 'B00000000', dir: 'Calle Mayor 1\n06001 Badajoz', email: 'administracion@teatro.example', tel: '', contacto: '', notas: 'Pagan a 30 días' }], ajustes: { ...AJ_DEF, metaConciertos: 8, metaIngresos: 20000, metaDebuts: 2 } }; }
 function demoSave() { try { localStorage.setItem('mar-demo5', JSON.stringify({ contratos: todosC(), viajes: state.viajes, gastos: state.gastos, clientes: state.clientes, ajustes: state.ajustes })); } catch {} }
 
@@ -1528,6 +1531,9 @@ function render() {
   $('#hTotal').textContent = eur0(cur.total);
   $('#hCuando').textContent = cur.total > 0 ? `Trimestre ${qi + 1}, se paga ${cur.plazo.largo}.` : `Trimestre ${qi + 1}: por ahora no hay nada que pagar.`;
   $('#hIva').textContent = eur0(cur.iva); $('#hIrpf').textContent = eur0(cur.irpf);
+  const hay111 = h.res.some((r: any) => r.r111 > 0);
+  $('#h111').textContent = eur0(cur.r111); $('#h111s').hidden = !hay111; $('#h111n').hidden = !hay111;
+  if (qi === 3 && cur.r111 > 0) $('#hCuando').textContent += ` Las retenciones (111), antes: hasta el 20 de enero.`;
   $('#h130').textContent = h.exento
     ? (a.modelo130 === 'auto' ? `Modelo 130: no hace falta, porque el ${Math.round(h.pctRet * 100)} % de tus ingresos ya lleva retención.` : 'Modelo 130: marcado como «no lo presento».')
     : `Modelo 130: ${a.pago130Pct} % de lo ganado en el año, menos retenciones y pagos anteriores.`;
@@ -1817,10 +1823,11 @@ function drawChart(res: any[], qi: number) {
   let g = `<line x1="0" x2="${W}" y1="${H - pad.b}" y2="${H - pad.b}" stroke="var(--line)"/>`;
   res.forEach((r, i) => {
     const x = pad.l + step * i + (step - bw) / 2, op = i === qi ? 1 : 0.55;
-    const yI = yv(r.iva), yR = yv(r.iva + r.irpf);
+    const yI = yv(r.iva), yR = yv(r.iva + r.irpf), y1 = yv(r.total);
     g += `<rect x="${x}" y="${yI}" width="${bw}" height="${H - pad.b - yI}" rx="4" fill="var(--iva)" opacity="${op}"/>`;
     if (r.irpf > 0) g += `<rect x="${x}" y="${yR}" width="${bw}" height="${yI - yR}" rx="4" fill="var(--irpf)" opacity="${op}"/>`;
-    g += `<text x="${x + bw / 2}" y="${yR - 8}" text-anchor="middle" font-size="${small ? 12 : 14}" font-weight="600" fill="var(--ink)">${eur0(r.total)}</text>`;
+    if (r.r111 > 0) g += `<rect x="${x}" y="${y1}" width="${bw}" height="${yR - y1}" rx="4" fill="var(--r111)" opacity="${op}"/>`;
+    g += `<text x="${x + bw / 2}" y="${y1 - 8}" text-anchor="middle" font-size="${small ? 12 : 14}" font-weight="600" fill="var(--ink)">${eur0(r.total)}</text>`;
     g += `<text x="${x + bw / 2}" y="${H - pad.b + 18}" text-anchor="middle" font-size="13" font-weight="${i === qi ? 700 : 500}" fill="var(--ink)">T${i + 1}</text>`;
     g += `<text x="${x + bw / 2}" y="${H - pad.b + 34}" text-anchor="middle" font-size="12" fill="var(--soft)">${small ? r.plazo.corto : 'hasta el ' + r.plazo.corto}</text>`;
   });
@@ -1917,7 +1924,7 @@ function calendario() {
     const cel = document.createElement('div'); cel.className = 'day' + (d.getMonth() !== m ? ' out' : '') + (k === hoyStr ? ' today' : '');
     const n = document.createElement('span'); n.className = 'n'; n.textContent = String(d.getDate()); cel.append(n);
     (porDia[k] || []).forEach(c => { const cl = claseCal(c), pr = esPropuesta(c); const b = document.createElement('button'); b.type = 'button'; b.className = `chip k-${cl}${pr ? ' prop' : ''}`; b.textContent = c.titulo; b.title = `${NOM_CLASE[cl]}${pr ? ' (propuesta)' : ''}: ${c.titulo}${c.cliente ? ', ' + c.cliente : ''}`; b.setAttribute('aria-label', b.title); b.onclick = () => abrir(c); cel.append(b); });
-    if (tax[k]) { const t = document.createElement('span'); t.className = 'chip tax'; t.textContent = tax[k]; t.title = 'Último día para pagar IVA (303) e IRPF (130)'; cel.append(t); }
+    if (tax[k]) { const t = document.createElement('span'); t.className = 'chip tax'; t.textContent = tax[k]; t.title = 'Último día para pagar IVA (303), IRPF (130) y retenciones (111)'; cel.append(t); }
     G.append(cel);
   }
   const L = $('#calMes'); L.replaceChildren();
@@ -2843,9 +2850,9 @@ $('#pqGo').onclick = async () => {
     const zip = new JSZip(), T = `${y}-T${qi + 1}`;
     zip.file('facturas-emitidas.csv', csv([['Nº factura', 'Fecha', 'Cliente', 'NIF cliente', 'Concepto', 'Base', 'IVA %', 'IVA', 'Retención %', 'Retención', 'Total', 'Cobrado'], ...con.map((c: any) => { const k = calc(c, a); return [c.facNum || '', c.fecha, c.cliente, c.clienteNif || '', c.titulo, num2(k.base), c.ivaPct, num2(k.iva), c.retencionPct, num2(k.ret), num2(k.ingreso), c.cobrado === 'si' ? 'Sí' : 'No']; })]));
     zip.file('agencia.csv', csv([['Fecha', 'Contrato', 'Comisión', 'IVA comisión'], ...con.filter((c: any) => +c.agenciaPct).map((c: any) => { const k = calc(c, a); return [c.fecha, c.titulo, num2(k.comision), num2(k.ivaAg)]; })]));
-    zip.file('gastos.csv', csv([['Fecha', 'Concepto', 'Tipo', 'Base', 'IVA %', 'IVA', 'Parte de trabajo %', 'Factura'], ...gas.map((x: any) => { const k = calcG(x); return [x.fecha, x.concepto, catTxt(x.categoria), num2(k.base), x.ivaPct, num2(k.iva), x.deduciblePct, x.facturaUrl ? 'Sí' : 'Falta']; })]));
+    zip.file('gastos.csv', csv([['Fecha', 'Concepto', 'Tipo', 'Base', 'IVA %', 'IVA', 'Retención %', 'Retención (111)', 'Parte de trabajo %', 'Factura'], ...gas.map((x: any) => { const k = calcG(x); return [x.fecha, x.concepto, catTxt(x.categoria), num2(k.base), x.ivaPct, num2(k.iva), +x.irpfPct || 0, num2(k.ret), x.deduciblePct, x.facturaUrl ? 'Sí' : 'Falta']; })]));
     if (noms.length) zip.file('nominas.csv', csv([['Fecha', 'Empresa', 'Concepto', 'Bruto', 'Retención %', 'Retención', 'Seguridad Social', 'Neto ingresado', 'Días cotizados'], ...noms.map((c: any) => { const k = calc(c, a); return [c.fecha, c.cliente, c.titulo, num2(k.base), c.retencionPct, num2(k.ret), num2(k.ss), num2(k.ingreso), c.diasCot || '']; })]));
-    zip.file('resumen.txt', `Resumen ${T}\n\nIVA a pagar (modelo 303, estimado): ${eur(r.iva)}\nPago fraccionado IRPF (modelo 130, estimado): ${h.exento ? 'no aplica' : eur(r.irpf)}\nPlazo: ${r.plazo.largo}\n\nFacturas emitidas: ${con.length}\nNóminas: ${noms.length}\nGastos: ${gas.length}\n\nCifras orientativas generadas por la plataforma; revisadlas antes de presentar.\n`);
+    zip.file('resumen.txt', `Resumen ${T}\n\nIVA a pagar (modelo 303, estimado): ${eur(r.iva)}\nPago fraccionado IRPF (modelo 130, estimado): ${h.exento ? 'no aplica' : eur(r.irpf)}\nRetenciones de facturas de gasto (modelo 111, estimado): ${eur(r.r111)}${qi === 3 && r.r111 > 0 ? ' (plazo hasta el 20 de enero)' : ''}\nPlazo: ${r.plazo.largo}\n\nFacturas emitidas: ${con.length}\nNóminas: ${noms.length}\nGastos: ${gas.length}\n\nCifras orientativas generadas por la plataforma; revisadlas antes de presentar.\n`);
     if (!DEMO) {
       for (const c of con) if (c.facId) zip.file(`facturas/${c.facNum || c.id}.pdf`, await conSesion(() => G.descargar(c.facId)));
       for (const x of gas) if (x.facturaId) { const b = await conSesion(() => G.descargar(x.facturaId)); const ext = b.type.includes('pdf') ? 'pdf' : b.type.includes('png') ? 'png' : 'jpg'; zip.file(`tickets/${x.fecha} ${String(x.concepto).replace(/[\\/:*?"<>|]/g, '')}.${ext}`, b); }
