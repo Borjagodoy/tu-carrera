@@ -959,8 +959,9 @@ body[data-view=normas] .fab{display:none}
         <span id="h111s" hidden><i class="dot" style="background:var(--r111)"></i>Retenciones de tus gastos (111) <b class="num" id="h111"></b></span>
       </div>
       <p class="note" id="h130"></p>
+      <details class="opts" id="hCalc"><summary>Cómo se ha calculado</summary><table class="rtab"><tbody id="hDet"></tbody></table><p class="note" id="hDetN"></p></details>
     </div>
-    <div class="fig" id="fig" role="img" aria-label="Pagos a Hacienda por trimestre"><svg id="chart"></svg></div>
+    <div><div class="fig" id="fig" role="img" aria-label="Pagos a Hacienda por trimestre"><svg id="chart"></svg></div><p class="note" id="figN" style="margin:4px 0 0">Toca un trimestre para ver cómo se calcula.</p></div>
     <div class="cal">
       <h3>Calendario de pagos <span class="lbl" id="calAnio"></span></h3>
       <p class="note" style="margin:2px 0 10px">IVA (modelo 303) e IRPF (modelo 130) se presentan y pagan en el mismo plazo. Si domicilias el pago, el banco lo carga el último día, pero hay que presentarlo unos días antes.</p>
@@ -1430,9 +1431,10 @@ function hacienda(y: number) {
     const arrastre = arrIva, saldoIva = t.ivaRep - t.ivaSop - arrIva;
     const iva = Math.max(0, saldoIva); arrIva = Math.max(0, -saldoIva);
     accRend += t.rend; accRet += t.ret;
-    let irpf = 0;
-    if (!exento) { irpf = Math.max(0, accRend * a.pago130Pct / 100 - accRet - pagado); pagado += irpf; }
-    return { iva, irpf, r111: t.r111, total: iva + irpf + t.r111, compensar: arrIva, arrastre, plazo: plazos(y)[i] };
+    let irpf = 0; const b130 = accRend * a.pago130Pct / 100, pagAntes = pagado, irpfRaw = b130 - accRet - pagado;
+    if (!exento) { irpf = Math.max(0, irpfRaw); pagado += irpf; }
+    return { iva, irpf, r111: t.r111, total: iva + irpf + t.r111, compensar: arrIva, arrastre, plazo: plazos(y)[i],
+      ivaRep: t.ivaRep, ivaSop: t.ivaSop, favIva: Math.max(0, t.ivaSop - t.ivaRep), b130, accRend, accRet, pagAntes, irpfRaw, fav130: exento ? 0 : Math.max(0, -irpfRaw) };
   });
   return { res, exento, pctRet: totIng ? totRet / totIng : 0, del, gas, nom, hayFac: del.some((c: any) => !esNom(c)) };
 }
@@ -1528,10 +1530,13 @@ function anios() {
 function render() {
   anios();
   const y = +$('#anio').value, h = hacienda(y), a = state.ajustes;
-  const qi = y === hoy.getFullYear() ? trim(hoyStr) : y < hoy.getFullYear() ? 3 : 0;
+  const qHoy = y === hoy.getFullYear() ? trim(hoyStr) : y < hoy.getFullYear() ? 3 : 0;
+  if (hSel.y !== y) hSel = { y, q: -1 };
+  const qi = hSel.q >= 0 ? hSel.q : qHoy;
   const cur = h.res[qi];
+  $('#hTit').textContent = qi === qHoy ? 'Próximo pago a Hacienda' : `Pago a Hacienda del trimestre ${qi + 1}`;
   $('#hTotal').textContent = eur0(cur.total);
-  $('#hCuando').textContent = cur.total > 0 ? `Trimestre ${qi + 1}, se paga ${cur.plazo.largo}.` : `Trimestre ${qi + 1}: por ahora no hay nada que pagar.`;
+  $('#hCuando').textContent = cur.total > 0 ? `Trimestre ${qi + 1}, se paga ${cur.plazo.largo}.` : `Trimestre ${qi + 1}: ${porQueCero(cur, h.exento)}`;
   $('#hIva').textContent = eur0(cur.iva); $('#hIrpf').textContent = eur0(cur.irpf);
   const hay111 = h.res.some((r: any) => r.r111 > 0);
   $('#h111').textContent = eur0(cur.r111); $('#h111s').hidden = !hay111; $('#h111n').hidden = !hay111;
@@ -1546,6 +1551,7 @@ function render() {
   let fact = 0, ag = 0, neto = 0;
   h.del.forEach((c: any) => { const k = calc(c, a); fact += k.base; ag += k.comision; neto += k.neto; });
   $('#kFact').textContent = eur0(fact); $('#kAg').textContent = eur0(ag); $('#kNeto').textContent = eur0(netoAnual(y).neto);
+  detalleHacienda(cur, h.exento, qi, a);
   drawChart(h.res, qi);
   $('#calAnio').textContent = String(y); if (!$('#pqT').dataset.set) { $('#pqT').value = String(y === hoy.getFullYear() ? trim(hoyStr) : 3); }
   const TB = $('#calBody'); TB.replaceChildren();
@@ -1819,26 +1825,71 @@ function tarjetaContrato(c: any) {
   return el;
 }
 document.addEventListener('click', (e: MouseEvent) => { document.querySelectorAll('details.more[open]').forEach(d => { if (!d.contains(e.target as Node)) (d as HTMLDetailsElement).open = false; }); });
+/** Trimestre elegido tocando la gráfica (-1 = el de ahora). */
+let hSel = { y: 0, q: -1 };
+/** Por qué un trimestre sale a 0, en una frase. */
+function porQueCero(r: any, exento: boolean) {
+  const p: string[] = [];
+  if (r.ivaRep === 0 && r.ivaSop === 0 && !r.arrastre) p.push('no hay facturas ni gastos con IVA');
+  else if (r.favIva > 0) p.push(`el IVA de tus gastos (${eur0(r.ivaSop)}) es mayor que el que cobraste (${eur0(r.ivaRep)})`);
+  else if (r.arrastre > 0) p.push(`el IVA a tu favor del trimestre anterior (${eur0(r.arrastre)}) cubre el de este`);
+  if (exento) p.push('no presentas el modelo 130');
+  else if (r.accRend < 0) p.push('en lo que va de año has gastado más de lo que has ganado');
+  else if (r.irpfRaw <= 0 && r.accRend > 0) p.push('las retenciones de tus facturas y lo ya pagado cubren el IRPF');
+  return p.length ? `no tienes que pagar porque ${p.join(' y ')}.` : 'por ahora no hay nada que pagar.';
+}
+/** «Cómo se ha calculado» del trimestre que se ve arriba. */
+function detalleHacienda(r: any, exento: boolean, qi: number, a: any) {
+  const TB = $('#hDet'); TB.replaceChildren();
+  const fila = (t: string, v: number, cls = '', signo = '') => { const tr = document.createElement('tr'); if (cls) tr.className = cls; const a1 = document.createElement('td'), a2 = document.createElement('td'); a1.textContent = t; a2.textContent = signo + eur0(Math.abs(v)); a2.className = 'r num'; tr.append(a1, a2); TB.append(tr); };
+  const neto = r.ivaRep - r.ivaSop - r.arrastre;
+  fila('IVA que cobraste en tus facturas', r.ivaRep);
+  fila('IVA de tus gastos y de la agencia', r.ivaSop, '', '− ');
+  if (r.arrastre) fila('IVA a tu favor del trimestre anterior', r.arrastre, '', '− ');
+  fila(neto >= 0 ? 'IVA a pagar (303)' : 'IVA a tu favor (303)', neto, 't', neto < 0 ? '− ' : '');
+  if (exento) fila('IRPF (130): no lo presentas', 0, 't');
+  else {
+    fila(`${a.pago130Pct} % de lo ganado en el año menos gastos`, r.b130, '', r.b130 < 0 ? '− ' : '');
+    fila('Retenciones de tus facturas en el año', r.accRet, '', '− ');
+    if (r.pagAntes) fila('Ya pagado en trimestres anteriores', r.pagAntes, '', '− ');
+    fila(r.irpfRaw >= 0 ? 'IRPF a pagar (130)' : 'IRPF a tu favor (130)', r.irpfRaw, 't', r.irpfRaw < 0 ? '− ' : '');
+  }
+  if (r.r111) fila('Retenciones de tus gastos (111)', r.r111, 't');
+  const n: string[] = [];
+  if (!exento && r.irpfRaw < 0) n.push('El IRPF a tu favor no se devuelve ahora: como el 130 se calcula con todo el año, rebaja lo que pagues en los próximos trimestres. Lo que sobre al final se ajusta en la renta.');
+  $('#hDetN').textContent = n.join(' '); $('#hDetN').hidden = !n.length;
+}
 function drawChart(res: any[], qi: number) {
   const s = $('#chart'), W = s.clientWidth, H = s.clientHeight; if (!W) return;
-  const pad = { t: 28, b: 44, l: 8, r: 8 }, max = Math.max(100, ...res.map(r => r.total)) * 1.15;
+  const up = Math.max(100, ...res.map(r => r.total)), dn = Math.max(...res.map(r => r.favIva + r.fav130));
+  const pad = { t: 28, b: 44 + (dn > 0 ? 22 : 0), l: 8, r: 8 }, max = (up + dn) * 1.15;
   const bw = Math.min(70, (W - pad.l - pad.r) / 4 * 0.55), step = (W - pad.l - pad.r) / 4;
-  const yv = (v: number) => (H - pad.b) - v / max * (H - pad.t - pad.b);
+  const base = H - pad.b - dn / max * (H - pad.t - pad.b);
+  const yv = (v: number) => base - v / max * (H - pad.t - pad.b);
   const small = W < 420;
-  let g = `<line x1="0" x2="${W}" y1="${H - pad.b}" y2="${H - pad.b}" stroke="var(--line)"/>`;
+  let g = `<line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="var(--line)"/>`;
   res.forEach((r, i) => {
     const x = pad.l + step * i + (step - bw) / 2, op = i === qi ? 1 : 0.55;
     const yI = yv(r.iva), yR = yv(r.iva + r.irpf), y1 = yv(r.total);
-    g += `<rect x="${x}" y="${yI}" width="${bw}" height="${H - pad.b - yI}" rx="4" fill="var(--iva)" opacity="${op}"/>`;
+    g += `<g class="qbar" data-q="${i}" style="cursor:pointer"><rect x="${pad.l + step * i}" y="0" width="${step}" height="${H}" fill="transparent"/>`;
+    // A tu favor: hacia abajo, con trama para distinguirlo de lo que se paga
+    const yF1 = yv(-r.favIva), yF2 = yv(-r.favIva - r.fav130);
+    if (r.favIva > 0) g += `<rect x="${x}" y="${base}" width="${bw}" height="${yF1 - base}" rx="4" fill="url(#rayaIva)" stroke="var(--iva)" opacity="${op}"/>`;
+    if (r.fav130 > 0) g += `<rect x="${x}" y="${yF1}" width="${bw}" height="${yF2 - yF1}" rx="4" fill="url(#rayaIrpf)" stroke="var(--irpf)" opacity="${op}"/>`;
+    if (r.favIva + r.fav130 > 0) g += `<text x="${x + bw / 2}" y="${yF2 + 16}" text-anchor="middle" font-size="${small ? 12 : 13}" font-weight="600" fill="var(--soft)">−${eur0(r.favIva + r.fav130)}</text>`;
+    if (r.iva > 0) g += `<rect x="${x}" y="${yI}" width="${bw}" height="${base - yI}" rx="4" fill="var(--iva)" opacity="${op}"/>`;
     if (r.irpf > 0) g += `<rect x="${x}" y="${yR}" width="${bw}" height="${yI - yR}" rx="4" fill="var(--irpf)" opacity="${op}"/>`;
     if (r.r111 > 0) g += `<rect x="${x}" y="${y1}" width="${bw}" height="${yR - y1}" rx="4" fill="var(--r111)" opacity="${op}"/>`;
     g += `<text x="${x + bw / 2}" y="${y1 - 8}" text-anchor="middle" font-size="${small ? 12 : 14}" font-weight="600" fill="var(--ink)">${eur0(r.total)}</text>`;
-    g += `<text x="${x + bw / 2}" y="${H - pad.b + 18}" text-anchor="middle" font-size="13" font-weight="${i === qi ? 700 : 500}" fill="var(--ink)">T${i + 1}</text>`;
-    g += `<text x="${x + bw / 2}" y="${H - pad.b + 34}" text-anchor="middle" font-size="12" fill="var(--soft)">${small ? r.plazo.corto : 'hasta el ' + r.plazo.corto}</text>`;
+    g += `<text x="${x + bw / 2}" y="${H - 26}" text-anchor="middle" font-size="13" font-weight="${i === qi ? 700 : 500}" fill="var(--ink)">T${i + 1}</text>`;
+    g += `<text x="${x + bw / 2}" y="${H - 10}" text-anchor="middle" font-size="12" fill="var(--soft)">${small ? r.plazo.corto : 'hasta el ' + r.plazo.corto}</text></g>`;
   });
-  s.innerHTML = g;
+  const raya = (id: string, col: string) => `<pattern id="${id}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#fff"/><line x1="0" y1="0" x2="0" y2="6" stroke="${col}" stroke-width="1.5"/></pattern>`;
+  s.innerHTML = `<defs>${raya('rayaIva', 'var(--iva)')}${raya('rayaIrpf', 'var(--irpf)')}</defs>` + g;
+  $('#figN').textContent = dn > 0 ? 'Hacia abajo, lo que te sale a tu favor. Toca un trimestre para ver cómo se calcula.' : 'Toca un trimestre para ver cómo se calcula.';
 }
-const ro = new ResizeObserver(() => drawChart(hacienda(+$('#anio').value).res, (() => { const y = +$('#anio').value; return y === hoy.getFullYear() ? trim(hoyStr) : y < hoy.getFullYear() ? 3 : 0; })()));
+const ro = new ResizeObserver(() => drawChart(hacienda(+$('#anio').value).res, (() => { const y = +$('#anio').value; if (hSel.y === y && hSel.q >= 0) return hSel.q; return y === hoy.getFullYear() ? trim(hoyStr) : y < hoy.getFullYear() ? 3 : 0; })()));
+$('#chart').addEventListener('click', (e: MouseEvent) => { const g = (e.target as Element).closest('.qbar') as SVGGElement | null; if (!g) return; hSel = { y: +$('#anio').value, q: +g.dataset.q! }; render(); });
 ro.observe($('#fig'));
 
 /** Por mes del año: limpio, renta, agencia, base y gastos (por la fecha de cada contrato y de cada gasto). */
