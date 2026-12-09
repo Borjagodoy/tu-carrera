@@ -1185,7 +1185,7 @@ body[data-view=normas] .fab{display:none}
         <label class="full">¿Qué has pagado?<input data-k="concepto" placeholder="Ej.: Tren Madrid–Segovia" /></label>
         <label>Tipo de gasto<select data-k="categoria" class="gcat"></select></label>
         <label>Fecha de la factura<input data-k="fecha" type="date" /></label>
-        <label>Importe sin IVA<span class="eur"><input data-k="base" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" /></span></label>
+        <label>Importe total (con IVA)<span class="eur"><input data-k="total" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" /></span><small class="sub gdes">Lo que has pagado, con impuestos incluidos.</small></label>
         <label>IVA de la factura<select data-k="ivaPct"><option value="21">21 %</option><option value="10">10 %</option><option value="4">4 %</option><option value="0">Sin IVA</option></select></label>
         <label>¿Lleva retención de IRPF?<select data-k="irpfPct"><option value="0">No</option><option value="15">Sí, 15 %</option><option value="7">Sí, 7 %</option><option value="19">Sí, 19 % (alquiler)</option></select><small class="sub">Si te factura un profesional con IRPF, tú ingresas esa retención a Hacienda.</small></label>
         <label>Parte que es de trabajo<span class="pct"><input data-k="deduciblePct" type="number" min="0" max="100" step="5" /></span><small class="sub">100 si es solo para tu trabajo.</small></label>
@@ -2414,8 +2414,11 @@ function nuevaLinea(d: any = {}) {
   const cat = fs.querySelector('.gcat') as HTMLSelectElement; cat.innerHTML = CATS.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
   const conC = !!$('#gCon').value;
   const def: any = { fecha: hoyStr, categoria: conC ? 'viajes' : 'clases', ivaPct: conC ? 10 : 21, irpfPct: 0, deduciblePct: 100, ...d };
+  if (d.base !== undefined && d.base !== '') d = { ...d, total: def.total = Math.round(calcG(d).total * 100) / 100 };
   fs.querySelectorAll<HTMLInputElement>('[data-k]').forEach(el => { const k = el.dataset.k!; if (k !== 'factura' && def[k] !== undefined) el.value = String(def[k]); });
-  cat.addEventListener('change', () => { const c = CATS.find(c => c[0] === cat.value); if (c) (fs.querySelector('[data-k=ivaPct]') as HTMLSelectElement).value = String(c[2]); });
+  cat.addEventListener('change', () => { const c = CATS.find(c => c[0] === cat.value); if (c) (fs.querySelector('[data-k=ivaPct]') as HTMLSelectElement).value = String(c[2]); desglose(fs); });
+  fs.querySelectorAll('[data-k=total],[data-k=ivaPct],[data-k=irpfPct]').forEach(el => el.addEventListener('input', () => desglose(fs)));
+  desglose(fs);
   const inp = fs.querySelector('[data-k=factura]') as HTMLInputElement, dz = fs.querySelector('.gdrop') as HTMLElement, dt = fs.querySelector('.gdt') as HTMLElement;
   const tocados = new Set<string>();
   fs.querySelectorAll<HTMLInputElement>('[data-k]').forEach(el => el.addEventListener('input', () => { tocados.add(el.dataset.k!); el.classList.remove('auto'); }));
@@ -2429,6 +2432,15 @@ function nuevaLinea(d: any = {}) {
   (fs.querySelector('.gquita') as HTMLElement).onclick = () => { fs.remove(); numera(); };
   L.append(fs); numera();
   return fs;
+}
+/** Del total pagado (con IVA, menos la retención si la hay) se saca la base sin IVA. */
+function baseDeTotal(total: number, ivaPct: number, irpfPct: number) { return Math.round(total / (1 + ivaPct / 100 - irpfPct / 100) * 10000) / 10000; }
+function desglose(fs: HTMLElement) {
+  const v = (k: string) => +(fs.querySelector(`[data-k=${k}]`) as HTMLInputElement).value || 0;
+  const t = v('total'), iva = v('ivaPct'), irpf = v('irpfPct'), el = fs.querySelector('.gdes') as HTMLElement;
+  if (!(t > 0)) { el.textContent = 'Lo que has pagado, con impuestos incluidos.'; return; }
+  const b = baseDeTotal(t, iva, irpf);
+  el.textContent = `Sin IVA: ${eur(b)} · IVA: ${eur(b * iva / 100)}` + (irpf ? ` · Retención: ${eur(b * irpf / 100)}` : '');
 }
 // Lee la factura en el propio navegador y rellena solo los campos que la persona no ha tocado.
 async function autoRellena(fs: HTMLElement, f: File, libre: (k: string) => boolean) {
@@ -2446,8 +2458,10 @@ async function autoRellena(fs: HTMLElement, f: File, libre: (k: string) => boole
       if (el instanceof HTMLSelectElement && ![...el.options].some(o => o.value === String(v))) return;
       el.value = String(v); el.classList.add('auto'); puestos.push(nombre);
     };
-    pon('concepto', c.emisor, 'qué has pagado'); pon('fecha', c.fecha, 'la fecha'); pon('base', c.base, 'el importe');
+    pon('concepto', c.emisor, 'qué has pagado'); pon('fecha', c.fecha, 'la fecha');
+    pon('total', c.total ?? (c.base != null ? Math.round((c.base + (c.iva ?? c.base * (c.ivaPct ?? 0) / 100) - (c.irpf ?? 0)) * 100) / 100 : null), 'el importe');
     pon('ivaPct', c.ivaPct, 'el IVA'); if (c.irpfPct) pon('irpfPct', c.irpfPct, 'la retención');
+    desglose(fs);
     const y = (a: string[]) => a.length > 1 ? a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1] : a[0];
     gfa.textContent = puestos.length
       ? `Hemos leído ${y(puestos)} de la factura (marcado en amarillo). Revísalo antes de guardar.${r.cuadra === false ? ' Ojo: las cuentas de la factura no cuadran, mira bien el importe.' : ''}`
@@ -2479,9 +2493,9 @@ FG.addEventListener('submit', async (e: Event) => {
   const items: { x: any; file?: File }[] = [];
   for (const l of ls) {
     const v: any = {}; l.querySelectorAll<HTMLInputElement>('[data-k]').forEach(el => { if (el.dataset.k !== 'factura') v[el.dataset.k!] = el.value; });
-    const falta = !v.concepto.trim() ? '[data-k=concepto]' : !v.fecha ? '[data-k=fecha]' : !(+v.base > 0) ? '[data-k=base]' : '';
-    if (falta) { const el = l.querySelector(falta) as HTMLInputElement; el.focus(); toast(falta.includes('base') ? 'Pon el importe del gasto' : 'Rellena qué has pagado y la fecha'); return; }
-    v.base = +v.base || 0; v.ivaPct = +v.ivaPct || 0; v.irpfPct = +v.irpfPct || 0; v.deduciblePct = v.deduciblePct === '' ? 100 : +v.deduciblePct;
+    const falta = !v.concepto.trim() ? '[data-k=concepto]' : !v.fecha ? '[data-k=fecha]' : !(+v.total > 0) ? '[data-k=total]' : '';
+    if (falta) { const el = l.querySelector(falta) as HTMLInputElement; el.focus(); toast(falta.includes('total') ? 'Pon el importe del gasto' : 'Rellena qué has pagado y la fecha'); return; }
+    v.ivaPct = +v.ivaPct || 0; v.irpfPct = +v.irpfPct || 0; v.base = baseDeTotal(+v.total, v.ivaPct, v.irpfPct); delete v.total; v.deduciblePct = v.deduciblePct === '' ? 100 : +v.deduciblePct;
     v.contratoId = $('#gCon').value; v.id = gastoId || undefined;
     items.push({ x: v, file: (l.querySelector('[data-k=factura]') as HTMLInputElement).files?.[0] });
   }
