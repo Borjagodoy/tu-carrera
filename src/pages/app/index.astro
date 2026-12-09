@@ -1424,13 +1424,15 @@ function hacienda(y: number) {
   gas.forEach((x: any) => { const k = calcG(x), t = q[trim(x.fecha)]; t.ivaSop += k.ivaDed; t.rend -= k.dedu; t.r111 += k.ret; });
   const totIng = q.reduce((s, t) => s + t.ingresos, 0), totRet = q.reduce((s, t) => s + t.conRet, 0);
   const exento = a.modelo130 === 'no' || (a.modelo130 === 'auto' && totIng > 0 && totRet / totIng >= 0.7);
-  let accRend = 0, accRet = 0, pagado = 0;
+  // 130: acumulado del año, así un trimestre con pérdidas rebaja los siguientes. 303: lo que sale a tu favor se arrastra al siguiente.
+  let accRend = 0, accRet = 0, pagado = 0, arrIva = 0;
   const res = q.map((t, i) => {
-    const iva = Math.max(0, t.ivaRep - t.ivaSop);
+    const arrastre = arrIva, saldoIva = t.ivaRep - t.ivaSop - arrIva;
+    const iva = Math.max(0, saldoIva); arrIva = Math.max(0, -saldoIva);
     accRend += t.rend; accRet += t.ret;
     let irpf = 0;
     if (!exento) { irpf = Math.max(0, accRend * a.pago130Pct / 100 - accRet - pagado); pagado += irpf; }
-    return { iva, irpf, r111: t.r111, total: iva + irpf + t.r111, compensar: Math.max(0, t.ivaSop - t.ivaRep), plazo: plazos(y)[i] };
+    return { iva, irpf, r111: t.r111, total: iva + irpf + t.r111, compensar: arrIva, arrastre, plazo: plazos(y)[i] };
   });
   return { res, exento, pctRet: totIng ? totRet / totIng : 0, del, gas, nom, hayFac: del.some((c: any) => !esNom(c)) };
 }
@@ -1537,7 +1539,10 @@ function render() {
   $('#h130').textContent = h.exento
     ? (a.modelo130 === 'auto' ? `Modelo 130: no hace falta, porque el ${Math.round(h.pctRet * 100)} % de tus ingresos ya lleva retención.` : 'Modelo 130: marcado como «no lo presento».')
     : `Modelo 130: ${a.pago130Pct} % de lo ganado en el año, menos retenciones y pagos anteriores.`;
-  if (cur.compensar > 0) $('#h130').textContent += ` IVA a compensar este trimestre: ${eur0(cur.compensar)}.`;
+  if (cur.arrastre > 0) $('#h130').textContent += ` Ya cuenta con ${eur0(cur.arrastre)} de IVA a tu favor del trimestre anterior.`;
+  if (cur.compensar > 0) $('#h130').textContent += qi === 3
+    ? ` Te quedan ${eur0(cur.compensar)} de IVA a tu favor: en el 303 de enero puedes pedir que te los devuelvan o restarlos el año que viene.`
+    : ` Te quedan ${eur0(cur.compensar)} de IVA a tu favor: se restan en el próximo trimestre (no se pierden).`;
   let fact = 0, ag = 0, neto = 0;
   h.del.forEach((c: any) => { const k = calc(c, a); fact += k.base; ag += k.comision; neto += k.neto; });
   $('#kFact').textContent = eur0(fact); $('#kAg').textContent = eur0(ag); $('#kNeto').textContent = eur0(netoAnual(y).neto);
