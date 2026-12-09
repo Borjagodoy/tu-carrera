@@ -579,6 +579,12 @@ body[data-view=normas] .fab{display:none}
 #gOtro{width:100%;margin-bottom:6px}
 
   #form[data-mod=nomina] .solo-fac, #form:not([data-mod=nomina]) .solo-nom { display: none !important; }
+  .cacheF { display: grid; gap: 4px; min-width: 0; }
+  .cacheH { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 500; min-height: 28px; }
+  .segBN { padding: 3px; flex: none; }
+  .segBN button { min-height: 30px !important; padding: 0 12px; font-size: 13px; }
+  .segBN button[aria-pressed=true] { background: var(--card); box-shadow: 0 1px 4px #0002; }
+  .cacheF[data-bn=bruto] .bnN, .cacheF[data-bn=neto] .bnB { display: none !important; }
   .modo { border: 0; padding: 0; margin: 0 0 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; min-width: 0; }
   .modo legend { font-size: 14px; font-weight: 500; margin-bottom: 6px; padding: 0; }
   .modo label { position: relative; display: block; cursor: pointer; }
@@ -1032,7 +1038,13 @@ body[data-view=normas] .fab{display:none}
         </fieldset>
         <div class="fields">
           <label><span class="solo-fac">Día de la factura</span><span class="solo-nom">Día de la nómina</span><input name="fecha" type="date" required /></label>
-          <label><span class="solo-fac">Caché sin IVA</span><span class="solo-nom">Sueldo bruto</span><span class="eur"><input name="importe" type="number" min="0" step="0.01" inputmode="decimal" required placeholder="0" /></span></label>
+          <div class="cacheF full" id="cacheF" data-bn="bruto">
+            <div class="cacheH"><span class="bnB"><span class="solo-fac">Caché sin IVA</span><span class="solo-nom">Sueldo bruto</span></span><span class="bnN">Lo que te llega a la cuenta</span>
+              <div class="seg segBN" id="cBN" role="group" aria-label="Qué cifra te han dado"><button type="button" data-v="bruto" aria-pressed="true">Bruto</button><button type="button" data-v="neto" aria-pressed="false">Neto</button></div></div>
+            <label class="bnB"><span class="sr">Caché bruto</span><span class="eur"><input name="importe" type="number" min="0" step="0.01" inputmode="decimal" required placeholder="0" /></span></label>
+            <label class="bnN"><span class="sr">Caché neto, lo que te llega a la cuenta</span><span class="eur"><input id="cNeto" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" /></span></label>
+            <small class="sub bnN" id="cBNsub"></small>
+          </div>
           <label>Agencia<span class="pct"><input name="agenciaPct" type="number" min="0" max="100" step="0.5" inputmode="decimal" /></span></label>
           <label class="solo-fac">¿Tu factura lleva IVA?<select name="ivaPct"><option value="10">Sí, 10 % (teatros y promotores)</option><option value="21">Sí, 21 %</option><option value="0">No lleva IVA (extranjero o exento)</option></select></label>
           <label class="solo-fac">¿Te retienen IRPF?<select name="retencionPct"><option value="15">Sí, 15 %</option><option value="7">Sí, 7 % (primeros años)</option><option value="0">No (extranjero)</option></select></label>
@@ -3000,8 +3012,27 @@ function vals() {
   const r: any = { ...d, modalidad: nom ? 'nomina' : 'factura', alojamiento: d.alojamiento ? 'si' : 'no', desplazamiento: d.desplazamiento ? 'si' : 'no', cobrado: d.cobrado ? 'si' : 'no', debut: d.debut ? 'si' : 'no', calendario: d.calendario ? 'si' : 'no', ensayoFin: d.ensayoIni ? (d.ensayoFin && d.ensayoFin >= d.ensayoIni ? d.ensayoFin : d.ensayoIni) : '', importe: +d.importe || 0, agenciaPct: +d.agenciaPct || 0, ivaPct: nom ? 0 : +d.ivaPct, retencionPct: nom ? (d.retNom === '' ? 2 : +d.retNom) : +d.retencionPct, ssPct: nom ? (d.ssPct === '' ? SS_NOM : +d.ssPct) : '', diasCot: nom && d.diasCot !== '' ? +d.diasCot : '', nominas: nom ? leeNoms() : [] };
   delete r.retNom; return r;
 }
+/* Caché bruto o neto: si te dan el neto (lo que te llega), calculamos el bruto con el IVA, la retención y la Seguridad Social del formulario. */
+const cacheF = $('#cacheF'), cNeto = $('#cNeto') as HTMLInputElement;
+function brutoDeNeto(n: number) {
+  const nom = (F.elements.modalidad as any).value === 'nomina';
+  const f = nom ? 1 - ((F.elements.ssPct.value === '' ? SS_NOM : +F.elements.ssPct.value) + (F.elements.retNom.value === '' ? 2 : +F.elements.retNom.value)) / 100
+    : 1 + ((+F.elements.ivaPct.value || 0) - (+F.elements.retencionPct.value || 0)) / 100;
+  return f > 0 ? Math.round(n / f * 100) / 100 : 0;
+}
+function modoBN(v: string) {
+  cacheF.dataset.bn = v; cacheF.querySelectorAll('#cBN button').forEach(b => b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.v === v)));
+  const imp = F.elements.importe as HTMLInputElement, neto = v === 'neto'; imp.required = !neto; cNeto.required = neto;
+  if (neto) { const b = +imp.value || 0; cNeto.value = b ? String(Math.round(calc(vals(), state.ajustes).ingreso * 100) / 100) : ''; }
+}
+cacheF.querySelectorAll('#cBN button').forEach(b => b.addEventListener('click', () => { modoBN((b as HTMLElement).dataset.v!); pintaCalc(); (cacheF.dataset.bn === 'neto' ? cNeto : F.elements.importe as HTMLInputElement).focus(); }));
 function pintaCalc() {
   F.dataset.mod = (F.elements.modalidad as any).value || 'factura';
+  if (cacheF.dataset.bn === 'neto') {
+    const imp = F.elements.importe as HTMLInputElement, n = +cNeto.value || 0;
+    imp.value = n ? brutoDeNeto(n).toFixed(2) : ''; delete imp.dataset.auto;
+    $('#cBNsub').textContent = n ? `${F.dataset.mod === 'nomina' ? 'Sueldo bruto' : 'Caché sin IVA'}: ${eur(+imp.value)}. Lo calculamos con ${F.dataset.mod === 'nomina' ? 'la retención y la Seguridad Social' : 'el IVA y la retención'} de abajo.` : 'Escribe lo que te ingresan y calculamos el bruto.';
+  }
   const k = calc(vals(), state.ajustes);
   const filas: [string, string, string?][] = k.nomina ? [
     [k.reales ? `Bruto según ${k.reales} ${k.reales > 1 ? 'nóminas' : 'nómina'}` : 'Sueldo bruto', eur(k.base)], ['Seguridad Social', '− ' + eur(k.ss)], ['Retención de IRPF', '− ' + eur(k.ret)],
@@ -3137,7 +3168,7 @@ F.elements.importe.addEventListener('input', (e: Event) => { if (e.isTrusted) de
 $('#nomAdd').onclick = () => { const fs = nuevaNom(); (fs.querySelector('[data-n=fecha]') as HTMLInputElement).focus(); };
 function abrir(c: any = null, base: any = null) {
   if (c && !firme(c)) { abrirExtra(c.estado, c); return; }
-  F.reset(); editId = c ? c.id : null; tocadosC.clear(); ocrC++; F.querySelectorAll('.auto').forEach(x => x.classList.remove('auto'));
+  F.reset(); modoBN('bruto'); editId = c ? c.id : null; tocadosC.clear(); ocrC++; F.querySelectorAll('.auto').forEach(x => x.classList.remove('auto'));
   const a = state.ajustes, d = c || { fecha: hoyStr, agenciaPct: a.agenciaPct, ivaPct: a.ivaPct, retencionPct: a.retencionPct, ...(base || {}) };
   F.elements.alojamiento.checked = d.alojamiento === 'si'; F.elements.desplazamiento.checked = d.desplazamiento === 'si'; F.elements.cobrado.checked = d.cobrado === 'si'; F.elements.debut.checked = d.debut === 'si';
   F.elements.calendario.checked = c ? c.calendario === 'si' : localStorage.getItem('tc-calendario') === 'si';
