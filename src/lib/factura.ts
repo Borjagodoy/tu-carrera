@@ -51,7 +51,7 @@ export async function crearFactura(c: any, emisor: any, num: string, nota = ''):
   page.drawRectangle({ x: M, y: ty - 6, width: W - 2 * M, height: 24, color: tinte });
   t('Concepto', M + 10, ty + 2, { font: fb, size: 9, color: wine }); tr('Importe', W - M - 10, ty + 2, { font: fb, size: 9, color: wine });
   ty -= 30;
-  const concepto = `Actuación artística: ${c.titulo}${c.repertorio ? ` (${c.repertorio})` : ''}${c.fechaConcierto ? `, ${fecha(c.fechaConcierto)}` : ''}${c.ciudad ? `, ${c.ciudad}` : ''}.`;
+  const concepto = `Actuación artística: ${c.titulo}${c.repertorio ? ` (${c.repertorio})` : ''}${c.fechaConcierto ? (c.fechaFin && c.fechaFin > c.fechaConcierto ? `, del ${fecha(c.fechaConcierto)} al ${fecha(c.fechaFin)}` : `, ${fecha(c.fechaConcierto)}`) : ''}${c.ciudad ? `, ${c.ciudad}` : ''}.`;
   const yEnd = wrap(concepto, M + 10, ty, 340, { size: 10.5 });
   const base = +c.importe || 0, iva = base * (+c.ivaPct || 0) / 100, ret = base * (+c.retencionPct || 0) / 100, total = base + iva - ret;
   tr(eur(base), W - M - 10, ty, { size: 10.5 });

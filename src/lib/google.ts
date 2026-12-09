@@ -5,7 +5,7 @@
  */
 const SCOPE = 'openid email profile https://www.googleapis.com/auth/drive.file';
 const NOMBRE = 'Gestión de carrera';
-const CAB = ['id', 'creado', 'titulo', 'cliente', 'fecha', 'importe', 'agenciaPct', 'ivaPct', 'retencionPct', 'pdfUrl', 'pdfId', 'notas', 'fechaConcierto', 'ciudad', 'alojamiento', 'desplazamiento', 'cobrado', 'fechaCobro', 'tipo', 'repertorio', 'debut', 'clienteNif', 'clienteDir', 'clienteEmail', 'facNum', 'facUrl', 'facId', 'modalidad', 'ssPct', 'diasCot', 'nominas', 'ensayoIni', 'ensayoFin', 'calendario', 'calIds', 'estado'];
+const CAB = ['id', 'creado', 'titulo', 'cliente', 'fecha', 'importe', 'agenciaPct', 'ivaPct', 'retencionPct', 'pdfUrl', 'pdfId', 'notas', 'fechaConcierto', 'ciudad', 'alojamiento', 'desplazamiento', 'cobrado', 'fechaCobro', 'tipo', 'repertorio', 'debut', 'clienteNif', 'clienteDir', 'clienteEmail', 'facNum', 'facUrl', 'facId', 'modalidad', 'ssPct', 'diasCot', 'nominas', 'ensayoIni', 'ensayoFin', 'calendario', 'calIds', 'estado', 'fechaFin'];
 export const CAB_GASTO = ['id', 'fecha', 'concepto', 'categoria', 'base', 'ivaPct', 'deduciblePct', 'contratoId', 'facturaUrl', 'facturaId', 'notas', 'irpfPct'];
 export const CAB_VIAJE = ['contratoId', 'alojEstado', 'hotel', 'direccion', 'entrada', 'salida', 'alojLocalizador', 'alojPrecio', 'alojPaga', 'transEstado', 'transTipo', 'ida', 'vuelta', 'transLocalizador', 'transPrecio', 'transPaga', 'notas'];
 export const CAB_CLIENTE = ['id', 'nombre', 'nif', 'dir', 'email', 'tel', 'contacto', 'notas'];
@@ -244,7 +244,7 @@ export async function getData() {
   const contratos = filasC.map(r => {
     const o: any = {}; CAB.forEach((k, i) => (o[k] = r[i] ?? ''));
     NUM.forEach(k => (o[k] = Number(o[k]) || 0));
-    o.fecha = String(o.fecha); o.fechaConcierto = String(o.fechaConcierto || '');
+    o.fecha = String(o.fecha); o.fechaConcierto = String(o.fechaConcierto || ''); o.fechaFin = String(o.fechaFin || '');
     try { o.nominas = o.nominas ? JSON.parse(o.nominas) : []; } catch { o.nominas = []; }
     return o;
   });
@@ -295,7 +295,7 @@ export async function saveContract(c: any, file?: File | null, facFile?: File | 
     n.url = up.pdfUrl; n.fileId = up.pdfId;
   }
   const fila = [id, prev[1] || new Date().toISOString(), c.titulo || '', c.cliente || '', c.fecha || '', Number(c.importe) || 0, Number(c.agenciaPct) || 0,
-    Number(c.ivaPct) || 0, Number(c.retencionPct) || 0, pdfUrl, pdfId, c.notas || '', c.fechaConcierto || '', c.ciudad || '', c.alojamiento || 'no', c.desplazamiento || 'no', c.cobrado || 'no', c.fechaCobro || '', c.tipo || '', c.repertorio || '', c.debut || 'no', c.clienteNif || '', c.clienteDir || '', c.clienteEmail || '', c.facNum || prev[24] || '', c.facUrl || prev[25] || '', c.facId || prev[26] || '', c.modalidad || 'factura', c.ssPct ?? '', c.diasCot ?? '', noms.length ? JSON.stringify(noms) : '', c.ensayoIni || '', c.ensayoFin || '', c.calendario || 'no', c.calIds || '', c.estado || 'confirmado'];
+    Number(c.ivaPct) || 0, Number(c.retencionPct) || 0, pdfUrl, pdfId, c.notas || '', c.fechaConcierto || '', c.ciudad || '', c.alojamiento || 'no', c.desplazamiento || 'no', c.cobrado || 'no', c.fechaCobro || '', c.tipo || '', c.repertorio || '', c.debut || 'no', c.clienteNif || '', c.clienteDir || '', c.clienteEmail || '', c.facNum || prev[24] || '', c.facUrl || prev[25] || '', c.facId || prev[26] || '', c.modalidad || 'factura', c.ssPct ?? '', c.diasCot ?? '', noms.length ? JSON.stringify(noms) : '', c.ensayoIni || '', c.ensayoFin || '', c.calendario || 'no', c.calIds || '', c.estado || 'confirmado', c.fechaFin || ''];
   const n = idx > 0 ? idx + 1 : Math.max(filas.length, 1) + 1;
   await escribir(`Contratos!A${n}:${col(CAB.length)}${n}`, [fila]);
   return getData();
@@ -383,7 +383,7 @@ export async function sincronizaCalendario(c: any): Promise<string> {
   const quiere = c.calendario === 'si', dia = c.fechaConcierto || c.fecha;
   const det = [c.cliente, c.repertorio, 'Creado desde Tu carrera'].filter(Boolean).join('\n');
   const evs: Record<string, any> = {};
-  if (quiere && dia) evs.c = { summary: `🎶 ${c.titulo}`, location: c.ciudad || '', description: det, start: { date: dia }, end: { date: masDia(dia) }, transparency: 'opaque' };
+  if (quiere && dia) evs.c = { summary: `🎶 ${c.titulo}`, location: c.ciudad || '', description: det, start: { date: dia }, end: { date: masDia(c.fechaFin && c.fechaFin > dia ? c.fechaFin : dia) }, transparency: 'opaque' };
   if (quiere && c.ensayoIni) {
     const fin = c.ensayoFin && c.ensayoFin >= c.ensayoIni ? c.ensayoFin : c.ensayoIni;
     evs.e = { summary: `Ensayos · ${c.titulo}`, location: c.ciudad || '', description: det, start: { date: c.ensayoIni }, end: { date: masDia(fin) }, transparency: 'opaque' };
