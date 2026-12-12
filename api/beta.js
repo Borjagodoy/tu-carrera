@@ -1,5 +1,5 @@
 // Inscripción a la beta «Artistas fundadores» (hasta el 18 dic 2026).
-// Se guarda en el mismo Redis gratuito que las invitaciones (Upstash).
+// Se guarda como las invitaciones: Vercel Blob (o Upstash si está conectado).
 // Aquí sí guardamos el correo, porque hay que escribir a cada persona: solo
 // nombre, correo y las tres respuestas del formulario. Nada de su hoja.
 //   POST /api/beta            → inscribe (o actualiza si ya estaba)
@@ -7,8 +7,6 @@
 import crypto from 'node:crypto';
 import { soloPost } from './auth/_lib.js';
 
-const URL_KV = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '';
-const TOK_KV = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '';
 const CLAVE = process.env.BETA_CLAVE || '';
 // Hora de Madrid: abierta ya y cierra el 18 dic a las 23:59 (mismas fechas en src/pages/beta.astro).
 export const ABRE = Date.parse('2026-12-12T00:00:00+01:00');
@@ -18,13 +16,81 @@ export const ESPECIALIDADES = ['Cantante', 'Instrumentista', 'Dirección', 'Acto
 export const CONTRATOS = ['1 a 5', '6 a 15', '16 a 30', 'Más de 30'];
 export const GESTORIA = ['Sí', 'No', 'Me ayuda alguien a veces'];
 
-async function kv(...cmds) {
-  const r = await fetch(URL_KV + '/pipeline', { method: 'POST', headers: { Authorization: 'Bearer ' + TOK_KV, 'Content-Type': 'application/json' }, body: JSON.stringify(cmds) });
+/* ---------- almacén: Upstash si está, si no Vercel Blob (como api/invita.js) ---------- */
+const KV_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '';
+const KV_TOK = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '';
+const BLOB = process.env.BLOB_READ_WRITE_TOKEN || '';
+const configurado = () => !!((KV_URL && KV_TOK) || BLOB);
+async function kv(cmd) {
+  const r = await fetch(KV_URL, { method: 'POST', headers: { Authorization: 'Bearer ' + KV_TOK, 'Content-Type': 'application/json' }, body: JSON.stringify(cmd) });
   if (!r.ok) throw new Error('kv ' + r.status);
-  return (await r.json()).map(x => x.result);
+  return (await r.json()).result;
+}
+let acceso = process.env.BLOB_ACCESS || 'private';
+async function conAcceso(fn) {
+  try { return await fn(acceso); }
+  catch (e) {
+    if (!/access/i.test(String(e?.message))) throw e;
+    acceso = acceso === 'private' ? 'public' : 'private';
+    return fn(acceso);
+  }
+}
+/** Lee un documento (k = 'i/ID' o 'c/CODIGO'): { d, etag } o null. */
+async function lee(k) {
+  if (KV_URL) { const v = await kv(['GET', 'beta:' + k]); return v ? { d: JSON.parse(v), etag: v } : null; }
+  const { get } = await import('@vercel/blob');
+  const r = await conAcceso(access => get('beta/' + k + '.json', { access, useCache: false, token: BLOB }));
+  if (!r || r.statusCode === 404 || !r.stream) return null;
+  return { d: JSON.parse(await new Response(r.stream).text()), etag: r.blob?.etag || '' };
+}
+/** Escribe. nuevo: falla si ya existe. etag: falla si alguien lo cambió. */
+async function escribe(k, d, { nuevo = false, etag = '' } = {}) {
+  const txt = JSON.stringify(d);
+  if (KV_URL) {
+    if (nuevo) { const ok = (await kv(['SET', 'beta:' + k, txt, 'NX'])) === 'OK'; if (ok && k.startsWith('i/')) await kv(['SADD', 'beta:lista', k]); return ok; }
+    if (etag) { const v = await kv(['GET', 'beta:' + k]); if (v !== etag) return false; }
+    await kv(['SET', 'beta:' + k, txt]); return true;
+  }
+  const { put } = await import('@vercel/blob');
+  try {
+    await conAcceso(access => put('beta/' + k + '.json', txt, {
+      access, token: BLOB, addRandomSuffix: false, contentType: 'application/json', cacheControlMaxAge: 60,
+      ...(nuevo ? { allowOverwrite: false } : etag ? { ifMatch: etag } : { allowOverwrite: true }),
+    }));
+    return true;
+  } catch (e) {
+    if (/exist|precondition|412|etag/i.test(String(e?.message))) return false;
+    throw e;
+  }
+}
+async function cambia(k, fn) {
+  for (let i = 0; i < 4; i++) {
+    const cur = await lee(k);
+    if (!cur) return null;
+    const d = fn(structuredClone(cur.d));
+    if (await escribe(k, d, { etag: cur.etag })) return d;
+  }
+  return null;
+}
+/** Todas las inscripciones. */
+async function todas() {
+  let claves = [];
+  if (KV_URL) claves = await kv(['SMEMBERS', 'beta:lista']) || [];
+  else {
+    const { list } = await import('@vercel/blob');
+    let cursor;
+    do {
+      const r = await list({ prefix: 'beta/i/', cursor, token: BLOB, limit: 1000 });
+      claves.push(...r.blobs.map(b => b.pathname.replace(/^beta\//, '').replace(/\.json$/, '')));
+      cursor = r.hasMore ? r.cursor : undefined;
+    } while (cursor);
+  }
+  const out = [];
+  for (let i = 0; i < claves.length; i += 10) out.push(...(await Promise.all(claves.slice(i, i + 10).map(lee))).filter(Boolean).map(x => x.d));
+  return out.sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)));
 }
 const txt = (v, n) => String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
-const csv = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+const csv = (v) => '"' + String(v ?? '').replace(/"/g, '""').replace(/^([=+\-@])/, "'$1") + '"';
 
 async function lista(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -32,10 +98,7 @@ async function lista(req, res) {
   const dada = String(q.get('clave') || '');
   const ok = CLAVE && dada.length === CLAVE.length && crypto.timingSafeEqual(Buffer.from(dada), Buffer.from(CLAVE));
   if (!ok) return res.status(404).json({ error: 'no' });
-  const [ids] = await kv(['ZRANGE', 'beta:lista', '0', '-1']);
-  const filas = ids.length ? (await kv(...ids.map(id => ['GET', `beta:i:${id}`]))).map(j => JSON.parse(j || '{}')) : [];
-  const amigos = ids.length ? await kv(...ids.map(id => ['SCARD', `beta:am:${id}`])) : [];
-  filas.forEach((f, i) => { f.amigos = +amigos[i] || 0; });
+  const filas = (await todas()).map(f => ({ ...f, amigos: (f.amigos || []).length }));
   const cols = ['fecha', 'nombre', 'email', 'especialidad', 'contratos', 'gestoria', 'amigos', 'codigo', 'invitadoPor', 'origen'];
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
   res.setHeader('Content-Disposition', 'attachment; filename="beta-inscritos.csv"');
@@ -43,7 +106,7 @@ async function lista(req, res) {
 }
 
 export default async function handler(req, res) {
-  if (!URL_KV || !TOK_KV) return res.status(501).json({ error: 'sin_configurar' });
+  if (!configurado()) return res.status(501).json({ error: 'sin_configurar' });
   if (req.method === 'GET') return lista(req, res);
   if (!soloPost(req, res)) return;
 
@@ -71,24 +134,29 @@ export default async function handler(req, res) {
   if (b.acepto !== true) mal.push('acepto');
   if (mal.length) return res.status(400).json({ error: 'datos', campos: mal });
 
-  // Como mucho 10 envíos por hora desde la misma conexión.
-  const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'x';
-  const ipH = crypto.createHash('sha256').update('tc-beta-ip:' + ip).digest('hex').slice(0, 24);
-  const [n] = await kv(['INCR', `beta:ip:${ipH}`], ['EXPIRE', `beta:ip:${ipH}`, '3600', 'NX']);
-  if (n > 10) return res.status(429).json({ error: 'muchos' });
-
   const id = crypto.createHash('sha256').update('tc-beta:' + f.email).digest('hex').slice(0, 32);
-  const [antes] = await kv(['GET', `beta:i:${id}`]);
-  const previo = antes ? JSON.parse(antes) : null;
-  // Tu enlace para invitar: cada amigo que se apunta con él te adelanta 10 puestos;
-  // con 3 amigos entras en el acceso anticipado (13 ene). Se cuenta una vez por persona nueva.
-  const codigo = previo?.codigo || id.slice(0, 6).toUpperCase();
-  let invitadoPor = previo?.invitadoPor || '';
-  if (!previo && ref && ref !== codigo) {
-    const [padre] = await kv(['GET', `beta:c:${ref}`]);
-    if (padre && padre !== id) { await kv(['SADD', `beta:am:${padre}`, id]); invitadoPor = ref; }
+  const codigo = id.slice(0, 6).toUpperCase();
+  const k = 'i/' + id;
+
+  // Ya estaba: actualiza sus respuestas y conserva fecha, código y amigos.
+  const previo = await lee(k);
+  if (previo) {
+    const d = await cambia(k, d => ({ ...d, ...f, origen: d.origen || f.origen }));
+    return res.status(200).json({ ok: true, yaEstabas: true, codigo, amigos: (d?.amigos || previo.d.amigos || []).length });
   }
-  const fila = { ...f, codigo, invitadoPor, fecha: previo?.fecha || new Date(ahora).toISOString() };
-  const [, , , amigos] = await kv(['SET', `beta:i:${id}`, JSON.stringify(fila)], ['ZADD', 'beta:lista', 'NX', String(ahora), id], ['SET', `beta:c:${codigo}`, id, 'NX'], ['SCARD', `beta:am:${id}`]);
-  return res.status(200).json({ ok: true, yaEstabas: !!previo, codigo, amigos: +amigos || 0 });
+
+  // Nuevo. Si llega con el enlace de alguien, ese alguien suma un amigo
+  // (cada amigo adelanta 10 puestos; con 3 entra en el acceso anticipado del 13 ene).
+  let invitadoPor = '';
+  if (ref && ref !== codigo) {
+    const c = await lee('c/' + ref);
+    if (c?.d?.id && c.d.id !== id) {
+      const p = await cambia('i/' + c.d.id, d => { d.amigos = [...new Set([...(d.amigos || []), id])]; return d; });
+      if (p) invitadoPor = ref;
+    }
+  }
+  const fila = { ...f, codigo, invitadoPor, amigos: [], fecha: new Date(ahora).toISOString() };
+  if (!(await escribe(k, fila, { nuevo: true }))) return res.status(200).json({ ok: true, yaEstabas: true, codigo, amigos: 0 });
+  await escribe('c/' + codigo, { id }, { nuevo: true });
+  return res.status(200).json({ ok: true, yaEstabas: false, codigo, amigos: 0 });
 }
