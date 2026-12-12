@@ -7,13 +7,13 @@ const plans = [
     id: 'gratis', name: 'Gratis', month: 0, year: 0,
     lead: 'Para ordenar tus primeros contratos.',
     cta: 'Empieza gratis',
-    items: ['Agenda de conciertos y ensayos', 'Hasta 5 contratos al año', 'Calculadora de lo que te queda limpio', 'Sincroniza con Google Calendar', 'Tus datos en tu propio Google Drive'],
+    items: ['Agenda de conciertos, ensayos y audiciones', 'Hasta 5 contratos al año', 'Calculadora de lo que te queda limpio', 'Sincroniza con Google Calendar', 'Tus datos en tu propio Google Drive'],
   },
   {
     id: 'artista', name: 'Artista', month: 12, year: 120, featured: true,
     lead: 'Toda tu carrera y tu Hacienda, sin límites.',
     cta: 'Prueba 30 días gratis',
-    items: ['Contratos y nóminas ilimitados', 'Lee tus contratos y tiques solo', 'Tu sueldo del mes y tu renta estimada', 'Viajes y alojamientos de otros artistas', 'Modelos 303 y 130 estimados y plazos', 'Facturas con tu logo y aviso de cobro', 'Paquete para tu gestoría en un clic'],
+    items: ['Contratos, propuestas y nóminas ilimitados', 'Tus clientes guardados', 'Lee tus contratos y tiques solo', 'Tu sueldo del mes y tu renta estimada', 'Viajes y alojamientos de otros artistas', 'Modelos 303, 130 y 111 estimados y plazos', 'Facturas con tu logo y aviso de cobro', 'Paquete para tu gestoría en un clic'],
   },
   {
     id: 'agencia', name: 'Agencia', month: 39, year: 390,
@@ -29,8 +29,10 @@ const faqs = [
   ['¿Sustituye a mi gestoría?', 'No. Te da los números estimados y te avisa de los plazos para que llegues a la gestoría con todo ordenado. No es asesoría fiscal.'],
   ['¿Qué pasa si dejo de pagar?', 'Vuelves al plan gratis y no pierdes nada: tus contratos, gastos y PDF siguen en tu Drive, porque son tuyos.'],
   ['¿Sirve si me contratan con nómina?', 'Sí. Puedes tener contratos con factura y con nómina a la vez. La app separa lo que te retienen, lo que cotizas y te avisa si te toca hacer la renta por tener varios pagadores.'],
+  ['Me dan el caché en neto, ¿sirve?', 'Sí. Al apuntar el contrato eliges si la cifra es bruta o neta. Si es neta, lo que te llega a la cuenta, la app calcula el bruto con el IVA y la retención.'],
+  ['¿Puedo apuntar lo que aún no está cerrado?', 'Sí. Las propuestas y las audiciones van aparte, no cuentan para Hacienda y se convierten en contrato con un toque cuando te confirman.'],
   ['¿Funciona en el móvil?', 'Sí. Se instala como una app desde el navegador y está pensada para usarla entre ensayo y ensayo.'],
-  ['¿Sirve fuera de España?', 'La agenda, los contratos, los viajes y los gastos sirven en cualquier país. Los modelos de Hacienda (303 y 130) son de España.'],
+  ['¿Sirve fuera de España?', 'La agenda, los contratos, los viajes y los gastos sirven en cualquier país. Los modelos de Hacienda (303, 130 y 111) son de España.'],
 ];
 ---
 <!doctype html>
@@ -92,6 +94,10 @@ header .btn{min-height:40px;padding:0 16px;font-size:15px}
 /* calculadora en vivo */
 .calc{background:var(--sf);border-radius:24px;padding:26px}
 .calc h2{font-size:22px;letter-spacing:-.015em;max-width:none}
+.bn{display:inline-flex;border:1.5px solid var(--ink);border-radius:var(--r);padding:3px;margin-top:14px}
+.bn button{font:500 15px Onest,sans-serif;border:0;background:transparent;color:var(--ink);min-height:38px;padding:0 16px;border-radius:9px;cursor:pointer}
+.bn button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.bnq{font-size:15px;color:var(--soft);margin-top:14px}
 .big{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:0 16px;margin-top:14px}
 .big:focus-within{border-color:var(--ink)}
 .big input{all:unset;width:100%;min-width:0;height:60px;font:700 30px Onest,sans-serif;letter-spacing:-.02em}
@@ -196,6 +202,7 @@ header .btn{min-height:40px;padding:0 16px;font-size:15px}
 .plan li::before{content:"";position:absolute;left:2px;top:.55em;width:8px;height:8px;border-radius:50%;background:var(--ink)}
 .plan .soonx{min-height:48px;display:flex;align-items:center;justify-content:center;border-radius:var(--r);background:var(--sf);color:var(--soft);font-weight:500}
 .founder{margin-top:22px;color:var(--soft);font-size:15px}
+.betab{display:block;background:var(--mark);color:var(--ink);text-align:center;font-size:15px;padding:10px 16px;text-decoration:none}.betab b{font-weight:700}.betab u{text-underline-offset:3px}.betab[hidden]{display:none}
 .invitado{position:fixed;left:12px;right:12px;bottom:12px;z-index:50;max-width:560px;margin:0 auto;background:#FFE45C;color:#1F2328;border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.4}.invitado[hidden]{display:none}
 @media (max-width:900px){.plans{grid-template-columns:1fr;max-width:480px}}
 
@@ -218,6 +225,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 </style>
 </head>
 <body>
+<a class="betab" id="betab" href="/beta"><b>Beta cerrada:</b> apúntate hasta el 18 de diciembre. <u>Quiero entrar</u></a>
 <header>
   <div class="wrap">
     <a class="logo" href="#inicio">tu carrera<span aria-hidden="true"></span></a>
@@ -246,8 +254,13 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 
       <form class="calc" aria-labelledby="t-calc" onsubmit="return false">
         <h2 id="t-calc">¿Cuánto te queda de un contrato?</h2>
-        <p style="color:var(--soft);font-size:15px;margin-top:4px">Escribe el caché sin IVA y marca lo que te aplica.</p>
-        <label class="big"><span class="sr" style="position:absolute;left:-9999px">Caché sin IVA en euros</span><input id="cache" inputmode="decimal" value="2000" /><span>€</span></label>
+        <p class="bnq" id="t-bn">La cifra que te han dado es…</p>
+        <div class="bn" role="group" aria-labelledby="t-bn">
+          <button type="button" data-bn="bruto" aria-pressed="true">Bruto</button>
+          <button type="button" data-bn="neto" aria-pressed="false">Neto</button>
+        </div>
+        <p style="color:var(--soft);font-size:15px;margin-top:8px" id="bn-ayuda">Bruto: el caché sin IVA, antes de quitar la retención.</p>
+        <label class="big"><span class="sr" style="position:absolute;left:-9999px" id="bn-sr">Caché bruto sin IVA en euros</span><input id="cache" inputmode="decimal" value="2000" /><span>€</span></label>
         <div class="qs">
           <div class="q"><label><input type="checkbox" role="switch" class="sw" id="k-iva" checked />Facturo con IVA</label><span class="mini"><input id="v-iva" inputmode="decimal" value="10" aria-label="IVA en %" /><span>%</span></span></div>
           <div class="q"><label><input type="checkbox" role="switch" class="sw" id="k-ret" checked />Me retienen IRPF</label><span class="mini"><input id="v-ret" inputmode="decimal" value="15" aria-label="Retención en %" /><span>%</span></span></div>
@@ -266,6 +279,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
             <li id="l-gas"><span class="dot c-gas"></span>Gastos<b id="o-gas"></b></li>
           </ul>
           <ul class="when">
+            <li id="w-bruto" hidden><span>Tu caché bruto, sin IVA</span><b id="o-bruto"></b></li>
             <li><span>Al cobrar te ingresan</span><b id="o-cobro"></b></li>
             <li id="w-iva"><span>En el trimestre pagas de IVA</span><b id="o-iva"></b></li>
             <li id="w-ren"><span id="l-ren">En la renta de junio pagas</span><b id="o-ren"></b></li>
@@ -327,12 +341,14 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
       <h2 id="t-func">Todo lo que pasa entre que te llaman y que cobras</h2>
       <p class="intro">Hecha para quien prefiere ensayar a pelearse con el ordenador.</p>
       <div class="feats">
-        <div class="feat"><h3>Agenda y Google Calendar</h3><p>Marca un contrato y aparece el concierto en tu calendario, con su semana de ensayos si la quieres.</p></div>
-        <div class="feat"><h3>Contratos y nóminas</h3><p>Con factura o con nómina. Sube el PDF y la app lee el caché, las fechas y las retenciones.</p></div>
+        <div class="feat"><h3>Contratos, propuestas y audiciones</h3><p>Con factura o con nómina, de un día o de varios. Apunta también lo que aún no está cerrado y confírmalo con un toque.</p></div>
+        <div class="feat"><h3>Caché bruto o neto</h3><p>Escribe la cifra tal como te la dan. Si es lo que te llega a la cuenta, la app saca el bruto por ti.</p></div>
+        <div class="feat"><h3>Agenda sin choques</h3><p>Colores por concierto, audición o producción, aviso si ya tienes algo esas fechas y paso a Google Calendar con su semana de ensayos.</p></div>
+        <div class="feat"><h3>Tus clientes guardados</h3><p>Teatros, festivales y agencias con sus datos. Se rellenan solos en cada contrato y en cada factura.</p></div>
         <div class="feat"><h3>Viajes y dónde dormir</h3><p>Trayectos y hoteles unidos a cada concierto, y casas que recomiendan otros artistas.</p></div>
-        <div class="feat"><h3>Gastos con su tique</h3><p>Haz una foto a la factura y se apunta sola, lista para deducir.</p></div>
+        <div class="feat"><h3>Gastos con su tique</h3><p>Haz una foto y apunta el total con IVA: la app separa la base, el IVA y la retención.</p></div>
         <div class="feat"><h3>Ingresos y facturas</h3><p>Todo lo que has cobrado por año, trimestre y mes, y facturas en PDF con tu logo y tus colores.</p></div>
-        <div class="feat"><h3>Hacienda sin sustos</h3><p>Modelos 303 y 130, aviso de cada plazo y todo preparado para tu gestoría.</p></div>
+        <div class="feat"><h3>Hacienda sin sustos</h3><p>Modelos 303, 130 y 111 de cada trimestre, lo que sale a tu favor se arrastra solo y ves cómo se ha calculado cada cifra.</p></div>
       </div>
       <a class="guiab" href="/leyes"><span><b>Guía gratuita: leyes que te afectan como artista</b><span>IVA del 10 %, retenciones, paro de artistas, contratos y derechos de intérprete, explicado en sencillo y con enlace al BOE.</span></span><span class="btn sec">Leer la guía</span></a>
     </div>
@@ -433,6 +449,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
       nombreDe(ref).then(n => { if (n) el.querySelector('b')!.textContent = `${n} te invita a Tu Carrera.`; });
     }
   } catch {}
+  // La franja de la beta desaparece al cerrar la inscripción (18 dic, 23:59 en Madrid).
+  if (Date.now() > Date.parse('2026-12-18T23:59:59+01:00')) document.getElementById('betab')!.hidden = true;
   // Quien ya ha usado la app ve un acceso directo a su espacio.
   try { if (localStorage.getItem('mar-email')) { const e = document.getElementById('entrar'); if (e) e.textContent = 'Ir a mi carrera'; } } catch {}
 
@@ -452,7 +470,10 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   const impuesto = (rend: number) => { const base = Math.max(0, rend - Math.min(rend * .05, 2000)); return Math.max(0, cuota(base) - cuota(5550)); };
   const m = (v: number) => `${v < 0 ? '−' : ''}${eur.format(Math.abs(Math.round(v)))} €`;
   function calc() {
-    const c = num('cache');
+    // Si te dan el neto (lo que te llega a la cuenta), sacamos el bruto: neto = bruto + IVA − retención.
+    const dato = num('cache'), esNeto = bn === 'neto';
+    const c = esNeto ? dato / Math.max(.01, 1 + pct('iva') - pct('ret')) : dato;
+    $('w-bruto').hidden = !esNeto; set('o-bruto', m(c));
     const iva = c * pct('iva'), ret = c * pct('ret');
     const com = c * pct('ag'), ivaCom = com * .21;
     const gas = on('gas') ? num('v-gas') : 0;
@@ -476,6 +497,17 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
     set('l-ren', renta >= 0 ? 'En la renta de junio pagas' : 'En la renta te devuelven');
     set('o-ren', m(Math.abs(renta)));
   }
+  let bn = 'bruto';
+  const AYUDA: Record<string, [string, string]> = {
+    bruto: ['Bruto: el caché sin IVA, antes de quitar la retención.', 'Caché bruto sin IVA en euros'],
+    neto: ['Neto: lo que te llega a la cuenta. Calculamos el bruto con el IVA y la retención de abajo.', 'Caché neto, lo que te llega a la cuenta, en euros'],
+  };
+  document.querySelectorAll<HTMLButtonElement>('.bn button').forEach((b) => b.addEventListener('click', () => {
+    bn = b.dataset.bn!;
+    document.querySelectorAll('.bn button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    set('bn-ayuda', AYUDA[bn][0]); set('bn-sr', AYUDA[bn][1]);
+    calc();
+  }));
   document.querySelector('.calc')!.addEventListener('input', calc);
   calc();
 
