@@ -113,7 +113,7 @@ function monta(d: HTMLDialogElement) {
   d.classList.add('m2');
   if (!d.dataset.m) d.dataset.m = 'panel';
   // Cabecera: botón de cerrar, título y la frase de debajo (si la hay).
-  const cab = document.createElement('header'); cab.className = 'mh';
+  const cab = document.createElement('div'); cab.className = 'mh';
   const x = form.querySelector(':scope > .x') as HTMLButtonElement | null;
   const h2 = form.querySelector(':scope > h2'); const sub = h2?.nextElementSibling?.matches('p.sub') ? h2.nextElementSibling as HTMLElement : null;
   const tt = document.createElement('div'); tt.className = 'mtt';

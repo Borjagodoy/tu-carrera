@@ -644,13 +644,14 @@ dialog.m2:not([open]){opacity:0}
 dialog.m2::backdrop{background:#1F232866;transition:background .25s,overlay .25s allow-discrete,display .25s allow-discrete}
 @starting-style{dialog.m2[open]::backdrop{background:#1F232800}}
 dialog.m2 .dlg{display:flex;flex-direction:column;height:100%;max-height:inherit;padding:0;border-radius:0!important}
-dialog.m2[data-m=panel]{inset:10px 10px 10px auto;width:min(560px,calc(100vw - 20px));height:calc(100dvh - 20px);border-radius:20px;border:1px solid var(--line)}
-dialog.m2.mancho{width:min(780px,calc(100vw - 20px))}
-dialog.m2[data-m=panel]:not([open]){transform:translateX(48px)}
-@starting-style{dialog.m2[data-m=panel][open]{transform:translateX(48px);opacity:0}}
-dialog.m2[data-m=centro]{inset:0;margin:auto;width:min(500px,calc(100vw - 32px));height:fit-content;max-height:86dvh;border-radius:20px;border:1px solid var(--line)}
-dialog.m2[data-m=centro]:not([open]){transform:scale(.97)}
-@starting-style{dialog.m2[data-m=centro][open]{transform:scale(.97);opacity:0}}
+/* Pantalla completa en todos los tamaños, subiendo desde abajo. En pantallas grandes el contenido va centrado (--mw). */
+dialog.m2{--mw:720px;--px:max(18px,calc((100vw - var(--mw)) / 2));inset:0;width:100vw;height:100dvh;border-radius:0;
+ transition:transform .42s cubic-bezier(.22,1,.36,1),opacity .2s ease,overlay .42s allow-discrete,display .42s allow-discrete}
+dialog.m2.mancho{--mw:980px}
+dialog.m2:not([open]){transform:translateY(100%);opacity:1}
+@starting-style{dialog.m2[open]{transform:translateY(100%)}}
+dialog.m2[open] :is(.mh,.mb,.foot,.mconf){padding-inline:var(--px)}
+dialog.m2[open] .mh{padding-top:max(14px,env(safe-area-inset-top))}
 .mh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:start;padding:18px 20px 16px 24px;border-bottom:1px solid var(--line);flex:none}
 .mh h2{font-size:22px;letter-spacing:-.01em;margin:6px 0 0;font-weight:700}
 .mtt .sub{margin:4px 0 0}
@@ -714,10 +715,6 @@ dialog.m2 legend{font-size:17px}
 #dlg[data-edita=si] .msig{background:transparent!important;color:var(--ink)!important;border:1px solid #D9DBD5}
 .msigt{font-weight:500}
 @media(max-width:700px){
- dialog.m2[data-m]{inset:auto 0 0 0;width:100%;height:auto;max-height:94dvh;border-radius:20px 20px 0 0;border:0;border-top:1px solid var(--line)}
- dialog.m2.mancho{height:94dvh}
- dialog.m2[data-m]:not([open]){transform:translateY(40px)}
- @starting-style{dialog.m2[data-m][open]{transform:translateY(40px);opacity:0}}
  .mh{padding:14px 14px 12px 18px}
  .mh h2{font-size:20px}
  .mb{padding:16px 18px 24px}
