@@ -1,4 +1,4 @@
-// Inscripción a la beta «Artistas fundadores» (16–22 dic 2026).
+// Inscripción a la beta «Artistas fundadores» (hasta el 18 dic 2026).
 // Se guarda en el mismo Redis gratuito que las invitaciones (Upstash).
 // Aquí sí guardamos el correo, porque hay que escribir a cada persona: solo
 // nombre, correo y las tres respuestas del formulario. Nada de su hoja.
@@ -10,9 +10,9 @@ import { soloPost } from './auth/_lib.js';
 const URL_KV = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '';
 const TOK_KV = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '';
 const CLAVE = process.env.BETA_CLAVE || '';
-// Hora de Madrid: abre el 16 dic a las 00:00 y cierra el 22 dic a las 23:59.
-export const ABRE = Date.parse('2026-12-16T00:00:00+01:00');
-export const CIERRA = Date.parse('2026-12-23T00:00:00+01:00');
+// Hora de Madrid: abierta ya y cierra el 18 dic a las 23:59 (mismas fechas en src/pages/beta.astro).
+export const ABRE = Date.parse('2026-12-12T00:00:00+01:00');
+export const CIERRA = Date.parse('2026-12-19T00:00:00+01:00');
 
 export const ESPECIALIDADES = ['Cantante', 'Instrumentista', 'Dirección', 'Actor o actriz', 'Danza', 'Otra'];
 export const CONTRATOS = ['1 a 5', '6 a 15', '16 a 30', 'Más de 30'];
