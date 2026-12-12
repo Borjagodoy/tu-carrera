@@ -70,10 +70,6 @@ main{max-width:1100px;margin:-64px auto 0;padding:0 max(5vw,16px) 48px}
 .lblsub{display:block;font-weight:400;font-size:13px;color:var(--soft);margin:1px 0 4px}
 .cliHint .cliSel{display:flex;flex-direction:column;gap:2px;flex:1 1 220px;padding:10px 12px;border:1px solid var(--ink);border-radius:12px;background:var(--card);color:var(--ink)}.cliHint .cliSel b{font-size:16px}.cliHint .cliSel small{color:var(--soft);font-size:13px}.cliHint .cliSel .ok{color:var(--ok)}
 .cliHint{margin:-4px 0 0;font-size:14px;color:var(--soft);display:flex;gap:8px;align-items:center;flex-wrap:wrap}.cliHint.ok{color:var(--ok)}
-dialog{border:0;border-radius:22px;padding:0;width:min(760px,96vw);background:var(--card);color:var(--ink);box-shadow:0 30px 80px #0006}
-dialog::backdrop{background:#1F232899}
-.dlg{padding:clamp(18px,3vw,30px)}
-.dlg h2{font-size:28px;margin-bottom:16px}
 .form{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px}
 .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .full{grid-column:1/-1}
@@ -89,7 +85,7 @@ textarea{min-height:70px}
 .foot{display:flex;justify-content:space-between;gap:10px;margin-top:20px;flex-wrap:wrap}
 .banner{background:#fff;border:1px solid #E4E5E1;color:var(--wine2);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:16px}
 .legal{font-size:13px;color:var(--soft);margin-top:32px;max-width:70ch}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast{position:fixed;inset:auto auto 20px 50%;margin:0;border:0;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:calc(100vw - 32px);width:max-content}
 .toast.on{opacity:1}
 .gbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f;border:1px solid #dadce0;min-height:48px}
 .lnk{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;text-decoration:none;font-weight:600;color:var(--wine);border:1px solid #D9DBD5;background:#fff}
@@ -188,15 +184,6 @@ button.hc{cursor:pointer}button.hc:hover{transform:translateY(-2px)}button.hc:fo
 .glin .fields [data-k].auto,#form .auto{background-color:#FFF4B0!important}
 .drop b{color:var(--wine2)}
 .calc{align-self:start;position:sticky;top:0}
-@media(min-width:1100px){
- #dlg{width:min(1240px,95vw);max-height:92vh}
- #form .form{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 290px;gap:8px 28px}
- #form .pasos{display:contents}
- #form .calc{grid-column:3;grid-row:1/span 2;top:0}
- #form .paso .step{margin-top:6px}
- #form .foot{position:sticky;bottom:0;background:var(--card);margin:20px calc(-1*clamp(18px,3vw,30px)) 0;padding:14px clamp(18px,3vw,30px);border-top:1px solid var(--line);z-index:2}
-}
-@media(max-width:480px){#form .foot:has(#otro:not([hidden])) #cancelar{display:none}}
 #calcNeto{display:block;font-family:Onest,system-ui,sans-serif;font-size:clamp(34px,5vw,44px);color:var(--ok);line-height:1.1;margin:4px 0}
 .calc details{margin-top:14px;border-top:1px solid #1F232814;padding-top:10px}
 .calc summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--wine2);margin-bottom:8px}
@@ -362,9 +349,6 @@ body{font-size:17px}
 .psec{margin-bottom:16px}.ph{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}.ph .hci{margin:0;flex:none}.ph .h3{margin:0}.ph .sub{margin:2px 0 0}
 .f3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .savebar{position:sticky;bottom:12px;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 8px 8px 20px;box-shadow:0 10px 30px #1F232812}
-.dlg .x:focus:not(:focus-visible){outline:none;box-shadow:none}
-.dlg .x{position:absolute;top:14px;right:14px;width:44px;height:44px;padding:0;border-radius:999px;background:var(--rose);color:var(--wine2);font-size:22px;line-height:1}
-.dlg{position:relative}
 @media(max-width:700px){
  .cc{grid-template-columns:1fr;padding:6px}.ccA{justify-content:flex-start;padding:0 10px 10px 78px}
  .ccmain{grid-template-columns:auto minmax(0,1fr)}.ccN{grid-column:2;text-align:left;display:flex;gap:6px;align-items:baseline}
@@ -374,11 +358,6 @@ body{font-size:17px}
  .ccmain{gap:12px}.dt{width:52px;height:56px}
  .f3{grid-template-columns:1fr}
  .savebar{bottom:96px;border-radius:18px}
- dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0}
- .dlg{padding:18px 16px 0}
- .dlg .foot{position:sticky;bottom:0;background:var(--card);margin:16px -16px 0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
- .dlg .foot button{flex:1}
- .dlg .foot span[style]{display:none}
  .calh{flex-wrap:wrap}.calh h3{flex:1}
  .hoyb{margin-left:0}
  .listh{align-items:stretch}.acts2{width:100%}.acts2 input{flex:1;width:auto}
@@ -408,8 +387,6 @@ body{font-size:17px}
  .cards .hc .sub{font-size:12.5px}
  .kpis{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px}
  .kpi{padding:10px 12px}.kpi b{font-size:16px}.kpi .lbl,.kpi span{font-size:11.5px}
- .dlg .x{width:36px;height:36px;font-size:20px;border:0;box-shadow:none}
- .dlg .foot button{white-space:nowrap;font-size:15px}
 }
 html,body{overflow-x:hidden}@supports(overflow:clip){html,body{overflow-x:clip}}
 img,svg,canvas,table{max-width:100%}
@@ -423,7 +400,6 @@ label,.field,.fields>*,.f3>*,.form2>*{min-width:0}
  .more[open]::before{content:"";position:fixed;inset:0;background:#1F232833;z-index:8}
  body:has(.more[open]) .fab{display:none!important}
 }
-.dlg .x,.dlg .x:focus,.dlg .x:focus-visible{outline:none!important;box-shadow:none!important}
 @media(max-width:380px){.tabs a{font-size:10px!important;letter-spacing:-.01em}.tabs a .ic{width:20px;height:20px}}
 select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236d1a36' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 14px center!important;background-size:16px!important;padding-right:40px!important}
 .acts select{padding-left:18px;font-weight:600;font-size:16px;text-align:left;min-width:0}
@@ -546,7 +522,6 @@ input:focus,select:focus,textarea:focus{background-color:#fff!important;border-c
 .kpi b,.hc b{font-family:Onest,system-ui,sans-serif;font-weight:700;letter-spacing:-.02em}
 .hci{border-radius:10px!important;background:var(--surf)!important;color:var(--ink)!important}
 .fab{background:var(--ink)!important;border-radius:16px!important;box-shadow:0 6px 16px #1F232833!important}
-.dlg{border-radius:16px!important}
 @media(max-width:700px){
  .tabs{background:#fff!important;border-top:1px solid var(--line)!important;padding:4px 2px calc(4px + env(safe-area-inset-bottom))!important;margin:0!important;justify-content:space-around!important;box-shadow:none!important}
  .tabs a{border-bottom:0!important;padding:6px 2px!important;border-radius:10px!important}
@@ -616,7 +591,6 @@ body[data-view=normas] .fab{display:none}
   .fields > .adj.full { grid-column: 1 / -1; }
   #drop + .adj, .adj + .drop { margin-top: 8px; }
 
-  @media (max-width: 480px) { .dlg .foot { flex-wrap: nowrap; } .dlg .foot button { min-width: 0; padding-inline: 10px; } .dlg .foot #borrar, .dlg .foot #gBorrar { flex: 0 1 auto; } }
 
   .gbar { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: end; margin: 0 0 14px; }
   .gbar label { min-width: 0; }
@@ -660,6 +634,105 @@ body[data-view=normas] .fab{display:none}
   }
   @media (max-width: 380px) { .tabs a { font-size: 10.5px !important; letter-spacing: -.02em; } }
   @media (prefers-reduced-motion: reduce) { details.opts > summary::before { transition: none; } }
+
+/* ===== Modales (src/lib/modal.ts) =====
+   Cabecera fija, cuerpo con scroll y pie fijo. Escritorio: panel lateral (data-m=panel) o centrado (data-m=centro).
+   Móvil: hoja desde abajo. Sin sombras: el borde y el fondo oscurecido separan. */
+dialog.m2{border:0;padding:0;margin:0;background:var(--card);color:var(--ink);max-width:none;max-height:none;overflow:hidden;
+ transition:transform .34s cubic-bezier(.2,.8,.2,1),opacity .22s ease,overlay .34s allow-discrete,display .34s allow-discrete}
+dialog.m2:not([open]){opacity:0}
+dialog.m2::backdrop{background:#1F232866;transition:background .25s,overlay .25s allow-discrete,display .25s allow-discrete}
+@starting-style{dialog.m2[open]::backdrop{background:#1F232800}}
+dialog.m2 .dlg{display:flex;flex-direction:column;height:100%;max-height:inherit;padding:0;border-radius:0!important}
+dialog.m2[data-m=panel]{inset:10px 10px 10px auto;width:min(560px,calc(100vw - 20px));height:calc(100dvh - 20px);border-radius:20px;border:1px solid var(--line)}
+dialog.m2.mancho{width:min(780px,calc(100vw - 20px))}
+dialog.m2[data-m=panel]:not([open]){transform:translateX(48px)}
+@starting-style{dialog.m2[data-m=panel][open]{transform:translateX(48px);opacity:0}}
+dialog.m2[data-m=centro]{inset:0;margin:auto;width:min(500px,calc(100vw - 32px));height:fit-content;max-height:86dvh;border-radius:20px;border:1px solid var(--line)}
+dialog.m2[data-m=centro]:not([open]){transform:scale(.97)}
+@starting-style{dialog.m2[data-m=centro][open]{transform:scale(.97);opacity:0}}
+.mh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:start;padding:18px 20px 16px 24px;border-bottom:1px solid var(--line);flex:none}
+.mh h2{font-size:22px;letter-spacing:-.01em;margin:6px 0 0;font-weight:700}
+.mtt .sub{margin:4px 0 0}
+.mh .x{position:static;width:40px;height:40px;min-height:40px;padding:0;display:grid;place-items:center;background:var(--surf);color:var(--ink);border:0;border-radius:999px}
+.mh .x:hover{background:var(--line)}
+.mh .x:focus-visible,.mprog button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.mb{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:20px 24px 28px}
+dialog.m2 .foot{flex:none;margin:0;padding:14px 24px;border-top:1px solid var(--line);background:var(--card);display:flex;align-items:center;gap:10px;flex-wrap:nowrap}
+dialog.m2 .foot>span[style]{flex:1}
+dialog.m2 .foot .ghost{border:1px solid #D9DBD5}
+dialog.m2 .foot .ghost:hover{background:var(--surf)}
+/* Campos: rellenos suaves, borde al tocar, error en rojo con su mensaje debajo */
+dialog.m2 label{font-size:14px;font-weight:600;gap:6px}
+dialog.m2 .fields{gap:16px 14px}
+dialog.m2 :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){background:var(--surf);border:1.5px solid transparent;border-radius:12px;min-height:48px;transition:border-color .15s,background-color .15s}
+dialog.m2 :is(input,select,textarea):hover{border-color:#D9DBD5}
+dialog.m2 :is(input,select,textarea):focus{outline:none;background-color:#fff;border-color:var(--ink)}
+dialog.m2 [aria-invalid=true]{border-color:#B42318!important;background-color:#FEF3F2!important}
+.merr{display:flex;gap:6px;align-items:center;color:#B42318;font-size:13px;font-weight:500}
+.merr::before{content:"!";flex:none;width:16px;height:16px;border-radius:999px;background:#B42318;color:#fff;display:grid;place-items:center;font-size:11px;font-weight:700}
+dialog.m2 .form2{grid-template-columns:1fr}
+dialog.m2 fieldset:not(.modo):not(.glin):not(.nrow):not(.fflex){padding:16px 18px 18px}
+dialog.m2 legend{font-size:17px}
+.ftus>summary{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:14px 18px;border:1px solid var(--line);border-radius:16px;color:var(--ink);font-weight:500}
+.ftus>summary u{color:var(--ink);font-weight:600;text-underline-offset:3px;flex:none}
+.ftus[open]>summary{display:none}
+.ftus>summary::before{display:none!important}
+.ftus>summary::-webkit-details-marker{display:none}
+/* Salir sin guardar: aparece encima del pie */
+.mconf{flex:none;display:flex;gap:10px 14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px 24px;background:var(--mark2);border-top:1px solid #E8D36A}
+.mconf p{margin:0;display:grid;font-size:15px}.mconf p span{font-size:13px;color:var(--soft)}
+.mconf div{display:flex;gap:8px}
+.mconf .ghost{border:1px solid var(--ink);background:#fff}
+/* Pasos */
+.mprog{grid-column:1/-1;margin-top:14px}
+.mcuenta{display:none;font-size:13px;color:var(--soft);font-weight:500}
+.mprog ol{list-style:none;margin:0;padding:0;display:flex;gap:6px}
+.mprog li{flex:1;min-width:0}
+.mprog button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:7px;width:100%;font-size:13px;font-weight:600;color:var(--soft);padding:2px 0;border-radius:4px}
+.mprog button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mprog small{font-weight:400}
+.mprog i{display:block;height:4px;border-radius:999px;background:var(--line);transition:background .2s}
+.mprog .hecho i{background:var(--ink)}
+.mprog [aria-current=step]{color:var(--ink)}
+.mprog [aria-current=step] i{background:var(--mark);outline:1px solid #E8D36A}
+.mpasos .paso{animation:fade .22s ease}
+.mpasos .opts summary{min-height:44px}
+/* Contrato por pasos: las cuentas al lado del dinero */
+#dlg .form{display:block}
+#dlg .calc{display:none;position:static;margin-top:22px}
+#dlg[data-paso="2"] .calc{display:block}
+@media(min-width:900px){#dlg[data-paso="2"] .form{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:24px}#dlg[data-paso="2"] .calc{margin-top:0;position:sticky;top:0}}
+.mneto{flex:1;min-width:0;font-weight:700;font-size:18px;color:var(--ok);line-height:1.15}
+.mneto small{display:block;font-size:12px;color:var(--soft);font-weight:500}
+#dlg .matras{display:none}
+#dlg:not([data-paso="1"]) .matras{display:inline-flex;align-items:center}
+#dlg:not([data-paso="1"]) #cancelar{display:none}
+#dlg[data-ultimo=si] .msig{display:none}
+#dlg[data-edita=no]:not([data-ultimo=si]) :is(#guardar,#otro){display:none}
+#dlg[data-edita=si] #guardar{order:3}
+#dlg[data-edita=si] .msig{background:transparent!important;color:var(--ink)!important;border:1px solid #D9DBD5}
+.msigt{font-weight:500}
+@media(max-width:700px){
+ dialog.m2[data-m]{inset:auto 0 0 0;width:100%;height:auto;max-height:94dvh;border-radius:20px 20px 0 0;border:0;border-top:1px solid var(--line)}
+ dialog.m2.mancho{height:94dvh}
+ dialog.m2[data-m]:not([open]){transform:translateY(40px)}
+ @starting-style{dialog.m2[data-m][open]{transform:translateY(40px);opacity:0}}
+ .mh{padding:14px 14px 12px 18px}
+ .mh h2{font-size:20px}
+ .mb{padding:16px 18px 24px}
+ dialog.m2 .foot{padding:12px 16px calc(12px + env(safe-area-inset-bottom));gap:8px}
+ dialog.m2 .foot button{white-space:nowrap;font-size:15px;padding-inline:14px;min-width:0}
+ dialog.m2 .foot .btn2{flex:1 1 auto}
+ .mconf{padding:12px 16px}.mconf div{width:100%}.mconf button{flex:1}
+ .mprog{margin-top:12px}.mprog small{display:none}.mprog button{font-size:12px;padding:4px 0 2px}
+ .msigt{display:none}
+ #dlg[data-edita=si] .msig,#dlg[data-edita=si] .mneto,#dlg[data-ultimo=si] .mneto{display:none}
+ #dlg[data-ultimo=si] .foot{flex-wrap:wrap;row-gap:4px}
+ #dlg[data-ultimo=si] #otro{order:5;flex:1 1 100%;border:0!important;min-height:36px;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+}
+dialog.m2 input[type=number]{-moz-appearance:textfield;appearance:textfield}
+dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 </style>
 </head>
 <body data-client={CLIENT}>
@@ -1004,7 +1077,7 @@ body[data-view=normas] .fab{display:none}
   <p class="legal"><a href="#normas">Leyes que te afectan como artista</a> · Las cifras son estimaciones orientativas para organizarte, no asesoría fiscal. Tu gestoría tiene la última palabra sobre lo que se declara y se paga. Solo cuenta los gastos que hayas apuntado en «Gastos».</p>
 </main>
 <button type="button" class="fab" id="fab" aria-label="Añadir">+</button>
-<dialog id="dlg">
+<dialog id="dlg" class="mancho">
   <form class="dlg" id="form" method="dialog">
     <button type="button" class="x" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button>
     <h2 id="dlgTit">Nuevo contrato</h2>
@@ -1067,15 +1140,15 @@ body[data-view=normas] .fab{display:none}
           <label class="tg full"><input type="checkbox" name="cobrado" /><span class="sw"></span><span><b>Ya me han pagado</b><small>Si no, te recordaremos que está pendiente de cobro</small></span></label>
         </div>
         </section>
-        <section class="paso">
+        <section class="paso" data-opcional="si">
         <h4 class="step"><span>3</span>El viaje</h4>
         <div class="toggles">
           <label class="tg"><input type="checkbox" name="alojamiento" /><span class="sw"></span><span><b>Necesito alojamiento</b><small>Aparecerá en «Viajes» para organizarlo</small></span></label>
           <label class="tg"><input type="checkbox" name="desplazamiento" /><span class="sw"></span><span><b>Necesito desplazamiento</b><small>Tren, avión o coche</small></span></label>
         </div>
         </section>
-        <section class="paso">
-        <h4 class="step"><span>4</span>El contrato en PDF</h4>
+        <section class="paso" data-opcional="si">
+        <h4 class="step"><span>4</span>Documentos</h4>
         <label class="drop" id="drop"><input name="pdf" type="file" accept="application/pdf" class="sr" /><b id="dropTxt">Toca aquí o arrastra el PDF</b><span class="lbl" id="pdfActual"></span></label>
         <details class="opts solo-fac" id="facPrev" style="margin-top:12px"><summary>¿Ya emitiste la factura de este concierto?</summary>
           <div class="fields" style="margin-top:10px">
@@ -1095,8 +1168,8 @@ body[data-view=normas] .fab{display:none}
     </div>
     <div class="foot">
       <button type="button" class="ghost" id="borrar" hidden>Borrar</button>
-      <span style="flex:1"></span>
-      <button type="button" class="ghost" id="cancelar">Cancelar</button>
+      <span class="mneto" id="mNeto" aria-live="polite"></span>
+      <button type="button" class="ghost" id="cancelar" data-cierra>Cancelar</button>
       <button type="submit" class="ghost" id="otro" title="Guarda este contrato y deja el formulario listo para el siguiente">Guardar y añadir otro</button>
       <button type="submit" class="btn2" id="guardar">Guardar contrato</button>
     </div>
@@ -1113,7 +1186,7 @@ body[data-view=normas] .fab{display:none}
     <label>Neto que te ingresan<span class="eur"><input data-n="neto" type="number" min="0" step="0.01" inputmode="decimal" /></span></label>
     <label class="drop full ndrop"><input type="file" accept="application/pdf,image/jpeg,image/png" class="sr" /><b class="ndt">Arrastra aquí la nómina o toca para elegirla</b><span class="lbl nfa">Se guarda en tu carpeta de nóminas del año.</span></label>
   </div></fieldset></template>
-<dialog id="dlgRec">
+<dialog data-m="centro" id="dlgRec">
   <form class="dlg" id="formRec" method="dialog">
     <button type="button" class="x" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button>
     <h2 id="recTit">¿Qué tal el alojamiento?</h2>
@@ -1172,7 +1245,7 @@ body[data-view=normas] .fab{display:none}
     </div>
     <label style="margin-top:12px">Notas<textarea name="notas" placeholder="Quién te recoge, horarios de ensayo…"></textarea></label>
     <p class="note" id="vGastoNota"></p>
-    <div class="foot"><span style="flex:1"></span><button type="button" class="ghost" id="vCancel">Cancelar</button><button type="submit" class="btn2">Guardar viaje</button></div>
+    <div class="foot"><span style="flex:1"></span><button type="button" class="ghost" id="vCancel" data-cierra>Cancelar</button><button type="submit" class="btn2">Guardar viaje</button></div>
   </form>
 </dialog>
 
@@ -1183,7 +1256,7 @@ body[data-view=normas] .fab{display:none}
     <label class="gcon">¿De qué concierto es?<select name="contratoId" id="gCon"></select><small class="sub" id="gConAyuda">Si es de un concierto, puedes apuntar varios gastos de golpe: tren, hotel, taxi…</small></label>
     <div id="gLineas"></div>
     <button type="button" class="btn3" id="gOtro" hidden>+ Añadir otro gasto de este concierto</button>
-    <div class="foot"><button type="button" class="ghost" id="gBorrar" hidden>Borrar</button><span style="flex:1"></span><button type="button" class="ghost" id="gCancel">Cancelar</button><button type="submit" class="btn2" id="gGuardar">Guardar gasto</button></div>
+    <div class="foot"><button type="button" class="ghost" id="gBorrar" hidden>Borrar</button><span style="flex:1"></span><button type="button" class="ghost" id="gCancel" data-cierra>Cancelar</button><button type="submit" class="btn2" id="gGuardar">Guardar gasto</button></div>
   </form>
   <template id="tLinea">
     <fieldset class="glin">
@@ -1203,7 +1276,7 @@ body[data-view=normas] .fab{display:none}
   </template>
 </dialog>
 
-<dialog id="dlgM">
+<dialog data-m="centro" id="dlgM">
   <form class="dlg" id="formM" method="dialog">
     <button type="button" class="x" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button>
     <h2>Objetivos del año</h2>
@@ -1213,11 +1286,11 @@ body[data-view=normas] .fab{display:none}
       <label class="full">Ingresos (cachés sin IVA)<span class="eur"><input name="metaIngresos" type="number" min="0" step="100" inputmode="numeric" /></span></label>
       <label class="full">Debuts (papeles, teatros o países nuevos)<input name="metaDebuts" type="number" min="0" step="1" inputmode="numeric" /></label>
     </div>
-    <div class="foot"><span style="flex:1"></span><button type="button" class="ghost" id="mCancel">Cancelar</button><button type="submit" class="btn2">Guardar objetivos</button></div>
+    <div class="foot"><span style="flex:1"></span><button type="button" class="ghost" id="mCancel" data-cierra>Cancelar</button><button type="submit" class="btn2">Guardar objetivos</button></div>
   </form>
 </dialog>
 
-<dialog id="dlgTipo" aria-labelledby="tipoTit">
+<dialog data-m="centro" id="dlgTipo" aria-labelledby="tipoTit">
   <div class="dlg">
     <button type="button" class="x" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button>
     <h2 id="tipoTit">¿Qué quieres añadir?</h2>
@@ -1255,7 +1328,7 @@ body[data-view=normas] .fab{display:none}
     </div>
     <p class="sub solo-prop" style="margin:10px 0 0">Las propuestas no cuentan en tus ingresos ni en Hacienda hasta que las pases a contrato.</p>
     <p class="sub solo-otro" style="margin:10px 0 0">No lleva factura ni cuenta como ingreso. Los gastos que le apuntes sí cuentan.</p>
-    <div class="foot"><button type="button" class="ghost" id="xBorrar" hidden>Borrar</button><span style="flex:1"></span><button type="button" class="ghost" id="xCancel">Cancelar</button><button type="submit" class="ghost solo-otro" id="xGasto">Guardar y apuntar un gasto</button><button type="submit" class="btn2" id="xGo">Guardar</button></div>
+    <div class="foot"><button type="button" class="ghost" id="xBorrar" hidden>Borrar</button><span style="flex:1"></span><button type="button" class="ghost" id="xCancel" data-cierra>Cancelar</button><button type="submit" class="ghost solo-otro" id="xGasto">Guardar y apuntar un gasto</button><button type="submit" class="btn2" id="xGo">Guardar</button></div>
   </form>
 </dialog>
 
@@ -1278,7 +1351,7 @@ body[data-view=normas] .fab{display:none}
       </details>
     </div>
     <p class="sub" style="margin:10px 0 0">El NIF y la dirección hacen falta para la factura.</p>
-    <div class="foot"><button type="button" class="ghost" id="kBorrar" hidden>Borrar</button><span style="flex:1"></span><button type="button" class="ghost" id="kCancel">Cancelar</button><button type="submit" class="btn2" id="kGo">Guardar cliente</button></div>
+    <div class="foot"><button type="button" class="ghost" id="kBorrar" hidden>Borrar</button><span style="flex:1"></span><button type="button" class="ghost" id="kCancel" data-cierra>Cancelar</button><button type="submit" class="btn2" id="kGo">Guardar cliente</button></div>
   </form>
 </dialog>
 
@@ -1295,6 +1368,7 @@ body[data-view=normas] .fab{display:none}
         <label class="full">Email (para recordar el pago)<input name="clienteEmail" type="email" /></label>
         <label class="tg full"><input type="checkbox" name="guardaCli" checked /><span class="sw"></span><span><b>Guardar en Clientes</b><small>La próxima vez se rellenan solos</small></span></label>
       </div></fieldset>
+      <details class="opts ftus" id="fTus"><summary id="fTusS">Tus datos</summary>
       <fieldset><legend>Tus datos</legend><div class="fields">
         <label class="full">Nombre fiscal<input name="fNombre" required /></label>
         <label class="full">NIF<input name="fNif" required /></label>
@@ -1302,18 +1376,19 @@ body[data-view=normas] .fab{display:none}
         <label>Email<input name="fEmail" type="email" /></label>
         <label>IBAN<input name="fIban" /></label>
       </div><p class="sub" style="margin:8px 0 0">Se guardan para la próxima factura.</p></fieldset>
+      </details>
     </div>
     <div class="fields" style="margin-top:14px">
       <label>Número de factura<input name="num" required /></label>
       <label>Nota al pie (opcional)<input name="nota" placeholder="Ej.: texto legal que te pida tu gestoría" /></label>
     </div>
     <p class="note" id="fRes"></p>
-    <div class="foot"><span style="flex:1"></span><button type="button" class="ghost" id="fCancel">Cancelar</button><button type="submit" class="btn2" id="fGo">Crear factura PDF</button></div>
+    <div class="foot"><span style="flex:1"></span><button type="button" class="ghost" id="fCancel" data-cierra>Cancelar</button><button type="submit" class="btn2" id="fGo">Crear factura PDF</button></div>
   </form>
 </dialog>
 
 
-<div class="toast" id="toast" role="status"></div>
+<div class="toast" id="toast" role="status" popover="manual"></div>
 <dialog id="dlgS" class="dlgS" aria-labelledby="sTit">
   <h2 id="sTit" class="h3">Renueva tu acceso a Google</h2>
   <p class="sub">Por seguridad, Google pide confirmarlo cada cierto tiempo. Lo que estabas guardando no se pierde: se guarda al pulsar.</p>
@@ -1338,6 +1413,8 @@ const $ = (s: string) => document.querySelector(s) as any;
 import * as G from '../../lib/google';
 import { crearFactura, siguienteNumero, COLORES_FACTURA, colorClaro } from '../../lib/factura';
 import JSZip from 'jszip';
+import { iniciaModales, irACampo } from '../../lib/modal';
+iniciaModales();
 import { urlAloj, urlRecomendar } from '../../lib/alojamientos';
 const CLIENT = document.body.dataset.client || '';
 const DEMO = !CLIENT;
@@ -1349,7 +1426,9 @@ let editId: string | null = null;
 const hoy = new Date();
 const hoyStr = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
 
-function toast(t: string) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 2600); }
+// El aviso va en la capa de arriba (popover) para que se vea también con un formulario abierto.
+let toastT = 0;
+function toast(t: string) { const el = $('#toast'); el.textContent = t; try { el.hidePopover(); el.showPopover(); } catch {} el.classList.add('on'); clearTimeout(toastT); toastT = window.setTimeout(() => { el.classList.remove('on'); setTimeout(() => { if (!el.classList.contains('on')) try { el.hidePopover(); } catch {} }, 300); }, 2600); }
 
 /* ---------- cálculos (estimaciones) ---------- */
 const esNom = (c: any) => c?.modalidad === 'nomina';
@@ -2569,7 +2648,7 @@ FG.addEventListener('submit', async (e: Event) => {
   for (const l of ls) {
     const v: any = {}; l.querySelectorAll<HTMLInputElement>('[data-k]').forEach(el => { if (el.dataset.k !== 'factura') v[el.dataset.k!] = el.value; });
     const falta = !v.concepto.trim() ? '[data-k=concepto]' : !v.fecha ? '[data-k=fecha]' : !(+v.total > 0) ? '[data-k=total]' : '';
-    if (falta) { const el = l.querySelector(falta) as HTMLInputElement; el.focus(); toast(falta.includes('total') ? 'Pon el importe del gasto' : 'Rellena qué has pagado y la fecha'); return; }
+    if (falta) { const el = l.querySelector(falta) as HTMLInputElement; irACampo(el, falta.includes('total') ? 'Pon lo que has pagado' : falta.includes('fecha') ? 'Elige el día de la factura' : 'Escribe qué has pagado'); return; }
     v.ivaPct = +v.ivaPct || 0; v.irpfPct = +v.irpfPct || 0; v.base = baseDeTotal(+v.total, v.ivaPct, v.irpfPct); delete v.total; v.deduciblePct = v.deduciblePct === '' ? 100 : +v.deduciblePct;
     v.contratoId = $('#gCon').value; v.id = gastoId || undefined;
     items.push({ x: v, file: (l.querySelector('[data-k=factura]') as HTMLInputElement).files?.[0] });
@@ -2897,6 +2976,9 @@ function abrirFactura(c: any) {
   facC = c; FF.reset(); $('#fRes').textContent = '';
   const a = state.ajustes;
   ['fNombre', 'fNif', 'fDir', 'fEmail', 'fIban'].forEach(k => (FF.elements[k].value = a[k] || ''));
+  // Si ya están tus datos, se ven en una línea; solo se abren para cambiarlos.
+  const tus = !!(a.fNombre && a.fNif); ($('#fTus') as HTMLDetailsElement).open = !tus;
+  $('#fTusS').innerHTML = tus ? `<span><b>Tus datos</b> · ${String(a.fNombre).replace(/</g, '&lt;')} · ${String(a.fNif).replace(/</g, '&lt;')}</span><u>Cambiar</u>` : '<b>Tus datos</b>';
   ['cliente', 'clienteNif', 'clienteDir', 'clienteEmail'].forEach(k => (FF.elements[k].value = c[k] || ''));
   FF.dataset.cli = normC(c.cliente); rellenaFacCli(false);
   FF.elements.num.value = c.facNum || siguienteNumero(state.contratos, String(c.fecha).slice(0, 4));
@@ -3162,6 +3244,7 @@ function pintaCalc() {
   const dl = $('#calc'); dl.replaceChildren();
   filas.forEach(([t, v]) => { const a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = t; b.textContent = v; b.className = 'num'; dl.append(a, b); });
   $('#calcNeto').textContent = eur(k.neto);
+  $('#mNeto').innerHTML = k.neto ? `<small>Te quedan limpios</small> ${eur(k.neto)}` : '';
   $('#calcPct').textContent = k.base ? `De cada 100 € ${k.nomina ? 'brutos' : 'del caché'}, ${Math.round(k.neto / k.base * 100)} son para ti.` : 'Escribe el caché y verás cuánto te queda.';
 }
 F.addEventListener('input', pintaCalc);
@@ -3298,7 +3381,8 @@ function abrir(c: any = null, base: any = null) {
   delete (F.elements.importe as HTMLInputElement).dataset.auto;
   NL.replaceChildren(); let ns0: any = d.nominas; if (typeof ns0 === 'string') { try { ns0 = JSON.parse(ns0); } catch { ns0 = []; } } (Array.isArray(ns0) ? ns0 : []).forEach((n: any) => nuevaNom(n)); numeraN();
   $('#dlgTit').textContent = c ? (c._conf ? 'Pasar la propuesta a contrato' : 'Editar contrato') : 'Nuevo contrato';
-  $('#borrar').hidden = !c || !!c._conf; $('#otro').hidden = !!c;
+  $('#borrar').hidden = !c || !!c._conf; $('#otro').hidden = !!c; $('#dlg').dataset.edita = c ? 'si' : 'no';
+  $('#guardar').textContent = c && !c._conf ? 'Guardar cambios' : 'Guardar contrato';
   $('#pdfActual').textContent = c && c.pdfUrl ? 'Sube otro solo si quieres cambiarlo.' : 'Se guarda solo en tu Drive, ordenado por año.';
   adjunto($('#drop'), c?.pdfUrl, `Contrato guardado: ${c?.titulo || ''}`);
   adjunto($('#facDrop'), c && !esNom(c) ? (facLocal[c.id] || c.facUrl) : '', c?.facNum && c.facNum !== 'Subida' ? `Factura ${c.facNum}` : 'Factura guardada');
