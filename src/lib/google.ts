@@ -435,3 +435,6 @@ export async function sincronizaCalendario(c: any): Promise<string> {
   }
   return Object.keys(out).length ? JSON.stringify(out) : '';
 }
+
+/** Token vigente (renovado si hace falta) para llamar a nuestras funciones del servidor. */
+export async function tokenVigente(): Promise<string> { await asegura(); return token; }
