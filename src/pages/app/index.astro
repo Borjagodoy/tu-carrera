@@ -406,6 +406,18 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 .pfoto{width:44px;height:44px;border-radius:14px;object-fit:cover;flex:none}
 .gnote{font-size:14px;color:var(--soft);margin:-4px 0 12px}
 .inv{display:grid;gap:14px}.invM{display:flex;align-items:center;gap:14px}.invM .num{font-size:44px;line-height:1;background:linear-gradient(transparent 60%,var(--mark) 60%);padding:0 4px}.invM>span{display:grid;gap:2px;font-weight:600}.invM small{font-weight:400;font-size:14px}
+.invNiv{list-style:none;margin:0;padding:0;display:grid;gap:8px}.invNiv li{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:14px}
+.invNiv li i{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-weight:700;font-size:13px}
+.invNiv li.ok{border-color:var(--ink)}.invNiv li.ok i{background:var(--mark);border-color:var(--ink)}.invNiv li b{display:block}.invNiv li span{font-size:14px;color:var(--soft)}
+.invShare{display:grid;gap:10px}.invBtns{display:flex;gap:8px;flex-wrap:wrap}.invBtns .btn2{min-height:44px;padding:0 20px;border-radius:999px}
+.h4.invH,.invH{font-size:16px;margin:0 0 8px}.invLista{list-style:none;margin:0;padding:0;display:grid;gap:6px}.invLista li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.invLista li small{color:var(--soft);display:block;font-size:13px}.invLista .est{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--rose);white-space:nowrap}.invLista .est.ok{background:var(--mark)}
+.invLista .vacio{color:var(--soft);border:0}.invYo{margin:0;padding:10px 12px;border-radius:12px;background:var(--rose);font-size:14px}
+.invChip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;background:var(--mark);color:var(--ink);font-weight:600;text-decoration:none;font-size:14px;white-space:nowrap}.invChip[hidden]{display:none}.invChip .ic{width:18px;height:18px}
+.invChip b:not([hidden]){display:none}@media(max-width:600px){.invChip{padding:0 12px}.invChip span{display:none}.invChip b:not([hidden]){display:inline}}
+.invRef{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 18px;background:var(--mark2)!important;border-color:var(--mark)!important}.invRef[hidden]{display:none}.invRef b{display:block;font-size:17px}.invRef .sub{display:block}
+.invOk{text-align:left}.invMas{font-size:56px;font-weight:700;line-height:1;margin:0 0 8px;display:inline-block;background:linear-gradient(transparent 58%,var(--mark) 58%)}
+#dlgInv button.btn2,#dlgInvOk button.btn2{min-height:44px;padding:0 20px;border-radius:999px}
 #dlgInv a.btn2{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:999px;text-decoration:none;font-weight:600}
 .invBar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.invBar i{display:block;height:100%;background:var(--ink);width:0}
 .invL{display:flex;gap:8px;margin-top:6px}.invL input{flex:1;min-width:0}.invWa{justify-self:start;display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;text-decoration:none;font-weight:600}
@@ -755,6 +767,7 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
     <div><p class="hello" id="saludo">Hola</p><h1>Tu carrera, en orden</h1><p id="hoyTxt"></p></div>
     <div class="acts">
       <select id="anio" aria-label="Año"></select>
+      <a href="#perfil" class="invChip" id="invChip" hidden aria-label="Invita y gana meses gratis"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/></svg><span id="invChipT">Invita</span><b id="invChipN" hidden></b></a>
       <a href="#perfil" class="pbtn" id="pbtn" aria-label="Tu perfil"><img id="uFoto" alt="" referrerpolicy="no-referrer" /><svg class="ic" id="uIc" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span id="uNom">Perfil</span></a>
       <button class="btn2" id="nuevo">+ Añadir</button>
     </div>
@@ -793,7 +806,8 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
       <button type="button" class="mt" id="cHac"><span class="lbl">Próximo pago a Hacienda</span><b class="num" id="phTot">—</b><span id="phCuando" class="sub"></span></button>
       <a href="#carrera" class="mt"><span class="lbl">Este año llevas ganado</span><b class="num" id="pgNeto" style="color:var(--ok)">—</b><span id="pgSub" class="sub"></span></a>
     </div>
-    <a class="gest nlink" href="#perfil" id="invCard" style="margin:0 0 18px" hidden><div><b>Invita a un compañero y ganáis un mes gratis</b><span class="sub">Cuando apunte su primer contrato, os lo regalamos a los dos.</span></div><span class="btn3 sm">Invitar</span></a>
+    <section class="panel invRef" id="invRef" hidden><div><b id="invRefT">Te han invitado</b><span class="sub">Apunta tu primer contrato y ganáis un mes gratis de Artista los dos.</span></div><button type="button" class="btn2" id="invRefB">Apuntar mi primer contrato</button></section>
+    <a class="gest nlink" href="#perfil" id="invCard" style="margin:0 0 18px" hidden><div><b id="invCardT">Invita a un compañero y ganáis un mes gratis</b><span class="sub" id="invCardS">Cuando apunte su primer contrato, os lo regalamos a los dos.</span></div><span class="btn3 sm">Invitar</span></a>
     <a class="gest nlink" href="#normas" style="margin:0 0 18px"><div><b>Leyes que te afectan</b><span class="sub">Tus derechos y lo que te toca pagar como artista, explicado en sencillo.</span></div><span class="btn3 sm">Ver la guía</span></a>
 
 
@@ -971,10 +985,14 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
         <div class="inv" id="invBox">
           <div class="invM"><b class="num" id="invMeses">0</b><span><span id="invMesesTxt">meses gratis ganados</span><small class="sub" id="invTope">Puedes acumular hasta 12.</small></span></div>
           <div class="invBar" aria-hidden="true"><i id="invBarI"></i></div>
-          <label class="full">Tu enlace<span class="invL"><input id="invLink" readonly aria-label="Tu enlace para invitar" /><button type="button" class="btn3" id="invCopiar">Copiar</button></span></label>
-          <a class="btn2 invWa" id="invWa" target="_blank" rel="noopener">Enviar por WhatsApp</a>
-          <p class="sub" id="invCuenta">Aún no has invitado a nadie.</p>
-          <p class="gnote" style="margin:0">Todavía no cobramos: tus meses quedan guardados y se descontarán cuando empiecen los planes de pago.</p>
+          <ol class="invNiv" id="invNiv" aria-label="Premios por invitar"></ol>
+          <div class="invShare">
+            <label class="full">Tu enlace<span class="invL"><input id="invLink" readonly aria-label="Tu enlace para invitar" /><button type="button" class="btn3" id="invCopiar">Copiar</button></span></label>
+            <div class="invBtns"><button type="button" class="btn2" id="invShare" hidden>Compartir</button><a class="btn2 invWa" id="invWa" target="_blank" rel="noopener">Enviar por WhatsApp</a></div>
+          </div>
+          <div><h4 class="h4 invH">Tus invitados</h4><ul class="invLista" id="invLista"></ul></div>
+          <p class="invYo" id="invYo" hidden></p>
+          <p class="gnote" style="margin:0" id="invUso">Todavía no cobramos: cuando empiecen los planes de pago, empezarás con tus meses de Artista gratis. No caducan.</p>
         </div>
         <p class="sub" id="invOff" hidden>Las invitaciones se activan en unos días. Vuelve pronto.</p>
       </section>
@@ -1297,7 +1315,16 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
     <button type="button" class="x" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button>
     <h2 id="dInvT">¡Primer contrato guardado!</h2>
     <p class="sub" id="dInvP" style="margin:-6px 0 16px">¿Conoces a alguien que lleve sus contratos en papel? Si entra con tu enlace y apunta el suyo, ganáis un mes gratis los dos.</p>
-    <div class="acts2" style="justify-content:flex-start"><a class="btn2" id="dInvWa" target="_blank" rel="noopener">Enviar por WhatsApp</a><button type="button" class="btn3" id="dInvCop">Copiar enlace</button></div>
+    <div class="acts2" style="justify-content:flex-start"><button type="button" class="btn2" id="dInvSh" hidden>Compartir</button><a class="btn2" id="dInvWa" target="_blank" rel="noopener">Enviar por WhatsApp</a><button type="button" class="btn3" id="dInvCop">Copiar enlace</button></div>
+  </div>
+</dialog>
+<dialog data-m="centro" id="dlgInvOk" aria-labelledby="dOkT">
+  <div class="dlg invOk">
+    <button type="button" class="x" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button>
+    <p class="invMas num" id="dOkN">+1</p>
+    <h2 id="dOkT">¡Has ganado un mes gratis!</h2>
+    <p class="sub" id="dOkP" style="margin:-6px 0 16px"></p>
+    <div class="acts2" style="justify-content:flex-start"><button type="button" class="btn2" id="dOkVer">Ver mis meses</button><button type="button" class="btn3" onclick="this.closest('dialog').close()">Seguir</button></div>
   </div>
 </dialog>
 <dialog data-m="centro" id="dlgM">
@@ -1449,7 +1476,7 @@ const eur0 = (n: number) => new Intl.NumberFormat('es-ES', { style: 'currency', 
 const AJ_DEF = { ivaPct: 10, retencionPct: 15, irpfEstimadoPct: 15, ivaAgenciaPct: 21, agenciaPct: 10, pago130Pct: 20, modelo130: 'auto', metaConciertos: 0, metaIngresos: 0, metaDebuts: 0, fNombre: '', fNif: '', fDir: '', fEmail: '', fIban: '', fLogo: '', fColor: '#6D1A36', repDeseos: '', pNombre: '', pVoz: '', pCiudad: '', pTel: '', pWeb: '', agenciaNombre: '', verSueldo: 'si', rPlan: 0, rDon: 0, rExt: 0 };
 let state: any = { contratos: [], viajes: [], gastos: [], clientes: [], ajustes: { ...AJ_DEF } };
 let editId: string | null = null;
-let INV: I.EstadoInv | null = DEMO ? I.DEMO_INV : null;
+let INV: I.EstadoInv | null = DEMO ? I.DEMO_INV : I.guardado();
 let invListo = DEMO;
 const hoy = new Date();
 const hoyStr = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
@@ -3031,7 +3058,7 @@ FF.addEventListener('submit', async (e: Event) => {
     facLocal[c.id] = url;
     if (DEMO) { state.ajustes = { ...state.ajustes, ...emisor }; state.contratos = state.contratos.map((x: any) => x.id === c.id ? { ...c, facNum: d.num } : x); demoSave(); render(); }
     else { await conSesion(() => G.saveSettings({ ...state.ajustes, ...emisor })); setData(await conSesion(() => G.guardaFactura(c, bytes, d.num))); }
-    $('#dlgF').close(); toast(DEMO ? `Factura ${d.num} creada` : `Factura ${d.num} guardada en tu Drive`);
+    $('#dlgF').close(); toast(DEMO ? `Factura ${d.num} creada` : `Factura ${d.num} guardada en tu Drive`); pideInvitar('factura');
     window.open(url, '_blank');
   } catch (err: any) { $('#fRes').textContent = 'No se pudo crear: ' + err.message; }
   finally { btn.disabled = false; btn.textContent = 'Crear factura PDF'; }
@@ -3606,40 +3633,100 @@ $('#anio').onchange = () => { const y = +$('#anio').value; mesVer = y === hoy.ge
 $('#buscar').oninput = () => lista(hacienda(+$('#anio').value).del);
 
 /* ---------- invitaciones ---------- */
+const fCorta2 = (f: string) => f ? new Date(f + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }).replace('.', '') : '';
 function pintaInv() {
   const e = INV, on = !!e?.codigo;
   $('#invBox').hidden = !on; $('#invOff').hidden = on || !invListo;
-  $('#invCard').hidden = !on || !state.contratos.length || e!.meses >= e!.tope;
-  if (!on) return;
-  $('#invMeses').textContent = String(e!.meses);
-  $('#invMesesTxt').textContent = e!.meses === 1 ? 'mes gratis ganado' : 'meses gratis ganados';
-  $('#invTope').textContent = e!.meses >= e!.tope ? `Has llegado al máximo de ${e!.tope} meses. ¡Gracias!` : `Puedes acumular hasta ${e!.tope}. Te quedan ${e!.tope - e!.meses}.`;
-  $('#invBarI').style.width = Math.min(100, e!.meses / e!.tope * 100) + '%';
-  $('#invLink').value = I.enlace(e!.codigo);
-  $('#invWa').href = $('#dInvWa').href = I.urlWhatsApp(e!.codigo);
-  const n = e!.invitados, h = e!.conContrato;
-  $('#invCuenta').textContent = !n ? 'Aún no has invitado a nadie.' : `Has invitado a ${n} ${n === 1 ? 'persona' : 'personas'}. ${h ? `${h} ya ${h === 1 ? 'ha apuntado' : 'han apuntado'} su primer contrato.` : 'Ganáis el mes cuando apunten su primer contrato.'}` + (e!.invitadoPor ? ' Tú llegaste invitado.' : '');
+  const chip = $('#invChip'); chip.hidden = !on;
+  if (!on) { $('#invCard').hidden = $('#invRef').hidden = true; return; }
+  const E = e!, n = E.meses;
+  // Cabecera: siempre a mano, con tus meses si ya tienes.
+  chip.classList.toggle('con', n > 0);
+  $('#invChipT').textContent = n ? `${n} ${n === 1 ? 'mes gratis' : 'meses gratis'}` : 'Invita';
+  const cn = $('#invChipN'); cn.textContent = String(n); cn.hidden = !n;
+  // Inicio: quien llega invitado ve primero su tarea; el resto, la invitación.
+  const esperaContrato = !!E.invitadoPor && !E.yaContrato && !state.contratos.length;
+  $('#invRef').hidden = !esperaContrato;
+  if (esperaContrato) $('#invRefT').textContent = `${E.invitadoPor} te ha invitado`;
+  $('#invCard').hidden = esperaContrato || !state.contratos.length || n >= E.tope;
+  $('#invCardT').textContent = n ? `Llevas ${n} ${n === 1 ? 'mes gratis' : 'meses gratis'}. Invita y suma más` : 'Invita a un compañero y ganáis un mes gratis';
+  // Perfil
+  $('#invMeses').textContent = String(n);
+  $('#invMesesTxt').textContent = n === 1 ? 'mes gratis ganado' : 'meses gratis ganados';
+  $('#invTope').textContent = n >= E.tope ? `Has llegado al máximo de ${E.tope} meses. ¡Gracias!` : `Puedes acumular hasta ${E.tope}. Te quedan ${E.tope - n}.`;
+  $('#invBarI').style.width = Math.min(100, n / E.tope * 100) + '%';
+  $('#invNiv').innerHTML = (E.niveles || []).map(v => `<li class="${E.activos >= v.a ? 'ok' : ''}"><i>${E.activos >= v.a ? '✓' : v.a}</i><div><b></b><span></span></div></li>`).join('');
+  [...$('#invNiv').children].forEach((li: any, i: number) => {
+    const v = E.niveles[i], falta = v.a - E.activos;
+    li.querySelector('b').textContent = v.t;
+    li.querySelector('span').textContent = falta <= 0 ? '¡Conseguido!' : `${v.a === 1 ? '1 invitado' : v.a + ' invitados'} con su primer contrato · te ${falta === 1 ? 'falta 1' : 'faltan ' + falta}`;
+  });
+  $('#invLink').value = I.enlace(E.codigo);
+  $('#invWa').href = $('#dInvWa').href = I.urlWhatsApp(E.codigo);
+  $('#invShare').hidden = $('#dInvSh').hidden = !I.puedeCompartir();
+  const L = $('#invLista'); L.replaceChildren();
+  if (!E.invitados.length) { const li = document.createElement('li'); li.className = 'vacio'; li.textContent = 'Aún no has invitado a nadie. Cuando alguien entre con tu enlace, aparecerá aquí.'; L.append(li); }
+  [...E.invitados].sort((a, b) => b.f.localeCompare(a.f)).forEach(x => {
+    const li = document.createElement('li'), d = document.createElement('div'), b = document.createElement('b'), sm = document.createElement('small'), st = document.createElement('span');
+    b.textContent = x.n || 'Un compañero'; sm.textContent = x.f ? 'Entró el ' + fCorta2(x.f) : '';
+    st.className = 'est' + (x.h ? ' ok' : ''); st.textContent = x.h ? '+1 mes para los dos' : 'Falta su primer contrato';
+    d.append(b, sm); li.append(d, st); L.append(li);
+  });
+  const yo = $('#invYo'); yo.hidden = !E.invitadoPor;
+  if (E.invitadoPor) yo.textContent = E.yaContrato ? `Llegaste invitado por ${E.invitadoPor}: ya tenéis vuestro mes gratis.` : `Llegaste invitado por ${E.invitadoPor}. Apunta tu primer contrato y ganáis un mes los dos.`;
+  $('#invUso').textContent = n ? `Todavía no cobramos: cuando empiecen los planes de pago, empezarás con ${n} ${n === 1 ? 'mes' : 'meses'} de Artista gratis. No caducan.` : 'Todavía no cobramos: cuando empiecen los planes de pago, empezarás con los meses que hayas ganado. No caducan.';
+  celebra();
 }
-async function refrescaInv(tiene = state.contratos.length > 0) {
+/** Si hay meses nuevos desde la última vez, se celebran (una vez). */
+function celebra() {
+  const E = INV; if (!E?.codigo || DEMO) return;
+  const vistos = I.mesesVistos(E.codigo);
+  if (vistos < 0) { I.marcaVistos(E.codigo, E.meses); if (!E.premio) return; }
+  else if (E.meses <= vistos) return;
+  const nuevos = E.premio ? 1 : E.meses - Math.max(0, vistos);
+  I.marcaVistos(E.codigo, E.meses);
+  const quien = E.invitados.filter(x => x.h).map(x => x.n).filter(Boolean).slice(-nuevos);
+  $('#dOkN').textContent = '+' + nuevos;
+  $('#dOkT').textContent = nuevos === 1 ? '¡Has ganado un mes gratis!' : `¡Has ganado ${nuevos} meses gratis!`;
+  $('#dOkP').textContent = E.premio && E.invitadoPor ? `Has apuntado tu primer contrato: ${E.invitadoPor} y tú tenéis un mes de Artista gratis.` : `${quien.length ? quien.join(' y ') + (quien.length === 1 ? ' ha' : ' han') : 'Tus invitados han'} apuntado su primer contrato. Ya llevas ${E.meses} de ${E.tope}.`;
+  setTimeout(() => { const d = $('#dlgInvOk') as HTMLDialogElement; if (!document.querySelector('dialog[open]')) d.showModal(); }, 900);
+}
+async function refrescaInv(tiene = state.contratos.length > 0, forzar = false) {
   if (DEMO) return pintaInv();
-  const e = await I.estado(await G.tokenVigente(), tiene);
+  if (!forzar && !I.toca()) return;
+  const e = await I.estado(await G.tokenVigente(), tiene, (state.ajustes?.pNombre || nombre || '').split(' ')[0]);
   invListo = true; if (e) INV = e; pintaInv();
-  if (e?.premio) toast('¡Habéis ganado un mes gratis! Lo verás en Perfil, en «Invita y gana»');
 }
 function copiaEnlace() {
   if (!INV) return;
   navigator.clipboard?.writeText(I.mensaje(INV.codigo)).then(() => toast('Enlace copiado. Pégalo donde quieras'), () => { ($('#invLink') as HTMLInputElement).select(); });
 }
+const comparte = () => { if (INV) I.compartir(INV.codigo); };
 $('#invCopiar').onclick = copiaEnlace; $('#dInvCop').onclick = copiaEnlace;
-$('#invCard').addEventListener('click', () => { try { sessionStorage.setItem('pTab', 'inv'); } catch {} verApartado('inv'); });
-/** Tras el primer contrato: cuenta para el premio y se propone invitar (una vez). */
-async function trasPrimerContrato(abrirDlg: boolean) {
-  await refrescaInv(true).catch(() => {});
-  if (!abrirDlg || !INV?.codigo) return;
-  try { if (localStorage.getItem('tc-inv-visto')) return; localStorage.setItem('tc-inv-visto', '1'); } catch {}
-  setTimeout(() => ($('#dlgInv') as HTMLDialogElement).showModal(), 700);
+$('#invShare').onclick = comparte; $('#dInvSh').onclick = comparte;
+const verInvita = () => { try { sessionStorage.setItem('pTab', 'inv'); } catch {} verApartado('inv'); };
+['#invCard', '#invChip'].forEach(s => $(s).addEventListener('click', verInvita));
+$('#dOkVer').onclick = () => { ($('#dlgInvOk') as HTMLDialogElement).close(); location.hash = 'perfil'; verInvita(); };
+$('#invRefB').onclick = () => abrir(null);
+PTABS.find(b => b.dataset.tab === 'inv')?.addEventListener('click', () => refrescaInv(state.contratos.length > 0, I.toca(5)).catch(() => {}));
+/** Momentos buenos para invitar (cada uno se propone una sola vez). */
+const MOMENTOS: Record<string, [string, string]> = {
+  contrato: ['¡Primer contrato guardado!', '¿Conoces a alguien que lleve sus contratos en papel? Si entra con tu enlace y apunta el suyo, ganáis un mes gratis los dos.'],
+  factura: ['Factura lista en un minuto', '¿Algún compañero aún hace las facturas a mano? Pásale tu enlace: cuando apunte su primer contrato, ganáis un mes gratis los dos.'],
+};
+function pideInvitar(m: keyof typeof MOMENTOS) {
+  if (!INV?.codigo || INV.meses >= INV.tope) return;
+  try { if (localStorage.getItem('tc-inv-visto-' + m)) return; localStorage.setItem('tc-inv-visto-' + m, '1'); } catch {}
+  $('#dInvT').textContent = MOMENTOS[m][0]; $('#dInvP').textContent = MOMENTOS[m][1];
+  setTimeout(() => { if (!document.querySelector('dialog[open]')) ($('#dlgInv') as HTMLDialogElement).showModal(); }, 700);
 }
-if (I.refGuardada()) $('#loginRef').hidden = false;
+/** Tras el primer contrato: cuenta para el premio (si te invitaron) o se propone invitar. */
+async function trasPrimerContrato(abrirDlg: boolean) {
+  await refrescaInv(true, true).catch(() => {});
+  if (abrirDlg && !INV?.premio) pideInvitar('contrato');
+}
+// Quien llega invitado ve quién le invita ya en la pantalla de entrar.
+if (I.refGuardada()) I.nombreDe(I.refGuardada()).then(n => { const el = $('#loginRef'); el.hidden = false; if (n) el.textContent = `${n} te ha invitado. Apunta tu primer contrato y ganaréis un mes gratis los dos.`; });
 
 /* ---------- arranque ---------- */
 let nombre = '';
@@ -3693,7 +3780,7 @@ async function cargar() {
     document.body.classList.remove('cargando');
     if (!yaListo) { $('#prepT').textContent = '¡Todo listo!'; await new Promise(r => setTimeout(r, 600)); }
     prep.hidden = true; if (!previos) await ponPerfil();
-    refrescaInv().catch(() => {});
+    refrescaInv(state.contratos.length > 0, !!I.refGuardada()).catch(() => {});
     try { localStorage.setItem(clave, '1'); } catch {}
   } catch (err: any) {
     clearInterval(tick); console.error(err); prep.hidden = true; document.body.classList.remove('cargando'); G.salir();

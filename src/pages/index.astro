@@ -424,9 +424,15 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 <div class="invitado" id="invitado" hidden role="status"><b>Te han invitado a Tu Carrera.</b> Entra y apunta tu primer contrato: ganaréis un mes gratis los dos.</div>
 
 <script>
-  import { capturaRef, refGuardada } from '../lib/invita';
+  import { capturaRef, refGuardada, nombreDe } from '../lib/invita';
   capturaRef();
-  try { if (refGuardada() && !localStorage.getItem('mar-email')) document.getElementById('invitado')!.hidden = false; } catch {}
+  try {
+    const ref = refGuardada(), el = document.getElementById('invitado')!;
+    if (ref && !localStorage.getItem('mar-email')) {
+      el.hidden = false;
+      nombreDe(ref).then(n => { if (n) el.querySelector('b')!.textContent = `${n} te invita a Tu Carrera.`; });
+    }
+  } catch {}
   // Quien ya ha usado la app ve un acceso directo a su espacio.
   try { if (localStorage.getItem('mar-email')) { const e = document.getElementById('entrar'); if (e) e.textContent = 'Ir a mi carrera'; } } catch {}
 
