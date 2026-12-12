@@ -1,0 +1,328 @@
+---
+// Landing de inscripción a la beta «Artistas fundadores».
+// Las opciones deben coincidir con api/beta.js.
+const ESPECIALIDADES = ['Cantante', 'Instrumentista', 'Dirección', 'Actor o actriz', 'Danza', 'Otra'];
+const CONTRATOS = ['1 a 5', '6 a 15', '16 a 30', 'Más de 30'];
+const GESTORIA = ['Sí', 'No', 'Me ayuda alguien a veces'];
+const fechas = [
+  ['Hasta el 18 dic', 'Te apuntas', 'Un minuto: nombre, correo y tres preguntas.'],
+  ['19 dic', 'Elegimos a los 10', 'Te escribimos a todos, entres o no.'],
+  ['20 dic', 'Empieza la beta', 'Los fundadores entran y nos cuentan qué mejorar.'],
+];
+---
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Beta de Tu carrera: 10 plazas de artista fundador</title>
+<meta name="description" content="Apúntate a la beta de Tu carrera hasta el 18 de diciembre. 10 plazas de fundador; el resto, primer mes gratis cuando entre." />
+<meta property="og:title" content="Beta de Tu carrera: 10 plazas de fundador" />
+<meta property="og:description" content="Contratos, viajes, gastos y Hacienda para artistas. Apúntate hasta el 18 de diciembre." />
+<meta property="og:type" content="website" />
+<meta property="og:image" content="/icon-512.png" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<meta name="theme-color" content="#ffffff" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&display=swap" rel="stylesheet" />
+<style is:global>
+:root{color-scheme:light;--bg:#fff;--sf:#f3f4f1;--ink:#1f2328;--soft:#5b6168;--line:#e3e5e0;--mark:#ffe45c;--ok:#1e7a4c;--err:#b3261e;--r:12px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 Onest,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-weight:700;line-height:1.08;letter-spacing:-.025em;margin:0;text-wrap:balance}
+p{margin:0}
+a{color:inherit}
+:focus-visible{outline:3px solid #2f6fdb;outline-offset:3px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+.logo{font-weight:700;font-size:20px;letter-spacing:-.02em;text-decoration:none}
+.logo span{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--mark);margin-left:3px;box-shadow:inset 0 0 0 1.5px var(--ink)}
+header nav a{font-size:15px;color:var(--soft);text-decoration:none}
+header nav a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:var(--r);font:500 17px Onest,sans-serif;text-decoration:none;border:1.5px solid var(--ink);cursor:pointer;background:var(--ink);color:#fff;width:100%}
+.btn:hover{background:#000}
+.btn[disabled]{background:var(--sf);color:var(--soft);border-color:var(--line);cursor:default}
+
+.hero{padding:28px 0 56px}
+.hero .wrap{display:grid;grid-template-columns:1fr 440px;gap:56px;align-items:start}
+.tag{display:inline-block;font-size:14px;font-weight:500;background:var(--mark);padding:3px 12px;border-radius:999px;margin-bottom:18px}
+.hero h1{font-size:clamp(36px,6vw,64px);max-width:13ch}
+.hero h1 mark{background:var(--mark);color:inherit;padding:0 .12em;border-radius:6px}
+.lead{font-size:clamp(18px,2vw,20px);color:var(--soft);max-width:44ch;margin-top:18px}
+.ir{display:none;margin-top:20px}
+.form{scroll-margin-top:12px}
+.plazas{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:30px;max-width:560px}
+.plaza{border:1.5px solid var(--line);border-radius:var(--r);padding:18px}
+.plaza.fund{border-color:var(--ink)}
+.plaza b{display:block;font-size:30px;letter-spacing:-.03em;line-height:1.1}
+.plaza h3{font-size:17px;margin:6px 0 8px;letter-spacing:-.01em}
+.plaza ul{margin:0;padding-left:18px;color:var(--soft);font-size:15px;line-height:1.5}
+.plaza li+li{margin-top:4px}
+
+.form{border:1.5px solid var(--ink);border-radius:16px;padding:24px}
+.form h2{font-size:24px;letter-spacing:-.02em}
+.form .sub{color:var(--soft);font-size:15px;margin-top:6px}
+.campo{margin-top:20px;border:0;padding:0;min-width:0}
+.campo>label,.campo legend{display:block;font-weight:500;font-size:16px;margin-bottom:8px;padding:0}
+.campo input[type=text],.campo input[type=email]{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:10px;padding:0 14px;font:400 17px Onest,sans-serif;color:var(--ink);background:#fff}
+.campo input:focus{border-color:var(--ink);outline:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative}
+.chips input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.chips span{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:999px;font-size:15px;cursor:pointer;user-select:none}
+.chips input:checked+span{background:var(--mark);border-color:var(--ink);font-weight:500}
+.chips input:focus-visible+span{outline:3px solid #2f6fdb;outline-offset:2px}
+.err{display:none;color:var(--err);font-size:14px;margin-top:6px}
+.campo.mal .err{display:block}
+.campo.mal input[type=text],.campo.mal input[type=email]{border-color:var(--err)}
+.acepto{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--soft);line-height:1.5}
+.acepto input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:var(--ink)}
+.trampa{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.enviar{margin-top:22px}
+.aviso{font-size:14px;color:var(--soft);margin-top:12px;text-align:center}
+.estado{margin-top:14px;font-size:15px;padding:12px 14px;border-radius:10px;background:var(--sf)}
+.estado[hidden]{display:none}
+.estado.mal{color:var(--err)}
+.hecho{text-align:center;padding:12px 0}
+.hecho .ok{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--mark);margin:0 auto 16px;font-size:26px;font-weight:700}
+.hecho h2{font-size:26px}
+.hecho p{color:var(--soft);margin-top:10px}
+.invita{margin-top:24px;padding-top:20px;border-top:1px solid var(--line);text-align:left}
+.invita h3{font-size:19px}
+.invita p{font-size:15px;margin-top:6px}
+.invita input{width:100%;min-height:48px;margin:14px 0 10px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;font:400 16px Onest,sans-serif;color:var(--ink);background:var(--sf)}
+.invita .amigos{font-weight:500;color:var(--ink)}
+
+.fechas{padding:56px 0;border-top:1px solid var(--line)}
+.fechas h2,.preg h2{font-size:clamp(26px,3.6vw,36px)}
+.fechas ol{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.fechas time{display:inline-block;font-weight:700;background:var(--mark);padding:2px 10px;border-radius:8px;font-variant-numeric:tabular-nums}
+.fechas h3{font-size:19px;margin-top:12px}
+.fechas p{color:var(--soft);margin-top:6px;font-size:16px}
+.preg{padding:56px 0;border-top:1px solid var(--line)}
+.preg details{border-bottom:1px solid var(--line);max-width:760px}
+.preg summary{cursor:pointer;list-style:none;padding:18px 0;font-weight:500;display:flex;justify-content:space-between;gap:16px}
+.preg summary::-webkit-details-marker{display:none}
+.preg summary::after{content:'+';font-size:22px;line-height:1}
+.preg details[open] summary::after{content:'–'}
+.preg details p{color:var(--soft);padding:0 0 18px;max-width:64ch}
+footer{padding:28px 0 44px;font-size:14px;color:var(--soft);border-top:1px solid var(--line)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+
+@media (max-width:960px){.hero .wrap{grid-template-columns:1fr;gap:36px}.form{max-width:560px}.ir{display:flex;max-width:560px}}
+@media (max-width:640px){
+  .plazas{grid-template-columns:1fr}
+  .fechas ol{grid-template-columns:1fr;gap:22px}
+  .form{padding:20px 16px;border-radius:14px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="logo" href="/">tu carrera<span aria-hidden="true"></span></a>
+    <nav aria-label="Principal"><a href="/">Qué es Tu carrera</a></nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <span class="tag">Beta · inscríbete hasta el 18 de diciembre</span>
+        <h1>Sé de los <mark>10 artistas</mark> fundadores</h1>
+        <p class="lead">Tus contratos, viajes, gastos y Hacienda en un solo sitio, sin hacer cuentas. Antes de abrirla a todo el mundo, queremos probarla contigo.</p>
+        <div class="plazas">
+          <div class="plaza fund">
+            <b>10</b>
+            <h3>plazas de fundador</h3>
+            <ul>
+              <li>Entras el 20 de diciembre</li>
+              <li>Gratis toda la beta y 6 meses más</li>
+              <li>Después, 8 € al mes para siempre</li>
+            </ul>
+          </div>
+          <div class="plaza">
+            <b>El resto</b>
+            <h3>primer mes gratis</h3>
+            <ul>
+              <li>Los primeros de la lista entran el 13 de enero; todos, el 20</li>
+              <li>Tu primer mes gratis empieza a contar cuando entras</li>
+              <li>Cada amigo que se apunta con tu enlace te adelanta 10 puestos</li>
+            </ul>
+          </div>
+        </div>
+        <a class="btn ir" href="#caja">Apúntate</a>
+      </div>
+
+      <div class="form" id="caja">
+        <form id="f" novalidate>
+          <h2 id="tit">Apúntate</h2>
+          <p class="sub" id="sub">Un minuto. Te escribimos el 19 de diciembre.</p>
+
+          <div class="campo" data-c="nombre">
+            <label for="nombre">Tu nombre</label>
+            <input type="text" id="nombre" name="nombre" autocomplete="name" maxlength="80" required />
+            <p class="err">Escribe tu nombre.</p>
+          </div>
+          <div class="campo" data-c="email">
+            <label for="email">Tu correo</label>
+            <input type="email" id="email" name="email" autocomplete="email" inputmode="email" maxlength="120" required />
+            <p class="err">Revisa el correo: falta algo.</p>
+          </div>
+          <fieldset class="campo" data-c="especialidad">
+            <legend>¿A qué te dedicas?</legend>
+            <div class="chips">{ESPECIALIDADES.map(v => <label><input type="radio" name="especialidad" value={v} /><span>{v}</span></label>)}</div>
+            <p class="err">Elige una opción.</p>
+          </fieldset>
+          <fieldset class="campo" data-c="contratos">
+            <legend>¿Cuántos contratos tienes al año?</legend>
+            <div class="chips">{CONTRATOS.map(v => <label><input type="radio" name="contratos" value={v} /><span>{v}</span></label>)}</div>
+            <p class="err">Elige una opción.</p>
+          </fieldset>
+          <fieldset class="campo" data-c="gestoria">
+            <legend>¿Llevas las cuentas con una gestoría?</legend>
+            <div class="chips">{GESTORIA.map(v => <label><input type="radio" name="gestoria" value={v} /><span>{v}</span></label>)}</div>
+            <p class="err">Elige una opción.</p>
+          </fieldset>
+          <div class="trampa" aria-hidden="true"><label>Web <input type="text" name="web" tabindex="-1" autocomplete="off" /></label></div>
+          <div class="campo" data-c="acepto">
+            <label class="acepto"><input type="checkbox" id="acepto" name="acepto" /> <span>Acepto que Tu carrera guarde estos datos solo para la beta y me escriba sobre ella. Puedo pedir que los borren cuando quiera.</span></label>
+            <p class="err">Marca la casilla para poder escribirte.</p>
+          </div>
+
+          <div class="enviar"><button class="btn" id="btn" type="submit">Quiero entrar en la beta</button></div>
+          <p class="estado" id="estado" hidden role="status"></p>
+          <p class="aviso">Gratis. Sin tarjeta.</p>
+        </form>
+        <div class="hecho" id="hecho" hidden>
+          <div class="ok" aria-hidden="true">✓</div>
+          <h2 id="hTit">¡Ya estás dentro de la lista!</h2>
+          <p id="hTxt">El 19 de diciembre te escribimos para decirte si eres fundador. Si no, tendrás tu primer mes gratis cuando entres.</p>
+          <div class="invita" id="invita" hidden>
+            <h3>Adelanta puestos</h3>
+            <p>Cada amigo que se apunte con tu enlace te adelanta 10 puestos. Con 3 amigos entras el 13 de enero.</p>
+            <input id="enlace" type="text" readonly aria-label="Tu enlace para invitar" />
+            <button class="btn" id="copiar" type="button">Copiar mi enlace</button>
+            <p class="amigos" id="amigos"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="fechas">
+    <div class="wrap">
+      <h2>Cómo va</h2>
+      <ol>{fechas.map(([d, t, p]) => <li><time>{d}</time><h3>{t}</h3><p>{p}</p></li>)}</ol>
+    </div>
+  </section>
+
+  <section class="preg">
+    <div class="wrap">
+      <h2>Preguntas</h2>
+      <details><summary>¿Cómo elegís a los 10 fundadores?</summary><p>Buscamos artistas distintos entre sí: varias especialidades, con más y menos contratos, con gestoría y sin ella. Así la probamos en casos reales.</p></details>
+      <details><summary>¿Qué tengo que hacer si me eligen?</summary><p>Usarla con tus contratos de verdad durante la beta y contarnos qué falla o qué echas de menos. Hay un grupo y alguna llamada corta.</p></details>
+      <details><summary>¿Dónde se guardan mis datos?</summary><p>Los de la app, en tu propio Google Drive. Los de este formulario (nombre, correo y tus respuestas), solo para organizar la beta.</p></details>
+      <details><summary>¿Sustituye a mi gestoría?</summary><p>No. Te da los números estimados y te avisa de los plazos para que llegues con todo ordenado. No es asesoría fiscal.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Tu carrera</span>
+    <span>Los cálculos fiscales son estimaciones y no son asesoría fiscal.</span>
+  </div>
+</footer>
+
+<script>
+const ABRE = Date.parse('2026-12-12T00:00:00+01:00');
+const CIERRA = Date.parse('2026-12-19T00:00:00+01:00');
+const $ = (id: string) => document.getElementById(id)!;
+const f = $('f') as HTMLFormElement, btn = $('btn') as HTMLButtonElement, estado = $('estado');
+const q = new URLSearchParams(location.search);
+const ref = (q.get('ref') || '').slice(0, 8);
+const origen = (q.get('utm_source') || (ref ? 'amigo' : '')).slice(0, 40);
+const ahora = Date.now();
+
+function cerrado(titulo: string, texto: string) {
+  $('tit').textContent = titulo; $('sub').textContent = texto;
+  btn.disabled = true;
+}
+if (ahora < ABRE) { cerrado('Aún no está abierta', 'Vuelve en unas horas.'); btn.textContent = 'Muy pronto'; }
+else if (ahora >= CIERRA) { cerrado('La inscripción está cerrada', 'Abrimos para todo el mundo el 20 de enero.'); f.querySelectorAll('input').forEach(i => (i as HTMLInputElement).disabled = true); btn.textContent = 'Cerrada'; }
+
+const CAMPOS = ['nombre', 'email', 'especialidad', 'contratos', 'gestoria', 'acepto'];
+function marca(c: string, mal: boolean) { f.querySelector(`[data-c="${c}"]`)?.classList.toggle('mal', mal); }
+function lee() {
+  const d = new FormData(f);
+  return {
+    nombre: String(d.get('nombre') || '').trim(),
+    email: String(d.get('email') || '').trim(),
+    especialidad: String(d.get('especialidad') || ''),
+    contratos: String(d.get('contratos') || ''),
+    gestoria: String(d.get('gestoria') || ''),
+    acepto: ($('acepto') as HTMLInputElement).checked,
+    web: String(d.get('web') || ''),
+    origen, ref,
+  };
+}
+type Datos = ReturnType<typeof lee>;
+function esMal(k: string, v: Datos) {
+  if (k === 'nombre') return v.nombre.length < 2;
+  if (k === 'email') return !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email);
+  return !(v as any)[k];
+}
+function valida() {
+  const v = lee();
+  const malos = CAMPOS.filter(k => esMal(k, v));
+  CAMPOS.forEach(k => marca(k, malos.includes(k)));
+  return { v, ok: !malos.length, primero: malos[0] };
+}
+// Quita el error de un campo al corregirlo, mientras escribes y no al salir de él:
+// así no se mueve la opción que vas a tocar justo después.
+f.addEventListener('input', (e) => {
+  const c = (e.target as HTMLElement).closest('[data-c]') as HTMLElement | null;
+  if (c?.classList.contains('mal')) marca(c.dataset.c!, esMal(c.dataset.c!, lee()));
+});
+
+f.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (btn.disabled) return;
+  const { v, ok, primero } = valida();
+  if (!ok) { (f.querySelector(`[data-c="${primero}"] input`) as HTMLInputElement)?.focus(); return; }
+  btn.disabled = true; btn.textContent = 'Enviando…'; estado.hidden = true;
+  let msg = 'No hemos podido guardarlo. Prueba otra vez en unos minutos.';
+  try {
+    const r = await fetch('/api/beta', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(v) });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.ok) {
+      if (j.yaEstabas) { $('hTit').textContent = 'Ya estabas en la lista'; $('hTxt').textContent = 'Hemos guardado tus respuestas nuevas. El 19 de diciembre te escribimos.'; }
+      if (j.codigo) {
+        const url = location.origin + '/beta?ref=' + j.codigo;
+        ($('enlace') as HTMLInputElement).value = url;
+        $('amigos').textContent = j.amigos ? `Llevas ${j.amigos} ${j.amigos === 1 ? 'amigo' : 'amigos'}.` : '';
+        $('copiar').onclick = async () => {
+          try { await navigator.clipboard.writeText(url); } catch { ($('enlace') as HTMLInputElement).select(); }
+          $('copiar').textContent = 'Copiado';
+        };
+        $('invita').hidden = false;
+      }
+      f.hidden = true; $('hecho').hidden = false; $('caja').scrollIntoView({ block: 'nearest' });
+      return;
+    }
+    if (r.status === 501) msg = 'La inscripción aún no está activa. Vuelve en un rato, por favor.';
+    else if (j.error === 'aun_no') msg = 'La inscripción aún no está abierta.';
+    else if (j.error === 'cerrada') msg = 'La inscripción ya está cerrada.';
+    else if (j.error === 'muchos') msg = 'Demasiados intentos seguidos. Prueba dentro de una hora.';
+    else if (j.error === 'datos') { (j.campos || []).forEach((c: string) => marca(c, true)); msg = 'Revisa lo que está marcado en rojo.'; }
+  } catch {}
+  estado.textContent = msg; estado.classList.add('mal'); estado.hidden = false;
+  btn.disabled = false; btn.textContent = 'Quiero entrar en la beta';
+});
+</script>
+</body>
+</html>
