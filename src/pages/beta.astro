@@ -89,6 +89,11 @@ header nav a:hover{color:var(--ink)}
 .hecho .ok{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--mark);margin:0 auto 16px;font-size:26px;font-weight:700}
 .hecho h2{font-size:26px}
 .hecho p{color:var(--soft);margin-top:10px}
+.invita{margin-top:24px;padding-top:20px;border-top:1px solid var(--line);text-align:left}
+.invita h3{font-size:19px}
+.invita p{font-size:15px;margin-top:6px}
+.invita input{width:100%;min-height:48px;margin:14px 0 10px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;font:400 16px Onest,sans-serif;color:var(--ink);background:var(--sf)}
+.invita .amigos{font-weight:500;color:var(--ink)}
 
 .fechas{padding:56px 0;border-top:1px solid var(--line)}
 .fechas h2,.preg h2{font-size:clamp(26px,3.6vw,36px)}
@@ -143,8 +148,9 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
             <b>El resto</b>
             <h3>primer mes gratis</h3>
             <ul>
-              <li>Te avisamos en cuanto puedas entrar</li>
-              <li>El primer mes del plan Artista no lo pagas</li>
+              <li>Los primeros de la lista entran el 13 de enero; todos, el 20</li>
+              <li>Tu primer mes gratis empieza a contar cuando entras</li>
+              <li>Cada amigo que se apunta con tu enlace te adelanta 10 puestos</li>
             </ul>
           </div>
         </div>
@@ -195,6 +201,13 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
           <div class="ok" aria-hidden="true">✓</div>
           <h2 id="hTit">¡Ya estás dentro de la lista!</h2>
           <p id="hTxt">El 19 de diciembre te escribimos para decirte si eres fundador. Si no, tendrás tu primer mes gratis cuando entres.</p>
+          <div class="invita" id="invita" hidden>
+            <h3>Adelanta puestos</h3>
+            <p>Cada amigo que se apunte con tu enlace te adelanta 10 puestos. Con 3 amigos entras el 13 de enero.</p>
+            <input id="enlace" type="text" readonly aria-label="Tu enlace para invitar" />
+            <button class="btn" id="copiar" type="button">Copiar mi enlace</button>
+            <p class="amigos" id="amigos"></p>
+          </div>
         </div>
       </div>
     </div>
@@ -231,7 +244,8 @@ const CIERRA = Date.parse('2026-12-19T00:00:00+01:00');
 const $ = (id: string) => document.getElementById(id)!;
 const f = $('f') as HTMLFormElement, btn = $('btn') as HTMLButtonElement, estado = $('estado');
 const q = new URLSearchParams(location.search);
-const origen = (q.get('utm_source') || q.get('ref') || '').slice(0, 40);
+const ref = (q.get('ref') || '').slice(0, 8);
+const origen = (q.get('utm_source') || (ref ? 'amigo' : '')).slice(0, 40);
 const ahora = Date.now();
 
 function cerrado(titulo: string, texto: string) {
@@ -253,7 +267,7 @@ function lee() {
     gestoria: String(d.get('gestoria') || ''),
     acepto: ($('acepto') as HTMLInputElement).checked,
     web: String(d.get('web') || ''),
-    origen,
+    origen, ref,
   };
 }
 type Datos = ReturnType<typeof lee>;
@@ -287,6 +301,16 @@ f.addEventListener('submit', async (e) => {
     const j = await r.json().catch(() => ({}));
     if (r.ok && j.ok) {
       if (j.yaEstabas) { $('hTit').textContent = 'Ya estabas en la lista'; $('hTxt').textContent = 'Hemos guardado tus respuestas nuevas. El 19 de diciembre te escribimos.'; }
+      if (j.codigo) {
+        const url = location.origin + '/beta?ref=' + j.codigo;
+        ($('enlace') as HTMLInputElement).value = url;
+        $('amigos').textContent = j.amigos ? `Llevas ${j.amigos} ${j.amigos === 1 ? 'amigo' : 'amigos'}.` : '';
+        $('copiar').onclick = async () => {
+          try { await navigator.clipboard.writeText(url); } catch { ($('enlace') as HTMLInputElement).select(); }
+          $('copiar').textContent = 'Copiado';
+        };
+        $('invita').hidden = false;
+      }
       f.hidden = true; $('hecho').hidden = false; $('caja').scrollIntoView({ block: 'nearest' });
       return;
     }

@@ -34,7 +34,9 @@ async function lista(req, res) {
   if (!ok) return res.status(404).json({ error: 'no' });
   const [ids] = await kv(['ZRANGE', 'beta:lista', '0', '-1']);
   const filas = ids.length ? (await kv(...ids.map(id => ['GET', `beta:i:${id}`]))).map(j => JSON.parse(j || '{}')) : [];
-  const cols = ['fecha', 'nombre', 'email', 'especialidad', 'contratos', 'gestoria', 'origen'];
+  const amigos = ids.length ? await kv(...ids.map(id => ['SCARD', `beta:am:${id}`])) : [];
+  filas.forEach((f, i) => { f.amigos = +amigos[i] || 0; });
+  const cols = ['fecha', 'nombre', 'email', 'especialidad', 'contratos', 'gestoria', 'amigos', 'codigo', 'invitadoPor', 'origen'];
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
   res.setHeader('Content-Disposition', 'attachment; filename="beta-inscritos.csv"');
   return res.status(200).send('﻿' + [cols.join(','), ...filas.map(f => cols.map(c => csv(f[c])).join(','))].join('\n'));
@@ -59,6 +61,7 @@ export default async function handler(req, res) {
     gestoria: txt(b.gestoria, 40),
     origen: txt(b.origen, 40),
   };
+  const ref = String(b.ref || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
   const mal = [];
   if (f.nombre.length < 2) mal.push('nombre');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email)) mal.push('email');
@@ -77,8 +80,15 @@ export default async function handler(req, res) {
   const id = crypto.createHash('sha256').update('tc-beta:' + f.email).digest('hex').slice(0, 32);
   const [antes] = await kv(['GET', `beta:i:${id}`]);
   const previo = antes ? JSON.parse(antes) : null;
-  const fila = { ...f, fecha: previo?.fecha || new Date(ahora).toISOString() };
-  await kv(['SET', `beta:i:${id}`, JSON.stringify(fila)], ['ZADD', 'beta:lista', 'NX', String(ahora), id]);
-  const [total] = await kv(['ZCARD', 'beta:lista']);
-  return res.status(200).json({ ok: true, yaEstabas: !!previo, total: +total || 0 });
+  // Tu enlace para invitar: cada amigo que se apunta con él te adelanta 10 puestos;
+  // con 3 amigos entras en el acceso anticipado (13 ene). Se cuenta una vez por persona nueva.
+  const codigo = previo?.codigo || id.slice(0, 6).toUpperCase();
+  let invitadoPor = previo?.invitadoPor || '';
+  if (!previo && ref && ref !== codigo) {
+    const [padre] = await kv(['GET', `beta:c:${ref}`]);
+    if (padre && padre !== id) { await kv(['SADD', `beta:am:${padre}`, id]); invitadoPor = ref; }
+  }
+  const fila = { ...f, codigo, invitadoPor, fecha: previo?.fecha || new Date(ahora).toISOString() };
+  const [, , , amigos] = await kv(['SET', `beta:i:${id}`, JSON.stringify(fila)], ['ZADD', 'beta:lista', 'NX', String(ahora), id], ['SET', `beta:c:${codigo}`, id, 'NX'], ['SCARD', `beta:am:${id}`]);
+  return res.status(200).json({ ok: true, yaEstabas: !!previo, codigo, amigos: +amigos || 0 });
 }
