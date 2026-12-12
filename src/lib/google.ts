@@ -141,6 +141,7 @@ export function salir() {
   try { fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {}); } catch {}
   try { (window as any).google?.accounts?.oauth2?.revoke(token, () => {}); } catch {}
   try { localStorage.removeItem('mar-gtok'); sessionStorage.removeItem('mar-gtok'); localStorage.removeItem('mar-email'); localStorage.removeItem('tc-cal'); } catch {}
+  borraCache();
   calTok = ''; calCad = 0;
   token = ''; ids = null;
 }
@@ -184,9 +185,22 @@ async function crear(nombre: string, mime: string, padre?: string) {
   return r.id as string;
 }
 
+/* Caché local de dónde está la hoja (y de los últimos datos) para no repetir en cada visita
+ * las búsquedas en Drive ni la preparación de pestañas. Va ligada a la cuenta y a las columnas:
+ * si cambian (columna nueva) se vuelve a preparar la hoja. */
+const VCAB = [CAB, CAB_VIAJE, CAB_GASTO, CAB_CLIENTE].map(c => c.join(',')).join('|');
+const cuenta = () => { try { return localStorage.getItem('mar-email') || ''; } catch { return ''; } };
+function leeCache(k: string) {
+  try { const o = JSON.parse(localStorage.getItem(k) || 'null'); return o && o.cuenta === cuenta() ? o : null; } catch { return null; }
+}
+function ponCache(k: string, v: any) { try { localStorage.setItem(k, JSON.stringify({ ...v, cuenta: cuenta() })); } catch {} }
+function borraCache() { try { localStorage.removeItem('tc-ids'); localStorage.removeItem('tc-datos'); } catch {} }
+
 /** Busca o crea la carpeta y la hoja de cálculo de gestión. */
 async function preparar() {
   if (ids) return ids;
+  const c = leeCache('tc-ids');
+  if (c && c.v === VCAB && c.folder && c.sheet && c.tabs) { ids = { folder: c.folder, sheet: c.sheet, sheetId: c.tabs.Contratos, tabs: c.tabs }; return ids; }
   const folder = (await buscar(NOMBRE, FOLDER)) || (await crear(NOMBRE, FOLDER));
   const sheet = (await buscar(NOMBRE, 'application/vnd.google-apps.spreadsheet', folder)) || (await crear(NOMBRE, 'application/vnd.google-apps.spreadsheet', folder));
   ids = { folder, sheet };
@@ -194,22 +208,27 @@ async function preparar() {
   let meta = await g(`${SHEETS}/${sheet}?fields=sheets.properties`);
   const tiene = (t: string) => meta.sheets.some((x: any) => x.properties.title === t);
   // Si una preparación anterior se quedó a medias, se completa aquí (idempotente).
+  const req: any[] = [];
   if (!tiene('Contratos')) {
     const first = meta.sheets[0].properties.sheetId;
-    await post([{ updateSheetProperties: { properties: { sheetId: first, title: 'Contratos', gridProperties: { frozenRowCount: 1 } }, fields: 'title,gridProperties.frozenRowCount' } }]);
+    req.push({ updateSheetProperties: { properties: { sheetId: first, title: 'Contratos', gridProperties: { frozenRowCount: 1 } }, fields: 'title,gridProperties.frozenRowCount' } });
   }
-  const faltan = ['Viajes', 'Gastos', 'Ajustes', 'Clientes'].filter(t => !tiene(t));
-  if (faltan.length) await post(faltan.map(t => ({ addSheet: { properties: { title: t, gridProperties: { frozenRowCount: 1 } } } })));
-  meta = await g(`${SHEETS}/${sheet}?fields=sheets.properties`);
-  await escribir('Contratos!A1', [CAB]);
-  await escribir('Viajes!A1', [CAB_VIAJE]);
-  await escribir('Gastos!A1', [CAB_GASTO]);
-  await escribir('Clientes!A1', [CAB_CLIENTE]);
-  const aj = await leer('Ajustes!A1:B');
+  ['Viajes', 'Gastos', 'Ajustes', 'Clientes'].filter(t => !tiene(t)).forEach(t => req.push({ addSheet: { properties: { title: t, gridProperties: { frozenRowCount: 1 } } } }));
+  if (req.length) {
+    const r = await post(req);
+    // La respuesta trae los ids de las pestañas nuevas: no hace falta volver a leer la hoja.
+    (r?.replies || []).forEach((x: any) => { if (x.addSheet) meta.sheets.push({ properties: x.addSheet.properties }); });
+    if (!tiene('Contratos')) meta.sheets[0].properties.title = 'Contratos';
+  }
+  const [aj] = await Promise.all([
+    leer('Ajustes!A1:B'),
+    g(`${SHEETS}/${sheet}/values:batchUpdate`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ valueInputOption: 'RAW', data: [['Contratos', CAB], ['Viajes', CAB_VIAJE], ['Gastos', CAB_GASTO], ['Clientes', CAB_CLIENTE]].map(([t, c]) => ({ range: `${t}!A1`, values: [c] })) }) }),
+  ]);
   if (!aj.length) await escribir('Ajustes!A1', [['clave', 'valor'], ...Object.entries(AJUSTES_DEF).map(([k, v]) => [k, String(v)])]);
   const tabs: Record<string, number> = {};
   meta.sheets.forEach((x: any) => (tabs[x.properties.title] = x.properties.sheetId));
   ids = { folder, sheet, sheetId: tabs.Contratos, tabs };
+  ponCache('tc-ids', { folder, sheet, tabs, v: VCAB });
   return ids;
 }
 async function filas(tab: string, cab: string[], num: string[] = []) {
@@ -238,25 +257,43 @@ async function leer(rango: string) {
   return (r.values || []) as any[][];
 }
 
-export async function getData() {
+const aObj = (filas: any[][], cab: string[], num: string[] = []) => filas.filter(r => r[0]).map(r => {
+  const o: any = {}; cab.forEach((k, i) => (o[k] = r[i] ?? ''));
+  num.forEach(k => (o[k] = Number(o[k]) || 0));
+  return o;
+});
+/** Los últimos datos leídos de esta cuenta, para enseñar la app al instante mientras llegan los nuevos. */
+export function datosGuardados() { const c = leeCache('tc-datos'); return c?.datos || null; }
+
+export async function getData(reintento = true): Promise<any> {
   const { folder, sheet } = await preparar();
-  const filasC = (await leer(`Contratos!A2:${col(CAB.length)}`)).filter(r => r[0]);
-  const contratos = filasC.map(r => {
-    const o: any = {}; CAB.forEach((k, i) => (o[k] = r[i] ?? ''));
-    NUM.forEach(k => (o[k] = Number(o[k]) || 0));
+  let r: any;
+  try {
+    // Una sola petición para todas las pestañas (antes eran cinco seguidas).
+    const rangos = [`Contratos!A2:${col(CAB.length)}`, `Viajes!A2:${col(CAB_VIAJE.length)}`, `Gastos!A2:${col(CAB_GASTO.length)}`, 'Ajustes!A2:B', `Clientes!A2:${col(CAB_CLIENTE.length)}`];
+    r = await g(`${SHEETS}/${sheet}/values:batchGet?valueRenderOption=UNFORMATTED_VALUE&${rangos.map(x => 'ranges=' + q(x)).join('&')}`);
+  } catch (e: any) {
+    // La hoja guardada ya no existe o cambió (la borraron, otra cuenta…): se busca de nuevo.
+    if (reintento && /Google (400|403|404)/.test(e?.message || '')) { borraCache(); ids = null; return getData(false); }
+    throw e;
+  }
+  const v = (i: number) => (r.valueRanges?.[i]?.values || []) as any[][];
+  const contratos = aObj(v(0), CAB, NUM).map(o => {
     o.fecha = String(o.fecha); o.fechaConcierto = String(o.fechaConcierto || ''); o.fechaFin = String(o.fechaFin || '');
     try { o.nominas = o.nominas ? JSON.parse(o.nominas) : []; } catch { o.nominas = []; }
     return o;
   });
-  const viajes = await filas('Viajes', CAB_VIAJE, ['alojPrecio', 'transPrecio']);
-  const gastos = (await filas('Gastos', CAB_GASTO, ['base', 'ivaPct', 'deduciblePct', 'irpfPct'])).map((x: any) => ({ ...x, fecha: String(x.fecha) }));
+  const viajes = aObj(v(1), CAB_VIAJE, ['alojPrecio', 'transPrecio']);
+  const gastos = aObj(v(2), CAB_GASTO, ['base', 'ivaPct', 'deduciblePct', 'irpfPct']).map((x: any) => ({ ...x, fecha: String(x.fecha) }));
   const ajustes: any = { ...AJUSTES_DEF };
-  (await leer('Ajustes!A2:B')).forEach(([k, v]) => {
-    if (!(k in ajustes) || v === undefined || v === null || v === '' || v === 'undefined') return; // vacío → valor por defecto
-    ajustes[k] = typeof AJUSTES_DEF[k] === 'number' ? (Number.isFinite(Number(v)) ? Number(v) : AJUSTES_DEF[k]) : String(v);
+  v(3).forEach(([k, val]) => {
+    if (!(k in ajustes) || val === undefined || val === null || val === '' || val === 'undefined') return; // vacío → valor por defecto
+    ajustes[k] = typeof AJUSTES_DEF[k] === 'number' ? (Number.isFinite(Number(val)) ? Number(val) : AJUSTES_DEF[k]) : String(val);
   });
-  const clientes = (await filas('Clientes', CAB_CLIENTE)).map((x: any) => ({ ...x, nombre: String(x.nombre), nif: String(x.nif), tel: String(x.tel) }));
-  return { contratos, viajes, gastos, clientes, ajustes, hojaUrl: `https://docs.google.com/spreadsheets/d/${sheet}`, carpetaUrl: `https://drive.google.com/drive/folders/${folder}` };
+  const clientes = aObj(v(4), CAB_CLIENTE).map((x: any) => ({ ...x, nombre: String(x.nombre), nif: String(x.nif), tel: String(x.tel) }));
+  const datos = { contratos, viajes, gastos, clientes, ajustes, hojaUrl: `https://docs.google.com/spreadsheets/d/${sheet}`, carpetaUrl: `https://drive.google.com/drive/folders/${folder}` };
+  ponCache('tc-datos', { datos });
+  return datos;
 }
 
 async function subirPdf(file: File, anio: string, nombre: string) {
