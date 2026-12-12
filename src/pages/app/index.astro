@@ -1581,7 +1581,9 @@ async function api0(action: string, payload: any = {}) {
   if (action === 'deleteCliente') return G.deleteCliente(payload.id);
   throw new Error('Acción desconocida');
 }
+let genDatos = 0;
 function setData(d: any) {
+  genDatos++;
   const todos = d.contratos || [];
   state = { viajes: [], gastos: [], clientes: [], ...d, contratos: todos.filter(firme), extras: todos.filter((c: any) => !firme(c)), ajustes: { ...AJ_DEF, ...(d.ajustes || {}) } };
   if (d.carpetaUrl && /^https:\/\//.test(d.carpetaUrl)) { $('#driveBtn').href = d.carpetaUrl; $('#driveBtn').hidden = false; }
@@ -3609,14 +3611,20 @@ async function cargar() {
   const clave = 'tc-listo'; // se mantiene aunque cierres sesión
   const yaListo = (() => { try { return localStorage.getItem(clave) === '1'; } catch { return false; } })();
   prep.hidden = yaListo; document.body.classList.toggle('cargando', yaListo);
+  // Si ya hay datos de la última visita, se enseñan al momento y se actualizan por detrás.
+  const previos = yaListo ? G.datosGuardados() : null;
+  let gen = -1;
+  if (previos) { setData(previos); gen = genDatos; document.body.classList.remove('cargando'); ponPerfil().catch(() => {}); }
   let i = 0; lis.forEach(l => l.className = ''); lis[0].className = 'on';
   const tick = setInterval(() => { if (i < lis.length - 1) { lis[i].className = 'ok'; i++; lis[i].className = 'on'; } }, 1400);
   try {
-    setData(await api('getData'));
+    const nuevos = await api('getData');
+    // Si mientras tanto se guardó algo, esos datos ya son los buenos: no se pisan.
+    if (!previos || genDatos === gen) setData(nuevos);
     clearInterval(tick); lis.forEach(l => l.className = 'ok');
     document.body.classList.remove('cargando');
     if (!yaListo) { $('#prepT').textContent = '¡Todo listo!'; await new Promise(r => setTimeout(r, 600)); }
-    prep.hidden = true; await ponPerfil();
+    prep.hidden = true; if (!previos) await ponPerfil();
     try { localStorage.setItem(clave, '1'); } catch {}
   } catch (err: any) {
     clearInterval(tick); console.error(err); prep.hidden = true; document.body.classList.remove('cargando'); G.salir();
