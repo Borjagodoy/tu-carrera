@@ -1,4 +1,4 @@
-// Inscripción a la beta «Artistas fundadores» (hasta el 18 dic 2026).
+// Inscripción a la beta «Artistas fundadores» (hasta el 20 dic 2026).
 // Se guarda como las invitaciones: Vercel Blob (o Upstash si está conectado).
 // Aquí sí guardamos el correo, porque hay que escribir a cada persona: solo
 // nombre, correo y las tres respuestas del formulario. Nada de su hoja.
@@ -8,9 +8,9 @@ import crypto from 'node:crypto';
 import { soloPost } from './auth/_lib.js';
 
 const CLAVE = process.env.BETA_CLAVE || '';
-// Hora de Madrid: abierta ya y cierra el 18 dic a las 23:59 (mismas fechas en src/pages/beta.astro).
+// Hora de Madrid: abierta ya y cierra el 20 dic a las 23:59 (mismas fechas en src/pages/beta.astro).
 export const ABRE = Date.parse('2026-12-12T00:00:00+01:00');
-export const CIERRA = Date.parse('2026-12-19T00:00:00+01:00');
+export const CIERRA = Date.parse('2026-12-21T00:00:00+01:00');
 
 export const ESPECIALIDADES = ['Cantante', 'Instrumentista', 'Dirección', 'Actor o actriz', 'Danza', 'Otra'];
 export const CONTRATOS = ['1 a 5', '6 a 15', '16 a 30', 'Más de 30'];
