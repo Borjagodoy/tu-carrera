@@ -362,6 +362,7 @@ body{font-size:17px}
  .hoyb{margin-left:0}
  .listh{align-items:stretch}.acts2{width:100%}.acts2 input{flex:1;width:auto}
  .top .acts{width:100%}
+ body[data-view=inicio] .top{flex-wrap:nowrap;align-items:center}body[data-view=inicio] .top .acts{width:auto}
 }
 @media(max-width:780px){.onb,.steps{grid-template-columns:1fr}}
 @media(max-width:700px){
@@ -414,6 +415,7 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 .invLista li small{color:var(--soft);display:block;font-size:13px}.invLista .est{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--rose);white-space:nowrap}.invLista .est.ok{background:var(--mark)}
 .invLista .vacio{color:var(--soft);border:0}.invYo{margin:0;padding:10px 12px;border-radius:12px;background:var(--rose);font-size:14px}
 .invChip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;background:var(--mark);color:var(--ink);font-weight:600;text-decoration:none;font-size:14px;white-space:nowrap}.invChip[hidden]{display:none}.invChip .ic{width:18px;height:18px}
+body[data-view=inicio] #anio{display:none}
 .invChip b:not([hidden]){display:none}@media(max-width:600px){.invChip{padding:0 12px}.invChip span{display:none}.invChip b:not([hidden]){display:inline}}
 .invRef{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 18px;background:var(--mark2)!important;border-color:var(--mark)!important}.invRef[hidden]{display:none}.invRef b{display:block;font-size:17px}.invRef .sub{display:block}
 .invOk{text-align:left}.invMas{font-size:56px;font-weight:700;line-height:1;margin:0 0 8px;display:inline-block;background:linear-gradient(transparent 58%,var(--mark) 58%)}
@@ -764,7 +766,7 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
 <div id="app">
 <header>
   <div class="top">
-    <div><p class="hello" id="saludo">Hola</p><h1>Tu carrera, en orden</h1><p id="hoyTxt"></p></div>
+    <div><h1 id="saludo">Hola</h1><p id="hoyTxt"></p></div>
     <div class="acts">
       <select id="anio" aria-label="Año"></select>
       <a href="#perfil" class="invChip" id="invChip" hidden aria-label="Invita y gana meses gratis"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/></svg><span id="invChipT">Invita</span><b id="invChipN" hidden></b></a>
@@ -808,7 +810,6 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
     </div>
     <section class="panel invRef" id="invRef" hidden><div><b id="invRefT">Te han invitado</b><span class="sub">Apunta tu primer contrato y ganáis un mes gratis de Artista los dos.</span></div><button type="button" class="btn2" id="invRefB">Apuntar mi primer contrato</button></section>
     <a class="gest nlink" href="#perfil" id="invCard" style="margin:0 0 18px" hidden><div><b id="invCardT">Invita a un compañero y ganáis un mes gratis</b><span class="sub" id="invCardS">Cuando apunte su primer contrato, os lo regalamos a los dos.</span></div><span class="btn3 sm">Invitar</span></a>
-    <a class="gest nlink" href="#normas" style="margin:0 0 18px"><div><b>Leyes que te afectan</b><span class="sub">Tus derechos y lo que te toca pagar como artista, explicado en sencillo.</span></div><span class="btn3 sm">Ver la guía</span></a>
 
 
   <div class="kpis" hidden>
@@ -1108,7 +1109,7 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
     <div class="listh"><div><h2>Leyes que te afectan</h2><p class="sub" style="margin:4px 0 0">Las normas del BOE que tocan tu dinero y tus derechos como artista, contadas en sencillo. Revisado el {NORMAS_REVISADO}.</p></div></div>
     <GuiaNormas />
   </div>
-  <p class="legal"><a href="#normas">Leyes que te afectan como artista</a> · Las cifras son estimaciones orientativas para organizarte, no asesoría fiscal. Tu gestoría tiene la última palabra sobre lo que se declara y se paga. Solo cuenta los gastos que hayas apuntado en «Gastos».</p>
+  <p class="legal"><a href="#normas">Leyes que te afectan como artista</a> · Cifras orientativas, no es asesoría fiscal. Tu gestoría tiene la última palabra.</p>
 </main>
 <button type="button" class="fab" id="fab" aria-label="Añadir">+</button>
 <dialog id="dlg" class="mancho">
@@ -2223,7 +2224,6 @@ function inicio() {
     const sts = H.querySelector('.sts')!;
     if (ev.aloj !== 'no') sts.append(chip(IC.aloj, ev.aloj === 'ok' ? 'Alojamiento reservado' : 'Alojamiento por reservar', ev.aloj));
     if (ev.trans !== 'no') sts.append(chip(IC.trans, ev.trans === 'ok' ? 'Viaje reservado' : 'Viaje por reservar', ev.trans));
-    if (ev.aloj === 'no' && ev.trans === 'no') sts.append(chip(IC.pin, 'Sin viaje que organizar', 'ok'));
     const ha = H.querySelector('.ha')!;
     const b1 = document.createElement('button'); b1.type = 'button'; b1.className = 'btn2';
     if (ev.aloj === 'pend' || ev.trans === 'pend') { b1.textContent = 'Organizar el viaje'; b1.onclick = () => abrirViaje(prox); }
@@ -2257,7 +2257,7 @@ function inicio() {
   if (cand && diasHasta(cand.plazo.fecha) <= 30) tareas.push({ ic: IC.bank, txt: `Pagar a Hacienda ${eur0(cand.total)}`, sub: `IVA e IRPF del trimestre · hasta el ${cand.plazo.corto}`, urg: diasHasta(cand.plazo.fecha), cls: diasHasta(cand.plazo.fecha) <= 7 ? 'hot' : '', acc: 'Ver', fn: () => { location.hash = 'hacienda'; } });
   tareas.sort((a, b) => a.urg - b.urg);
   const L = $('#pendL'); L.replaceChildren();
-  $('#pendN').textContent = tareas.length ? `${tareas.length} pendiente${tareas.length > 1 ? 's' : ''}` : '';
+  $('#pendN').textContent = '';
   if (!tareas.length) { const li = document.createElement('li'); li.className = 'empty'; li.innerHTML = '<b>Todo en orden ✨</b><span class="sub">No tienes nada pendiente en las próximas semanas.</span>'; L.append(li); }
   tareas.slice(0, 6).forEach(tk => {
     const li = document.createElement('li'); if (tk.cls) li.className = tk.cls;
@@ -2274,7 +2274,7 @@ function inicio() {
   const delMes = state.contratos.filter((c: any) => dCon(c).slice(0, 7) === mesStr).sort((a: any, b: any) => dCon(a).localeCompare(dCon(b)));
   const quedan = delMes.filter((c: any) => dFin(c) >= hoyStr).length;
   $('#agT').textContent = `Tu mes: ${mesNom}`;
-  $('#agN').textContent = delMes.length ? `${delMes.length} en total${quedan < delMes.length ? `, ${quedan ? `quedan ${quedan}` : 'todo hecho'}` : ''}` : '';
+  $('#agN').textContent = '' && delMes.length ? `${delMes.length} en total${quedan < delMes.length ? `, ${quedan ? `quedan ${quedan}` : 'todo hecho'}` : ''}` : '';
   // Si el mes está vacío, se enseña lo siguiente para que la agenda no quede en blanco.
   const lista = delMes.length ? delMes : futuros.slice(0, 4);
   if (!delMes.length) { const li = document.createElement('li'); li.className = 'empty'; li.innerHTML = `<span class="sub">No tienes nada en ${mesNom}.${lista.length ? ' Esto es lo siguiente:' : ''}</span>`; A.append(li); }
@@ -3637,7 +3637,7 @@ const fCorta2 = (f: string) => f ? new Date(f + 'T12:00:00').toLocaleDateString(
 function pintaInv() {
   const e = INV, on = !!e?.codigo;
   $('#invBox').hidden = !on; $('#invOff').hidden = on || !invListo;
-  const chip = $('#invChip'); chip.hidden = !on;
+  const chip = $('#invChip'); chip.hidden = true; // La invitación vive en Perfil, sin ruido en la cabecera.
   if (!on) { $('#invCard').hidden = $('#invRef').hidden = true; return; }
   const E = e!, n = E.meses;
   // Cabecera: siempre a mano, con tus meses si ya tienes.
@@ -3648,7 +3648,7 @@ function pintaInv() {
   const esperaContrato = !!E.invitadoPor && !E.yaContrato && !state.contratos.length;
   $('#invRef').hidden = !esperaContrato;
   if (esperaContrato) $('#invRefT').textContent = `${E.invitadoPor} te ha invitado`;
-  $('#invCard').hidden = esperaContrato || !state.contratos.length || n >= E.tope;
+  $('#invCard').hidden = true;
   $('#invCardT').textContent = n ? `Llevas ${n} ${n === 1 ? 'mes gratis' : 'meses gratis'}. Invita y suma más` : 'Invita a un compañero y ganáis un mes gratis';
   // Perfil
   $('#invMeses').textContent = String(n);
