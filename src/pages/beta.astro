@@ -1,4 +1,5 @@
 ---
+import Seo from '../components/Seo.astro';
 import Analitica from '../components/Analitica.astro';
 // Landing de inscripción a la beta «Artistas fundadores».
 // Las opciones deben coincidir con api/beta.js.
@@ -17,14 +18,7 @@ const fechas = [
 <Analitica />
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="robots" content="noindex, nofollow" />
-<title>Beta de Tu carrera: 10 plazas de artista fundador</title>
-<meta name="description" content="Apúntate a la beta de Tu carrera hasta el 20 de diciembre. 10 plazas de fundador; el resto, primer mes gratis cuando entre." />
-<meta property="og:title" content="Beta de Tu carrera: 10 plazas de fundador" />
-<meta property="og:description" content="Contratos, viajes, gastos y Hacienda para artistas. Apúntate hasta el 20 de diciembre." />
-<meta property="og:type" content="website" />
-<meta property="og:image" content="/icon-512.png" />
-<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<Seo titulo="Beta de Tu Carrera: la app para artistas, 10 plazas de fundador" descripcion="Apúntate gratis a la beta de Tu Carrera, la app para gestionar contratos, facturas, viajes y Hacienda si eres músico, cantante o artista autónomo. Inscripción hasta el 20 de diciembre." ruta="/beta" />
 <meta name="theme-color" content="#ffffff" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

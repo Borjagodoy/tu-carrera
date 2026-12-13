@@ -1,7 +1,8 @@
 ---
 import Analitica from '../components/Analitica.astro';
-// Landing comercial de «Tu carrera». Borrador para revisión: noindex hasta que Borja decida publicarla.
-// La app vive en /app. Quitar el noindex cuando Borja confirme los precios.
+import Calculadora from '../components/Calculadora.astro';
+import Seo from '../components/Seo.astro';
+// Landing comercial de «Tu Carrera». Indexada desde el 13 dic 2026 (SEO). La app vive en /app.
 const APP_URL = '/app/';
 const BETA_URL = '/beta';
 const plans = [
@@ -36,6 +37,20 @@ const faqs = [
   ['¿Funciona en el móvil?', 'Sí. Se instala como una app desde el navegador y está pensada para usarla entre ensayo y ensayo.'],
   ['¿Sirve fuera de España?', 'La agenda, los contratos, los viajes y los gastos sirven en cualquier país. Los modelos de Hacienda (303, 130 y 111) son de España.'],
 ];
+const TITULO = 'Tu Carrera: app para gestionar tu carrera de artista, facturas y Hacienda';
+const DESC = 'La app para músicos, cantantes y artistas autónomos: contratos, facturas con IVA y retención, viajes, gastos y modelos de Hacienda (303, 130, 111). Calculadora de caché gratis. Tus datos en tu Google Drive.';
+const SITIO = 'https://tucarrera.app';
+const DATOS = [
+  { '@context': 'https://schema.org', '@type': 'Organization', name: 'Tu Carrera', url: SITIO, logo: SITIO + '/icon-512.png', sameAs: ['https://www.instagram.com/tucarrera.app/'] },
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Tu Carrera', url: SITIO, inLanguage: 'es-ES' },
+  {
+    '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Tu Carrera', url: SITIO,
+    applicationCategory: 'BusinessApplication', operatingSystem: 'Web, Android, iOS (navegador)', inLanguage: 'es-ES',
+    description: DESC, offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR', description: 'Plan gratis' },
+    audience: { '@type': 'Audience', audienceType: 'Músicos, cantantes y artistas autónomos' },
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+];
 ---
 <!doctype html>
 <html lang="es">
@@ -43,14 +58,7 @@ const faqs = [
 <Analitica />
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="robots" content="noindex, nofollow" />
-<title>Tu carrera: contratos, viajes y Hacienda para músicos autónomos</title>
-<meta name="description" content="Contratos, viajes, gastos y Hacienda para músicos y cantantes autónomos. Empieza gratis; tus datos se quedan en tu Google Drive." />
-<meta property="og:title" content="Tu carrera" />
-<meta property="og:description" content="Contratos, viajes, gastos y Hacienda para músicos y cantantes autónomos. Empieza gratis." />
-<meta property="og:type" content="website" />
-<meta property="og:image" content="/icon-512.png" />
-<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<Seo titulo={TITULO} descripcion={DESC} ruta="/" datos={DATOS} />
 <meta name="theme-color" content="#ffffff" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -93,49 +101,6 @@ header .btn{min-height:40px;padding:0 16px;font-size:15px}
 .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
 .fine{font-size:14px;color:var(--soft);margin-top:14px}
 @media (max-width:900px){.hero .wrap{grid-template-columns:1fr;gap:44px}}
-
-/* calculadora en vivo */
-.calc{background:var(--sf);border-radius:24px;padding:26px}
-.calc h2{font-size:22px;letter-spacing:-.015em;max-width:none}
-.bn{display:inline-flex;border:1.5px solid var(--ink);border-radius:var(--r);padding:3px;margin-top:14px}
-.bn button{font:500 15px Onest,sans-serif;border:0;background:transparent;color:var(--ink);min-height:38px;padding:0 16px;border-radius:9px;cursor:pointer}
-.bn button[aria-pressed="true"]{background:var(--ink);color:#fff}
-.bnq{font-size:15px;color:var(--soft);margin-top:14px}
-.big{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:0 16px;margin-top:14px}
-.big:focus-within{border-color:var(--ink)}
-.big input{all:unset;width:100%;min-width:0;height:60px;font:700 30px Onest,sans-serif;letter-spacing:-.02em}
-.big span{font-size:22px;color:var(--soft)}
-.qs{margin-top:16px;display:grid;gap:2px}
-.q{display:flex;align-items:center;gap:12px;min-height:46px;font-size:15.5px}
-.q label{display:flex;align-items:center;gap:12px;flex:1;cursor:pointer}
-.sw{appearance:none;flex:none;width:40px;height:24px;border-radius:999px;background:#cfd3cc;position:relative;cursor:pointer;margin:0;transition:background .15s}
-.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s}
-.sw:checked{background:var(--ink)}
-.sw:checked::after{transform:translateX(16px)}
-.mini{display:flex;align-items:center;gap:4px;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:0 12px;height:34px}
-.mini:focus-within{border-color:var(--ink)}
-.mini input{all:unset;width:var(--w,30px);text-align:right;font:500 15px Onest,sans-serif}
-.mini span{color:var(--soft);font-size:14px}
-.q:has(.sw:not(:checked)) .mini{visibility:hidden}
-.out{margin-top:18px;background:#fff;border-radius:18px;padding:20px}
-.out .k{font-size:15px;color:var(--soft)}
-.out .neto{display:block;font-size:clamp(40px,6vw,52px);font-weight:700;letter-spacing:-.035em;color:var(--ok);line-height:1.05;font-variant-numeric:tabular-nums}
-.stack{display:flex;height:14px;border-radius:999px;overflow:hidden;margin:16px 0 12px;background:var(--sf)}
-.stack i{display:block;height:100%;transition:width .25s}
-.c-net{background:var(--ok)}.c-irpf{background:var(--mark)}.c-ag{background:#8a9099}.c-gas{background:#c9ccc5}
-.leg{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14.5px}
-.leg li{display:flex;align-items:center;gap:8px}
-.leg li[hidden]{display:none}
-.leg b{margin-left:auto;font-weight:500;font-variant-numeric:tabular-nums}
-.dot{width:10px;height:10px;border-radius:50%;flex:none}
-.when{margin:16px 0 0;padding:14px 0 0;border-top:1px solid var(--line);display:grid;gap:8px;font-size:14.5px;list-style:none}
-.when li{display:flex;justify-content:space-between;gap:12px}
-.when li[hidden]{display:none}
-.when span{color:var(--soft)}
-.when b{font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
-.calc .note{font-size:13px;color:var(--soft);margin-top:12px}
-@media (prefers-reduced-motion:reduce){.stack i,.sw,.sw::after{transition:none}}
-
 
 /* lo que vas a notar */
 .wow{padding-top:0}
@@ -223,6 +188,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   <div class="wrap">
     <a class="logo" href="#inicio">tu carrera<span aria-hidden="true"></span></a>
     <nav aria-label="Principal">
+      <a href="/calculadora">Calculadora de caché</a>
       <a href="#precios">Precios</a>
       <a href="/leyes">Leyes para artistas</a>
       <a class="btn sec" id="entrar" href={APP_URL}>Entrar</a>
@@ -235,52 +201,15 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
     <div class="wrap">
       <div>
         <h1>Tú pon la voz. Las cuentas, aquí.</h1>
-        <p class="lead">Haz una foto al contrato y sabrás cuánto te queda, sin hacer una sola cuenta.</p>
+        <p class="lead">La app para gestionar tu carrera de artista. Haz una foto al contrato y sabrás cuánto te queda, sin hacer una sola cuenta.</p>
         <div class="ctas">
           <a class="btn pri" href={BETA_URL}>Empieza gratis con Google</a>
         </div>
         <p class="fine">Sin tarjeta. Tus datos se quedan en tu Google Drive.</p>
       </div>
 
-      <form class="calc" aria-labelledby="t-calc" onsubmit="return false">
-        <h2 id="t-calc">¿Cuánto te queda de un contrato?</h2>
-        <p class="bnq" id="t-bn">La cifra que te han dado es…</p>
-        <div class="bn" role="group" aria-labelledby="t-bn">
-          <button type="button" data-bn="bruto" aria-pressed="true">Bruto</button>
-          <button type="button" data-bn="neto" aria-pressed="false">Neto</button>
-        </div>
-        <p style="color:var(--soft);font-size:15px;margin-top:8px" id="bn-ayuda">Bruto: el caché que pactas, con los impuestos incluidos. La calculadora hace las cuentas.</p>
-        <label class="big"><span class="sr" style="position:absolute;left:-9999px" id="bn-sr">Caché bruto en euros</span><input id="cache" inputmode="decimal" value="2000" /><span>€</span></label>
-        <details class="aj"><summary>Ajustar IVA, retención, agencia y gastos</summary>
-        <div class="qs">
-          <div class="q"><label><input type="checkbox" role="switch" class="sw" id="k-iva" checked />Facturo con IVA</label><span class="mini"><input id="v-iva" inputmode="decimal" value="10" aria-label="IVA en %" /><span>%</span></span></div>
-          <div class="q"><label><input type="checkbox" role="switch" class="sw" id="k-ret" checked />Me retienen IRPF</label><span class="mini"><input id="v-ret" inputmode="decimal" value="15" aria-label="Retención en %" /><span>%</span></span></div>
-          <div class="q"><label><input type="checkbox" role="switch" class="sw" id="k-ag" checked />Voy con agencia</label><span class="mini"><input id="v-ag" inputmode="decimal" value="15" aria-label="Comisión de agencia en %" /><span>%</span></span></div>
-          <div class="q"><label><input type="checkbox" role="switch" class="sw" id="k-gas" />Tengo gastos de viaje</label><span class="mini" style="--w:44px"><input id="v-gas" inputmode="decimal" value="300" aria-label="Gastos en euros" /><span>€</span></span></div>
-          <div class="q"><label><input type="checkbox" role="switch" class="sw" id="k-ren" checked />Incluir la renta del año</label><span class="mini" style="--w:56px"><input id="v-ren" inputmode="decimal" value="30000" aria-label="Lo que ganarás en el año, en euros" /><span>€/año</span></span></div>
-        </div>
-        </details>
-        <div class="out" aria-live="polite">
-          <span class="k">Te quedan limpios</span>
-          <b class="neto" id="o-neto"></b>
-          <div class="stack" aria-hidden="true"><i class="c-net" id="b-net"></i><i class="c-irpf" id="b-irpf"></i><i class="c-ag" id="b-ag"></i><i class="c-gas" id="b-gas"></i></div>
-          <ul class="leg">
-            <li><span class="dot c-net"></span>Para ti<b id="o-net2"></b></li>
-            <li id="l-irpf"><span class="dot c-irpf"></span>IRPF para Hacienda<b id="o-irpf"></b></li>
-            <li id="l-ag"><span class="dot c-ag"></span>Agencia<b id="o-ag"></b></li>
-            <li id="l-gas"><span class="dot c-gas"></span>Gastos<b id="o-gas"></b></li>
-          </ul>
-          <details class="aj"><summary>Cuándo te llega cada parte</summary>
-          <ul class="when">
-            <li id="w-bruto" hidden><span>Tu caché bruto</span><b id="o-bruto"></b></li>
-            <li><span>Al cobrar te ingresan</span><b id="o-cobro"></b></li>
-            <li id="w-iva"><span>En el trimestre pagas de IVA</span><b id="o-iva"></b></li>
-            <li id="w-ren"><span id="l-ren">En la renta de junio pagas</span><b id="o-ren"></b></li>
-          </ul>
-          </details>
-        </div>
-        <p class="note">Estimación orientativa, sin cuota de autónomos. No es asesoría fiscal.</p>
-      </form>
+      <div><Calculadora />
+        <p class="fine"><a href="/calculadora">Calculadora de caché completa, con ejemplos</a></p></div>
     </div>
   </section>
 
@@ -405,6 +334,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 <footer>
   <div class="wrap">
     <span>© 2026 Tu carrera</span>
+    <a href="/calculadora" style="color:inherit">Calculadora de caché para artistas</a>
     <a href="/leyes" style="color:inherit">Leyes que te afectan como artista</a>
     <a href="https://www.instagram.com/tucarrera.app/" target="_blank" rel="noopener" style="color:inherit">Instagram @tucarrera.app</a>
     <span>Los cálculos fiscales son estimaciones y no son asesoría fiscal.</span>
@@ -427,63 +357,6 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   if (Date.now() > Date.parse('2026-12-20T23:59:59+01:00')) document.getElementById('betab')!.hidden = true;
   // Quien ya ha usado la app ve un acceso directo a su espacio.
   try { if (localStorage.getItem('mar-email')) { const e = document.getElementById('entrar'); if (e) e.textContent = 'Ir a mi carrera'; } } catch {}
-
-  const eur = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0, useGrouping: 'always' } as Intl.NumberFormatOptions);
-  const num = (id: string) => {
-    const v = parseFloat((document.getElementById(id) as HTMLInputElement).value.replace(/\./g, '').replace(',', '.'));
-    return Number.isFinite(v) && v > 0 ? v : 0;
-  };
-  const on = (id: string) => (document.getElementById('k-' + id) as HTMLInputElement).checked;
-  const $ = (id: string) => document.getElementById(id) as HTMLElement;
-  const set = (id: string, t: string) => { $(id).textContent = t; };
-  const pct = (id: string) => (on(id) ? Math.min(num('v-' + id), 100) / 100 : 0);
-  // Escala general del IRPF (estatal + autonómica tipo), con el mínimo personal de 5.550 €
-  // y el 5 % de gastos de difícil justificación (máximo 2.000 €) de la estimación directa simplificada.
-  const TR: [number, number][] = [[12450, .19], [20200, .24], [35200, .30], [60000, .37], [300000, .45], [Infinity, .47]];
-  const cuota = (x: number) => { let t = 0, prev = 0; for (const [lim, r] of TR) { if (x <= prev) break; t += (Math.min(x, lim) - prev) * r; prev = lim; } return t; };
-  const impuesto = (rend: number) => { const base = Math.max(0, rend - Math.min(rend * .05, 2000)); return Math.max(0, cuota(base) - cuota(5550)); };
-  const m = (v: number) => `${v < 0 ? '−' : ''}${eur.format(Math.abs(Math.round(v)))} €`;
-  function calc() {
-    // c = caché sin IVA (base). El bruto lleva el IVA dentro: bruto = base + IVA. El neto es lo que llega: base + IVA − retención.
-    const dato = num('cache'), esNeto = bn === 'neto';
-    const c = dato / Math.max(.01, esNeto ? 1 + pct('iva') - pct('ret') : 1 + pct('iva'));
-    $('w-bruto').hidden = !esNeto; set('o-bruto', m(c * (1 + pct('iva'))));
-    const iva = c * pct('iva'), ret = c * pct('ret');
-    const com = c * pct('ag'), ivaCom = com * .21;
-    const gas = on('gas') ? num('v-gas') : 0;
-    const iva303 = on('iva') ? iva - ivaCom : 0;
-    const agCoste = com + (on('iva') ? 0 : ivaCom);
-    const rend = Math.max(0, c - agCoste - gas);
-    let irpf = ret;
-    if (on('ren')) { const anual = Math.max(num('v-ren'), rend); irpf = impuesto(anual) - impuesto(anual - rend); }
-    const renta = irpf - ret;
-    const neto = c - agCoste - gas - irpf;
-    const tot = Math.max(c, 1);
-    const w = (id: string, v: number) => { $(id).style.width = `${Math.max(0, v) / tot * 100}%`; };
-    w('b-net', neto); w('b-irpf', irpf); w('b-ag', agCoste); w('b-gas', gas);
-    set('o-neto', m(neto)); set('o-net2', m(neto));
-    set('o-irpf', m(irpf)); $('l-irpf').hidden = !irpf;
-    set('o-ag', m(agCoste)); $('l-ag').hidden = !on('ag');
-    set('o-gas', m(gas)); $('l-gas').hidden = !on('gas');
-    set('o-cobro', m(c + iva - ret));
-    set('o-iva', m(iva303)); $('w-iva').hidden = !on('iva');
-    $('w-ren').hidden = !on('ren');
-    set('l-ren', renta >= 0 ? 'En la renta de junio pagas' : 'En la renta te devuelven');
-    set('o-ren', m(Math.abs(renta)));
-  }
-  let bn = 'bruto';
-  const AYUDA: Record<string, [string, string]> = {
-    bruto: ['Bruto: el caché que pactas, con los impuestos incluidos. La calculadora hace las cuentas.', 'Caché bruto en euros'],
-    neto: ['Neto: lo que te llega a la cuenta. Calculamos el bruto con el IVA y la retención de abajo.', 'Caché neto, lo que te llega a la cuenta, en euros'],
-  };
-  document.querySelectorAll<HTMLButtonElement>('.bn button').forEach((b) => b.addEventListener('click', () => {
-    bn = b.dataset.bn!;
-    document.querySelectorAll('.bn button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    set('bn-ayuda', AYUDA[bn][0]); set('bn-sr', AYUDA[bn][1]);
-    calc();
-  }));
-  document.querySelector('.calc')!.addEventListener('input', calc);
-  calc();
 
   const v = document.getElementById('demo') as HTMLVideoElement;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('autoplay'); v.pause(); v.controls = true; }

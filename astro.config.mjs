@@ -1,2 +1,2 @@
 import { defineConfig } from 'astro/config';
-export default defineConfig({ build: { inlineStylesheets: 'always' } });
+export default defineConfig({ site: 'https://tucarrera.app', build: { inlineStylesheets: 'always' } });

@@ -1,4 +1,5 @@
 ---
+import Seo from '../components/Seo.astro';
 // Página pública de la guía «Leyes que te afectan». Mismo contenido que /app#normas.
 import GuiaNormas from '../components/GuiaNormas.astro';
 import { NORMAS_REVISADO } from '../lib/normas';
@@ -8,10 +9,7 @@ import { NORMAS_REVISADO } from '../lib/normas';
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="robots" content="noindex, nofollow" />
-<title>Leyes que te afectan como artista · Tu carrera</title>
-<meta name="description" content="Las normas del BOE que tocan el dinero y los derechos de músicos y cantantes en España, explicadas en sencillo: IVA, IRPF, Seguridad Social, contratos y derechos de intérprete." />
-<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<Seo titulo="Leyes que te afectan como artista en España: IVA, IRPF y Seguridad Social" descripcion="Las normas del BOE que tocan el dinero y los derechos de músicos, cantantes y artistas en España, explicadas en sencillo: IVA del 10 %, retención del 7 %, Seguridad Social, contratos y derechos de intérprete. No es asesoría fiscal." ruta="/leyes" />
 <meta name="theme-color" content="#ffffff" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -41,9 +39,9 @@ footer a{color:inherit}
 <header><div class="wrap"><a class="logo" href="/">tu carrera<span aria-hidden="true"></span></a><a class="btn" href="/app/">Entrar</a></div></header>
 <main><div class="wrap">
   <h1>Leyes que te afectan como artista</h1>
-  <p class="intro">Las normas del BOE que tocan tu dinero y tus derechos como músico o cantante en España, contadas en sencillo y con el enlace a cada ley. Revisado el {NORMAS_REVISADO}.</p>
+  <p class="intro">Las normas del BOE que tocan tu dinero y tus derechos como músico o cantante en España, contadas en sencillo y con el enlace a cada ley. Revisado el {NORMAS_REVISADO}. ¿Quieres ver cuánto te queda de un caché? Usa la <a href="/calculadora">calculadora de caché para artistas</a>.</p>
   <GuiaNormas />
 </div></main>
-<footer><div class="wrap"><a href="/">Tu carrera</a> · Organiza tus contratos, viajes y Hacienda. Esta guía no es asesoría fiscal ni laboral.</div></footer>
+<footer><div class="wrap"><a href="/">Tu Carrera</a> · <a href="/calculadora">Calculadora de caché</a> · Organiza tus contratos, viajes y Hacienda. Esta guía no es asesoría fiscal ni laboral.</div></footer>
 </body>
 </html>

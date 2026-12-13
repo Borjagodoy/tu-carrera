@@ -1,0 +1,174 @@
+---
+// Calculadora pública de caché neto para artistas. Página pensada para buscadores:
+// calculadora arriba, explicación en sencillo y preguntas frecuentes con datos estructurados.
+import Analitica from '../components/Analitica.astro';
+import Calculadora from '../components/Calculadora.astro';
+import Seo from '../components/Seo.astro';
+const titulo = 'Calculadora de caché para artistas: IVA, IRPF y lo que te queda';
+const descripcion = 'Calcula gratis cuánto te queda limpio de un concierto o contrato artístico: IVA del 10 %, retención del 15 % o 7 %, agencia, gastos y renta. Del bruto al neto y del neto al bruto.';
+const faqs: [string, string][] = [
+  ['¿Cómo calculo lo que me queda de un caché?', 'Al caché sin IVA le restas la comisión de la agencia, los gastos del viaje y el IRPF que te toca pagar. La retención que te quitan en la factura es un adelanto de ese IRPF: en la renta pagas la diferencia o te devuelven. El IVA no es tuyo: lo cobras y lo pagas a Hacienda cada trimestre.'],
+  ['¿Qué IVA lleva la factura de un músico o un cantante?', 'Un 10 % si eres persona física y actúas para quien organiza el concierto o la obra (teatro, festival, ayuntamiento, asociación). Un 21 % si facturas con una sociedad o a alguien que solo hace de intermediario, como una agencia.'],
+  ['¿Me retienen el 15 % o el 7 %?', 'Lo normal es un 15 %. Puedes pedir un 7 % el año en que te das de alta y los dos siguientes, o si el año anterior ganaste menos de 15.000 € con tu trabajo artístico y eso fue más del 75 % de tus ingresos de trabajo. Tienes que comunicarlo por escrito a quien te paga.'],
+  ['¿Qué diferencia hay entre caché bruto y neto?', 'El bruto es lo que pactas, con los impuestos incluidos. El neto es lo que te llega a la cuenta: el caché sin IVA, más el IVA, menos la retención. Si te dan la cifra en neto, la calculadora saca el bruto.'],
+  ['¿Cuánto me queda de un caché de 2.000 €?', 'Con IVA del 10 % incluido y retención del 15 %, el caché sin IVA es 1.818 €. Te ingresan 1.727 €, de los que 182 € son IVA para Hacienda. Antes de la renta y sin agencia ni gastos te quedan unos 1.545 €.'],
+  ['¿La comisión de la agencia lleva IVA?', 'Sí, la agencia te factura su comisión con un 21 % de IVA. Si tú facturas con IVA, ese IVA lo recuperas en el modelo 303; si no, es un coste más.'],
+  ['¿Incluye la cuota de autónomos?', 'No. La calculadora muestra lo que te queda de un contrato. La cuota mensual de autónomos la pagas aparte, tengas contratos o no.'],
+];
+const SITIO = 'https://tucarrera.app';
+const datos = [
+  {
+    '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Calculadora de caché para artistas',
+    url: SITIO + '/calculadora', applicationCategory: 'FinanceApplication', operatingSystem: 'Cualquiera (navegador)', inLanguage: 'es-ES',
+    description: descripcion, isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+    publisher: { '@type': 'Organization', name: 'Tu Carrera', url: SITIO },
+  },
+  {
+    '@context': 'https://schema.org', '@type': 'FAQPage',
+    mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+  },
+  {
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Tu Carrera', item: SITIO + '/' },
+      { '@type': 'ListItem', position: 2, name: 'Calculadora de caché', item: SITIO + '/calculadora' },
+    ],
+  },
+];
+---
+<!doctype html>
+<html lang="es">
+<head>
+<Analitica />
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<Seo titulo={titulo} descripcion={descripcion} ruta="/calculadora" imagen="/og-calculadora.png" datos={datos} />
+<meta name="theme-color" content="#ffffff" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&display=swap" rel="stylesheet" />
+<style is:global>
+:root{color-scheme:light;--bg:#fff;--sf:#f3f4f1;--ink:#1f2328;--soft:#5b6168;--line:#e3e5e0;--mark:#ffe45c;--ok:#1e7a4c;--r:12px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 Onest,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-weight:700;line-height:1.1;letter-spacing:-.025em;margin:0;text-wrap:balance}
+p{margin:0}
+a{color:inherit}
+:focus-visible{outline:3px solid #2f6fdb;outline-offset:3px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:var(--r);font:500 16px Onest,sans-serif;text-decoration:none;border:1.5px solid var(--ink);cursor:pointer}
+.btn.pri{background:var(--ink);color:#fff}
+.btn.sec{background:#fff;color:var(--ink)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:72px}
+.logo{font-weight:700;font-size:20px;letter-spacing:-.02em;text-decoration:none}
+.logo span{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--mark);margin-left:3px;box-shadow:inset 0 0 0 1.5px var(--ink)}
+header nav{display:flex;align-items:center;gap:22px;font-size:15px}
+header nav a:not(.btn){text-decoration:none;color:var(--soft)}
+header .btn{min-height:40px;padding:0 16px;font-size:15px}
+@media (max-width:720px){header nav a:not(.btn){display:none}}
+.top{display:grid;grid-template-columns:.95fr 1.05fr;gap:52px;align-items:start;padding:36px 0 72px}
+.top h1{font-size:clamp(34px,5.2vw,56px);max-width:15ch}
+.top h1 mark{background:var(--mark);color:inherit;padding:0 .08em}
+.lead{font-size:clamp(17px,2vw,19px);color:var(--soft);max-width:44ch;margin-top:18px}
+.top .pts{margin:22px 0 0;padding:0;list-style:none;display:grid;gap:8px;color:var(--soft);font-size:16px}
+.top .pts li::before{content:"✓";color:var(--ok);font-weight:700;margin-right:8px}
+@media (max-width:900px){.top{grid-template-columns:1fr;gap:28px;padding-top:16px}.top .pts{display:none}}
+article.txt{max-width:720px;padding:0 0 64px}
+article.txt h2{font-size:clamp(26px,3.4vw,34px);margin:48px 0 12px}
+article.txt h3{font-size:20px;margin:28px 0 8px}
+article.txt p{margin:0 0 12px}
+article.txt p+p{margin-top:0}
+.ej{background:var(--sf);border-radius:18px;padding:20px 22px;margin:16px 0}
+.ej table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.ej td{padding:6px 0;border-bottom:1px solid var(--line)}
+.ej td:last-child{text-align:right;font-weight:500;white-space:nowrap}
+.ej tr:last-child td{border:0;font-weight:700}
+.faq details{border-bottom:1px solid var(--line);padding:16px 0}
+.faq summary{cursor:pointer;font-weight:500;font-size:18px}
+.faq details p{color:var(--soft);margin-top:10px}
+.cta{background:var(--ink);color:#fff;border-radius:24px;padding:36px 28px;margin:56px 0 0}
+.cta h2{margin:0 0 10px!important;color:#fff}
+.cta p{color:#c9ccc5}
+.cta .btn{background:var(--mark);color:var(--ink);border-color:var(--mark);margin-top:20px}
+footer{border-top:1px solid var(--line);padding:28px 0;font-size:14px;color:var(--soft)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="logo" href="/">tu carrera<span aria-hidden="true"></span></a>
+    <nav aria-label="Principal">
+      <a href="/leyes">Leyes para artistas</a>
+      <a class="btn sec" href="/beta">Prueba la app</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="top" aria-label="Calculadora">
+    <div>
+      <h1>Calculadora de caché: cuánto te queda <mark>limpio</mark> de un contrato</h1>
+      <p class="lead">Pon el caché que te ofrecen y mira al momento lo que es para ti, lo que va a Hacienda y cuándo lo pagas. Para músicos, cantantes, actores y bailarines autónomos en España.</p>
+      <ul class="pts">
+        <li>IVA del 10 % o del 21 %</li>
+        <li>Retención de IRPF del 15 % o del 7 %</li>
+        <li>Comisión de agencia y gastos de viaje</li>
+        <li>Del bruto al neto y del neto al bruto</li>
+      </ul>
+    </div>
+    <Calculadora titulo="Calcula tu caché" />
+  </section>
+
+  <article class="txt">
+    <h2>Cómo se calcula lo que te queda de un caché</h2>
+    <p>De lo que pactas con quien te contrata no todo es tuyo. Una parte es IVA, que cobras y pagas a Hacienda cada trimestre. Otra es la retención de IRPF, que quien te paga ingresa por ti como adelanto de tu renta. Y si vas con agencia, su comisión.</p>
+    <p>Ejemplo con un caché bruto de 2.000 € (IVA del 10 % incluido) y retención del 15 %, sin agencia ni gastos:</p>
+    <div class="ej">
+      <table>
+        <tbody>
+          <tr><td>Caché sin IVA (2.000 ÷ 1,10)</td><td>1.818 €</td></tr>
+          <tr><td>IVA del 10 %, para Hacienda en el trimestre</td><td>182 €</td></tr>
+          <tr><td>Retención del 15 %, adelanto de tu renta</td><td>−273 €</td></tr>
+          <tr><td>Te ingresan en la cuenta</td><td>1.727 €</td></tr>
+          <tr><td>Te queda, antes de la renta</td><td>1.545 €</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>La calculadora además estima cuánto IRPF te toca de verdad según lo que ganes en el año. Si ganas poco, en la renta te devuelven parte de la retención; si ganas mucho, pagas algo más en junio.</p>
+
+    <h2>Caché bruto y caché neto</h2>
+    <p><strong>Bruto</strong> es lo que pactas, con los impuestos incluidos. <strong>Neto</strong> es lo que te llega a la cuenta: el caché sin IVA, más el IVA, menos la retención. Si te dicen «son 1.500 € netos», elige <em>Neto</em> en la calculadora y verás el bruto que tienes que poner en la factura: unos 1.737 € con IVA del 10 % y retención del 15 %.</p>
+
+    <h2>¿Qué IVA lleva la factura de un artista?</h2>
+    <p>Un <strong>10 %</strong> si eres persona física y actúas para quien organiza el concierto o la obra: un teatro, un festival, un ayuntamiento o una asociación. Un <strong>21 %</strong> si facturas con una sociedad o a alguien que solo hace de intermediario. La comisión que te cobra una agencia también lleva un 21 %.</p>
+
+    <h2>¿Retención del 15 % o del 7 %?</h2>
+    <p>En cada factura a una empresa o institución se retiene un <strong>15 %</strong>. Puedes pedir un <strong>7 %</strong> el año en que te das de alta y los dos siguientes, o si el año anterior ingresaste menos de 15.000 € por trabajos artísticos y eso fue más del 75 % de tus ingresos de trabajo. Díselo por escrito a quien te paga. Si cobras con nómina, la retención la marca la empresa.</p>
+    <p>Lo explicamos con las normas del BOE en <a href="/leyes">Leyes que te afectan como artista</a>.</p>
+
+    <h2>Preguntas frecuentes</h2>
+    <div class="faq">
+      {faqs.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
+    </div>
+
+    <div class="cta">
+      <h2>Que la app haga estas cuentas por ti</h2>
+      <p>Haz una foto al contrato y Tu Carrera apunta el caché, te prepara la factura con el IVA y la retención y te avisa de lo que pagas cada trimestre. Tus datos se quedan en tu Google Drive.</p>
+      <a class="btn" href="/beta">Apúntate a la beta</a>
+    </div>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Tu Carrera</span>
+    <a href="/">Inicio</a>
+    <a href="/leyes">Leyes que te afectan como artista</a>
+    <a href="https://www.instagram.com/tucarrera.app/" target="_blank" rel="noopener">Instagram @tucarrera.app</a>
+    <span>Estimación orientativa, sin cuota de autónomos. No es asesoría fiscal.</span>
+  </div>
+</footer>
+</body>
+</html>
