@@ -1466,6 +1466,9 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
       </details>
     </div>
     <div class="fields" style="margin-top:14px">
+      <label>IVA<select name="ivaPct"><option value="10">10 % (teatros y promotores)</option><option value="21">21 %</option><option value="0">Sin IVA (extranjero o exento)</option></select></label>
+      <label>Retención de IRPF<select name="retencionPct"><option value="15">15 %</option><option value="7">7 % (primeros años)</option><option value="0">Sin retención (extranjero)</option></select></label>
+      <p class="sub full" id="fPct" style="margin:0">Vienen del contrato. Si los cambias, también se cambian en el contrato.</p>
       <label>Número de factura<input name="num" required /></label>
       <label>Nota al pie (opcional)<input name="nota" placeholder="Ej.: texto legal que te pida tu gestoría" /></label>
     </div>
@@ -3096,16 +3099,23 @@ function abrirFactura(c: any) {
   ['cliente', 'clienteNif', 'clienteDir', 'clienteEmail'].forEach(k => (FF.elements[k].value = c[k] || ''));
   FF.dataset.cli = normC(c.cliente); rellenaFacCli(false);
   FF.elements.num.value = c.facNum || siguienteNumero(state.contratos, String(c.fecha).slice(0, 4));
-  const k = calc(c, a);
-  $('#fSub').textContent = `${c.titulo}, ${eur(k.base)} + IVA ${c.ivaPct} %${+c.retencionPct ? ` − retención ${c.retencionPct} %` : ''} = ${eur(k.ingreso)}`;
+  // IVA e IRPF vienen del contrato, pero se pueden cambiar aquí.
+  (['ivaPct', 'retencionPct'] as const).forEach(n => { const sel = FF.elements[n] as HTMLSelectElement, v = String(+c[n] || 0); sel.querySelectorAll('option[data-x]').forEach(o => o.remove()); if (![...sel.options].some(o => o.value === v)) { const o = new Option(`${v} %`, v); o.dataset.x = '1'; sel.add(o); } sel.value = v; });
+  pintaSubF();
   $('#dlgF').showModal();
 }
+function pintaSubF() {
+  if (!facC) return;
+  const iva = FF.elements.ivaPct.value, ret = FF.elements.retencionPct.value, k = calc({ ...facC, ivaPct: iva, retencionPct: ret }, state.ajustes);
+  $('#fSub').textContent = `${facC.titulo}, ${eur(k.base)} + IVA ${iva} %${+ret ? ` − retención ${ret} %` : ''} = ${eur(k.ingreso)}`;
+}
+FF.elements.ivaPct.addEventListener('change', pintaSubF); FF.elements.retencionPct.addEventListener('change', pintaSubF);
 $('#fCancel').onclick = () => $('#dlgF').close();
 FF.addEventListener('submit', async (e: Event) => {
   e.preventDefault(); if (!FF.reportValidity()) return;
   const d: any = Object.fromEntries(new FormData(FF) as any);
   const emisor = { fNombre: d.fNombre, fNif: d.fNif, fDir: d.fDir, fEmail: d.fEmail, fIban: d.fIban, fLogo: state.ajustes.fLogo || '', fColor: state.ajustes.fColor || '' };
-  const c = { ...facC, cliente: d.cliente, clienteNif: d.clienteNif, clienteDir: d.clienteDir, clienteEmail: d.clienteEmail };
+  const c = { ...facC, cliente: d.cliente, clienteNif: d.clienteNif, clienteDir: d.clienteDir, clienteEmail: d.clienteEmail, ivaPct: d.ivaPct, retencionPct: d.retencionPct };
   const btn = $('#fGo'); btn.disabled = true; btn.textContent = 'Creando…';
   try {
     if (d.guardaCli) { const k0 = buscaCliente(d.cliente); await guardaCliente({ ...(k0 && !k0.auto ? k0 : { tel: k0?.tel || '', contacto: '', notas: '' }), id: k0 && !k0.auto ? k0.id : '', nombre: String(d.cliente).trim(), nif: d.clienteNif, dir: d.clienteDir, email: d.clienteEmail }); }
