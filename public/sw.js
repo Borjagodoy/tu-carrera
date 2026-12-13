@@ -1,5 +1,5 @@
 // Guarda la web para que abra sin conexión. Los datos siempre se piden a Google en vivo.
-const C = 'tu-carrera-v2';
+const C = 'tu-carrera-v3';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(['/app/', '/favicon.svg', '/manifest.webmanifest']))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
