@@ -440,10 +440,10 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   const impuesto = (rend: number) => { const base = Math.max(0, rend - Math.min(rend * .05, 2000)); return Math.max(0, cuota(base) - cuota(5550)); };
   const m = (v: number) => `${v < 0 ? '−' : ''}${eur.format(Math.abs(Math.round(v)))} €`;
   function calc() {
-    // Si te dan el neto (lo que te llega a la cuenta), sacamos el bruto: neto = bruto + IVA − retención.
+    // c = caché sin IVA (base). El bruto lleva el IVA dentro: bruto = base + IVA. El neto es lo que llega: base + IVA − retención.
     const dato = num('cache'), esNeto = bn === 'neto';
-    const c = esNeto ? dato / Math.max(.01, 1 + pct('iva') - pct('ret')) : dato;
-    $('w-bruto').hidden = !esNeto; set('o-bruto', m(c));
+    const c = dato / Math.max(.01, esNeto ? 1 + pct('iva') - pct('ret') : 1 + pct('iva'));
+    $('w-bruto').hidden = !esNeto; set('o-bruto', m(c * (1 + pct('iva'))));
     const iva = c * pct('iva'), ret = c * pct('ret');
     const com = c * pct('ag'), ivaCom = com * .21;
     const gas = on('gas') ? num('v-gas') : 0;
