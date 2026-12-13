@@ -806,6 +806,11 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
  .pbtn #uNom{display:none}
  .pbtn img,.pbtn .ic{width:36px;height:36px}
 }
+.betabar{background:#FFE45C;color:var(--ink);font-size:14px;line-height:1.4;padding:9px max(5vw,16px)}
+.betabar div{max-width:1100px;margin:0 auto;display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.betabar p{margin:0}.betabar b{font-weight:700}
+.betabar a{color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+.betabar button{background:none;border:0;color:var(--ink);font-size:20px;line-height:1;padding:0 4px;min-height:0;cursor:pointer;flex:none}
 </style>
 </head>
 <body data-client={CLIENT}>
@@ -821,6 +826,8 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
 </div>
 
 <div id="app">
+<aside class="betabar" id="betabar" aria-label="Versión beta"><div><p><b>Versión beta.</b> Seguimos trabajando para darte la mejor experiencia y tu opinión nos ayuda mucho. Cuéntanos qué mejorarías en <a href="mailto:hola@tucarrera.app?subject=Opini%C3%B3n%20sobre%20la%20beta">hola@tucarrera.app</a></p><button type="button" id="betaX" aria-label="Ocultar aviso">×</button></div></aside>
+<script is:inline>(function(){var b=document.getElementById('betabar');try{if(sessionStorage.getItem('tc-betax'))b.hidden=true}catch(e){}document.getElementById('betaX').onclick=function(){b.hidden=true;try{sessionStorage.setItem('tc-betax','1')}catch(e){}}})()</script>
 <header>
   <div class="top">
     <div><h1 id="saludo">Hola</h1><p id="hoyTxt"></p></div>
