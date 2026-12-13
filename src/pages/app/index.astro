@@ -721,6 +721,15 @@ dialog.m2 legend{font-size:17px}
 .mprog .hecho i{background:var(--ink)}
 .mprog [aria-current=step]{color:var(--ink)}
 .mprog [aria-current=step] i{background:var(--mark);outline:1px solid #E8D36A}
+#dlgBien[data-ultimo=si] .msig{display:none}
+#dlgBien:not([data-ultimo=si]) #bienOk{display:none}
+.dlgBien .bq{font-size:22px;line-height:1.25;font-weight:600;margin:4px 0 14px}
+.bopc{display:grid;gap:10px}
+.bopc label{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;min-height:56px}
+.bopc label:has(input:checked){border-color:var(--ink);background:var(--mark2)}
+.bopc input{margin-top:4px;accent-color:var(--ink);width:20px;height:20px;flex:none}
+.bopc b{display:block}.bopc small{color:var(--soft)}
+.bfin{margin-top:16px}
 .mpasos .paso{animation:fade .22s ease}
 .mpasos .opts summary{min-height:44px}
 /* Contrato por pasos: las cuentas al lado del dinero */
@@ -830,7 +839,7 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
   <div id="demo" class="banner" hidden>Estás viendo un ejemplo con datos inventados. Lo que cambies solo se guarda en este navegador.</div>
   <div class="view" data-view="inicio">
     <section class="panel onb" id="onb" hidden>
-      <div><h3 class="h3" style="margin:0">Primeros pasos</h3><p class="sub" style="margin:4px 0 0">Tres cosas y tendrás tu carrera en orden.</p><button type="button" class="lnk" id="onbX" style="all:unset;cursor:pointer;margin-top:10px;display:inline-block;text-decoration:underline;text-underline-offset:3px;color:var(--soft)">Ocultar</button></div>
+      <div><h3 class="h3" style="margin:0">Primeros pasos</h3><p class="sub" style="margin:4px 0 0">Cuatro cosas y tendrás tu carrera en orden.</p><button type="button" class="lnk" id="onbX" style="all:unset;cursor:pointer;margin-top:10px;display:inline-block;text-decoration:underline;text-underline-offset:3px;color:var(--soft)">Ocultar</button></div>
       <ol class="steps" id="onbSteps"></ol>
     </section>
     <section class="hero3" id="hero" aria-labelledby="heroT"></section>
@@ -1380,6 +1389,43 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
     <p class="sub" id="dOkP" style="margin:-6px 0 16px"></p>
     <div class="acts2" style="justify-content:flex-start"><button type="button" class="btn2" id="dOkVer">Ver mis meses</button><button type="button" class="btn3" onclick="this.closest('dialog').close()">Seguir</button></div>
   </div>
+</dialog>
+<dialog id="dlgBien" class="dlgBien">
+  <form class="dlg" id="formBien" method="dialog" novalidate>
+    <button type="button" class="x" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button>
+    <h2 id="bienTit">Vamos a dejar lista tu primera factura</h2>
+    <p class="sub">Tres preguntas, menos de un minuto. Solo lo que tiene que llevar una factura.</p>
+    <div class="pasos">
+      <section class="paso">
+        <h4 class="step"><span>1</span>Tu nombre</h4>
+        <p class="bq">¿Qué nombre sale en tus facturas?</p>
+        <div class="fields">
+          <label class="full">Nombre y apellidos <small class="lblsub">Como en tu DNI. Si facturas con una empresa, su nombre</small><input name="fNombre" required autocomplete="name" /></label>
+          <label class="full">DNI o NIF<input name="fNif" required autocomplete="off" autocapitalize="characters" placeholder="Ej.: 12345678Z" /></label>
+        </div>
+      </section>
+      <section class="paso">
+        <h4 class="step"><span>2</span>Dónde cobras</h4>
+        <p class="bq">¿Dónde vives y dónde te pagan?</p>
+        <div class="fields">
+          <label class="full">Dirección <small class="lblsub">Calle, número, código postal y ciudad</small><textarea name="fDir" rows="2" required autocomplete="street-address" placeholder="Ej.: C/ Mayor 3, 2.º B · 28013 Madrid"></textarea></label>
+          <label class="full">Cuenta para cobrar (IBAN) <small class="lblsub">Sale en la factura para que te paguen. Puedes ponerla luego</small><input name="fIban" autocomplete="off" inputmode="text" placeholder="ES00 0000 0000 0000 0000 0000" /></label>
+        </div>
+      </section>
+      <section class="paso">
+        <h4 class="step"><span>3</span>Tu retención</h4>
+        <p class="bq">¿Cuánto tiempo llevas como autónomo?</p>
+        <p class="sub" style="margin:-4px 0 12px">Es lo que tu cliente le paga a Hacienda por ti en cada factura.</p>
+        <div class="bopc" role="radiogroup">
+          <label><input type="radio" name="bRet" value="7" /><span><b>Empecé hace menos de 3 años</b><small>Te retienen el 7 %</small></span></label>
+          <label><input type="radio" name="bRet" value="15" checked /><span><b>Más de 3 años</b><small>Te retienen el 15 %, lo normal</small></span></label>
+          <label><input type="radio" name="bRet" value="15" /><span><b>No lo sé</b><small>Ponemos el 15 % y lo cambias cuando quieras</small></span></label>
+        </div>
+        <p class="sub bfin">Después apuntamos tu primer contrato. Lo puedes cambiar todo en Perfil. No es asesoría fiscal: si dudas, pregunta a tu gestoría.</p>
+      </section>
+    </div>
+    <div class="foot"><button type="button" class="ghost" id="bienLuego">Ahora no</button><span style="flex:1"></span><button type="submit" class="btn2" id="bienOk">Guardar y seguir</button></div>
+  </form>
 </dialog>
 <dialog data-m="centro" id="dlgM">
   <form class="dlg" id="formM" method="dialog">
@@ -2948,6 +2994,7 @@ FM.addEventListener('submit', async (e: Event) => {
 /* ---------- primeros pasos ---------- */
 function onboarding() {
   const pasos: [string, boolean, () => void][] = [
+    ['Pon tus datos para facturar', !faltanDatosFactura(), () => abreBienvenida()],
     ['Añade tu primer contrato', state.contratos.length > 0, () => abrir()],
     ['Fija tus objetivos del año', !!(+state.ajustes.metaConciertos || +state.ajustes.metaIngresos || +state.ajustes.metaDebuts), () => { location.hash = 'carrera'; $('#metasBtn').click(); }],
     ['Apunta un gasto con su factura', (state.gastos || []).length > 0, () => { location.hash = 'gastos'; abrirGasto(); }],
@@ -2959,6 +3006,52 @@ function onboarding() {
   const L = $('#onbSteps'); L.replaceChildren();
   pasos.forEach(([t, ok, fn]) => { const li = document.createElement('li'); const b = document.createElement('button'); b.type = 'button'; if (ok) b.className = 'ok'; const ck = document.createElement('span'); ck.className = 'ck'; ck.textContent = ok ? '✓' : ''; const tx = document.createElement('span'); tx.textContent = t; b.append(ck, tx); b.onclick = fn; li.append(b); L.append(li); });
 }
+
+
+/* ---------- bienvenida: lo justo para facturar ---------- */
+const FB = $('#formBien') as HTMLFormElement;
+const LETRAS = 'TRWAGMYFPDXBNJZSQVHLCKE';
+/** Devuelve un aviso si el DNI/NIE tiene mal la letra. Otros formatos (empresa, extranjero) se aceptan. */
+function avisoNif(v: string) {
+  const n = v.toUpperCase().replace(/[\s.-]/g, '');
+  if (n.length < 5) return 'Escribe tu DNI o NIF completo';
+  const m = n.match(/^([XYZ]?)(\d{7,8})([A-Z])$/);
+  if (m) { const num = +(('XYZ'.indexOf(m[1]) >= 0 && m[1] ? 'XYZ'.indexOf(m[1]) : '') + m[2]); if (LETRAS[num % 23] !== m[3]) return 'La letra no coincide con el número. Revísalo'; }
+  return '';
+}
+FB.elements.fNif.addEventListener('input', () => FB.elements.fNif.setCustomValidity(''));
+FB.elements.fNif.addEventListener('blur', () => { const el = FB.elements.fNif; el.value = el.value.toUpperCase().replace(/\s/g, ''); el.setCustomValidity(el.value ? avisoNif(el.value) : ''); });
+function faltanDatosFactura() { const a = state.ajustes || {}; return !(a.fNombre && a.fNif && a.fDir); }
+function necesitaBienvenida() {
+  let visto = ''; try { visto = localStorage.getItem('tc-bien') || ''; } catch {}
+  return !visto && faltanDatosFactura() && !state.contratos.length;
+}
+function abreBienvenida() {
+  const a = state.ajustes || {};
+  FB.reset();
+  FB.elements.fNombre.value = a.fNombre || a.pNombre || ''; FB.elements.fNif.value = a.fNif || ''; FB.elements.fDir.value = a.fDir || ''; FB.elements.fIban.value = a.fIban || '';
+  const r = String(+a.retencionPct === 7 ? 7 : 15); (FB.querySelector(`input[name=bRet][value="${r}"]`) as HTMLInputElement).checked = true;
+  $('#bienTit').textContent = nombre ? `Hola, ${nombre}. Dejemos lista tu primera factura` : 'Vamos a dejar lista tu primera factura';
+  ($('#dlgBien') as HTMLDialogElement).showModal();
+}
+$('#dlgBien').addEventListener('close', () => { try { if (!localStorage.getItem('tc-bien')) localStorage.setItem('tc-bien', 'luego'); } catch {} onboarding(); });
+$('#bienLuego').onclick = () => { try { localStorage.setItem('tc-bien', 'luego'); } catch {} ($('#dlgBien') as HTMLDialogElement).close(); onboarding(); };
+FB.addEventListener('submit', async (e: Event) => {
+  e.preventDefault();
+  const nif = FB.elements.fNif; nif.value = nif.value.toUpperCase().replace(/\s/g, ''); nif.setCustomValidity(avisoNif(nif.value));
+  if (!FB.reportValidity()) return;
+  const iban = String(FB.elements.fIban.value || '').toUpperCase().replace(/\s/g, '').replace(/(.{4})/g, '$1 ').trim();
+  const d = { fNombre: FB.elements.fNombre.value.trim(), fNif: nif.value, fDir: FB.elements.fDir.value.trim(), fIban: iban, retencionPct: +((FB.querySelector('input[name=bRet]:checked') as HTMLInputElement)?.value || 15) };
+  const b = $('#bienOk') as HTMLButtonElement; b.disabled = true;
+  try {
+    if (DEMO) { state.ajustes = { ...state.ajustes, ...d }; demoSave(); render(); } else setData(await api('saveSettings', { ajustes: { ...state.ajustes, ...d } }));
+    try { localStorage.setItem('tc-bien', '1'); } catch {}
+    ($('#dlgBien') as HTMLDialogElement).close();
+    toast('Listo: tus facturas ya salen con tus datos');
+    setTimeout(() => abrir(), 250);
+  } catch (err: any) { toast('No se pudo guardar: ' + err.message); }
+  finally { b.disabled = false; }
+});
 
 /* ---------- clientes ---------- */
 const normC = (s: any) => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
@@ -3876,6 +3969,7 @@ async function cargar() {
     prep.hidden = true; if (!previos) await ponPerfil();
     refrescaInv(state.contratos.length > 0, !!I.refGuardada()).catch(() => {});
     try { localStorage.setItem(clave, '1'); } catch {}
+    if (necesitaBienvenida() && !document.querySelector('dialog[open]')) abreBienvenida();
   } catch (err: any) {
     clearInterval(tick); console.error(err); prep.hidden = true; document.body.classList.remove('cargando'); G.salir();
     $('#app').style.display = 'none'; $('#login').style.display = 'block';
@@ -3889,7 +3983,7 @@ $('#entrar').onclick = async () => {
 try { if (localStorage.getItem('mar-vista') === 'cal') setVista('cal'); } catch {}
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
 if (!location.hash) history.replaceState(null, '', '#inicio');
-if (DEMO) { $('#demo').hidden = false; setData(demoLoad()); }
+if (DEMO) { $('#demo').hidden = false; setData(demoLoad()); if (new URLSearchParams(location.search).has('bienvenida')) setTimeout(abreBienvenida, 300); }
 else {
   $('#app').style.display = 'none'; $('#login').style.display = 'block';
   G.iniciar(CLIENT).then(async () => {
