@@ -1189,7 +1189,7 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
         <div class="fields">
           <label><span class="solo-fac">Día de la factura</span><span class="solo-nom">Día de la nómina</span><input name="fecha" type="date" required /></label>
           <div class="cacheF full" id="cacheF" data-bn="bruto">
-            <div class="cacheH"><span class="bnB"><span class="solo-fac">Caché sin IVA</span><span class="solo-nom">Sueldo bruto</span></span><span class="bnN">Lo que te llega a la cuenta</span>
+            <div class="cacheH"><span class="bnB"><span class="solo-fac">Caché bruto</span><span class="solo-nom">Sueldo bruto</span></span><span class="bnN">Lo que te llega a la cuenta</span>
               <div class="seg segBN" id="cBN" role="group" aria-label="Qué cifra te han dado"><button type="button" data-v="bruto" aria-pressed="true">Bruto</button><button type="button" data-v="neto" aria-pressed="false">Neto</button></div></div>
             <label class="bnB"><span class="sr">Caché bruto</span><span class="eur"><input name="importe" type="number" min="0" step="0.01" inputmode="decimal" required placeholder="0" /></span></label>
             <label class="bnN"><span class="sr">Caché neto, lo que te llega a la cuenta</span><span class="eur"><input id="cNeto" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" /></span></label>
@@ -3353,7 +3353,7 @@ function pintaCalc() {
   if (cacheF.dataset.bn === 'neto') {
     const imp = F.elements.importe as HTMLInputElement, n = +cNeto.value || 0;
     imp.value = n ? brutoDeNeto(n).toFixed(2) : ''; delete imp.dataset.auto;
-    $('#cBNsub').textContent = n ? `${F.dataset.mod === 'nomina' ? 'Sueldo bruto' : 'Caché sin IVA'}: ${eur(+imp.value)}. Lo calculamos con ${F.dataset.mod === 'nomina' ? 'la retención y la Seguridad Social' : 'el IVA y la retención'} de abajo.` : 'Escribe lo que te ingresan y calculamos el bruto.';
+    $('#cBNsub').textContent = n ? `${F.dataset.mod === 'nomina' ? 'Sueldo bruto' : 'Caché bruto'}: ${eur(+imp.value)}. Lo calculamos con ${F.dataset.mod === 'nomina' ? 'la retención y la Seguridad Social' : 'el IVA y la retención'} de abajo.` : 'Escribe lo que te ingresan y calculamos el bruto.';
   }
   const k = calc(vals(), state.ajustes);
   const filas: [string, string, string?][] = k.nomina ? [
