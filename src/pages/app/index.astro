@@ -1189,9 +1189,10 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
         <div class="fields">
           <label><span class="solo-fac">Día de la factura</span><span class="solo-nom">Día de la nómina</span><input name="fecha" type="date" required /></label>
           <div class="cacheF full" id="cacheF" data-bn="bruto">
-            <div class="cacheH"><span class="bnB"><span class="solo-fac">Caché sin IVA</span><span class="solo-nom">Sueldo bruto</span></span><span class="bnN">Lo que te llega a la cuenta</span>
+            <div class="cacheH"><span class="bnB"><span class="solo-fac">Caché bruto</span><span class="solo-nom">Sueldo bruto</span></span><span class="bnN">Lo que te llega a la cuenta</span>
               <div class="seg segBN" id="cBN" role="group" aria-label="Qué cifra te han dado"><button type="button" data-v="bruto" aria-pressed="true">Bruto</button><button type="button" data-v="neto" aria-pressed="false">Neto</button></div></div>
-            <label class="bnB"><span class="sr">Caché bruto</span><span class="eur"><input name="importe" type="number" min="0" step="0.01" inputmode="decimal" required placeholder="0" /></span></label>
+            <label class="bnB solo-fac"><span class="sr">Caché bruto, con el IVA incluido</span><span class="eur"><input id="cBruto" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" /></span></label>
+            <label class="bnB solo-nom"><span class="sr">Sueldo bruto</span><span class="eur"><input name="importe" type="number" min="0" step="0.01" inputmode="decimal" required placeholder="0" /></span></label>
             <label class="bnN"><span class="sr">Caché neto, lo que te llega a la cuenta</span><span class="eur"><input id="cNeto" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" /></span></label>
             <small class="sub bnN" id="cBNsub"></small>
           </div>
@@ -3335,7 +3336,9 @@ function vals() {
   delete r.retNom; return r;
 }
 /* Caché bruto o neto: si te dan el neto (lo que te llega), calculamos el bruto con el IVA, la retención y la Seguridad Social del formulario. */
-const cacheF = $('#cacheF'), cNeto = $('#cNeto') as HTMLInputElement;
+const cacheF = $('#cacheF'), cNeto = $('#cNeto') as HTMLInputElement, cBruto = $('#cBruto') as HTMLInputElement;
+/* En factura, el bruto lleva el IVA dentro: guardamos el caché sin IVA (importe) y la app hace las cuentas. */
+const fIva = () => 1 + (+F.elements.ivaPct.value || 0) / 100;
 function brutoDeNeto(n: number) {
   const nom = (F.elements.modalidad as any).value === 'nomina';
   const f = nom ? 1 - ((F.elements.ssPct.value === '' ? SS_NOM : +F.elements.ssPct.value) + (F.elements.retNom.value === '' ? 2 : +F.elements.retNom.value)) / 100
@@ -3344,16 +3347,24 @@ function brutoDeNeto(n: number) {
 }
 function modoBN(v: string) {
   cacheF.dataset.bn = v; cacheF.querySelectorAll('#cBN button').forEach(b => b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.v === v)));
-  const imp = F.elements.importe as HTMLInputElement, neto = v === 'neto'; imp.required = !neto; cNeto.required = neto;
+  const imp = F.elements.importe as HTMLInputElement, neto = v === 'neto'; imp.required = !neto; cNeto.required = neto; reqBruto();
   if (neto) { const b = +imp.value || 0; cNeto.value = b ? String(Math.round(calc(vals(), state.ajustes).ingreso * 100) / 100) : ''; }
 }
-cacheF.querySelectorAll('#cBN button').forEach(b => b.addEventListener('click', () => { modoBN((b as HTMLElement).dataset.v!); pintaCalc(); (cacheF.dataset.bn === 'neto' ? cNeto : F.elements.importe as HTMLInputElement).focus(); }));
-function pintaCalc() {
-  F.dataset.mod = (F.elements.modalidad as any).value || 'factura';
+cacheF.querySelectorAll('#cBN button').forEach(b => b.addEventListener('click', () => { modoBN((b as HTMLElement).dataset.v!); pintaCalc(); (cacheF.dataset.bn === 'neto' ? cNeto : F.dataset.mod === 'nomina' ? F.elements.importe as HTMLInputElement : cBruto).focus(); }));
+function reqBruto() {
+  const fac = ((F.elements.modalidad as any).value || 'factura') !== 'nomina', bru = cacheF.dataset.bn !== 'neto', imp = F.elements.importe as HTMLInputElement;
+  cBruto.required = fac && bru; imp.required = !fac && bru;
+}
+function pintaCalc(e?: Event) {
+  F.dataset.mod = (F.elements.modalidad as any).value || 'factura'; reqBruto();
+  const imp0 = F.elements.importe as HTMLInputElement, src = e?.target;
+  if (F.dataset.mod !== 'nomina' && cacheF.dataset.bn !== 'neto' && (src === cBruto || src === F.elements.ivaPct) && cBruto.value !== '') {
+    imp0.value = (Math.round(+cBruto.value / fIva() * 100) / 100).toFixed(2); delete imp0.dataset.auto;
+  } else if (src !== cBruto) cBruto.value = imp0.value === '' ? '' : String(Math.round(+imp0.value * fIva() * 100) / 100);
   if (cacheF.dataset.bn === 'neto') {
     const imp = F.elements.importe as HTMLInputElement, n = +cNeto.value || 0;
-    imp.value = n ? brutoDeNeto(n).toFixed(2) : ''; delete imp.dataset.auto;
-    $('#cBNsub').textContent = n ? `${F.dataset.mod === 'nomina' ? 'Sueldo bruto' : 'Caché sin IVA'}: ${eur(+imp.value)}. Lo calculamos con ${F.dataset.mod === 'nomina' ? 'la retención y la Seguridad Social' : 'el IVA y la retención'} de abajo.` : 'Escribe lo que te ingresan y calculamos el bruto.';
+    imp.value = n ? brutoDeNeto(n).toFixed(2) : ''; delete imp.dataset.auto; cBruto.value = n ? String(Math.round(+imp.value * fIva() * 100) / 100) : '';
+    $('#cBNsub').textContent = n ? `${F.dataset.mod === 'nomina' ? 'Sueldo bruto' : 'Caché bruto'}: ${eur(F.dataset.mod === 'nomina' ? +imp.value : +cBruto.value)}. Lo calculamos con ${F.dataset.mod === 'nomina' ? 'la retención y la Seguridad Social' : 'el IVA y la retención'} de abajo.` : 'Escribe lo que te ingresan y calculamos el bruto.';
   }
   const k = calc(vals(), state.ajustes);
   const filas: [string, string, string?][] = k.nomina ? [

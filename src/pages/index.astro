@@ -246,8 +246,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
           <button type="button" data-bn="bruto" aria-pressed="true">Bruto</button>
           <button type="button" data-bn="neto" aria-pressed="false">Neto</button>
         </div>
-        <p style="color:var(--soft);font-size:15px;margin-top:8px" id="bn-ayuda">Bruto: el caché sin IVA, antes de quitar la retención.</p>
-        <label class="big"><span class="sr" style="position:absolute;left:-9999px" id="bn-sr">Caché bruto sin IVA en euros</span><input id="cache" inputmode="decimal" value="2000" /><span>€</span></label>
+        <p style="color:var(--soft);font-size:15px;margin-top:8px" id="bn-ayuda">Bruto: el caché que pactas, con los impuestos incluidos. La calculadora hace las cuentas.</p>
+        <label class="big"><span class="sr" style="position:absolute;left:-9999px" id="bn-sr">Caché bruto en euros</span><input id="cache" inputmode="decimal" value="2000" /><span>€</span></label>
         <details class="aj"><summary>Ajustar IVA, retención, agencia y gastos</summary>
         <div class="qs">
           <div class="q"><label><input type="checkbox" role="switch" class="sw" id="k-iva" checked />Facturo con IVA</label><span class="mini"><input id="v-iva" inputmode="decimal" value="10" aria-label="IVA en %" /><span>%</span></span></div>
@@ -269,7 +269,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
           </ul>
           <details class="aj"><summary>Cuándo te llega cada parte</summary>
           <ul class="when">
-            <li id="w-bruto" hidden><span>Tu caché bruto, sin IVA</span><b id="o-bruto"></b></li>
+            <li id="w-bruto" hidden><span>Tu caché bruto</span><b id="o-bruto"></b></li>
             <li><span>Al cobrar te ingresan</span><b id="o-cobro"></b></li>
             <li id="w-iva"><span>En el trimestre pagas de IVA</span><b id="o-iva"></b></li>
             <li id="w-ren"><span id="l-ren">En la renta de junio pagas</span><b id="o-ren"></b></li>
@@ -440,10 +440,10 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   const impuesto = (rend: number) => { const base = Math.max(0, rend - Math.min(rend * .05, 2000)); return Math.max(0, cuota(base) - cuota(5550)); };
   const m = (v: number) => `${v < 0 ? '−' : ''}${eur.format(Math.abs(Math.round(v)))} €`;
   function calc() {
-    // Si te dan el neto (lo que te llega a la cuenta), sacamos el bruto: neto = bruto + IVA − retención.
+    // c = caché sin IVA (base). El bruto lleva el IVA dentro: bruto = base + IVA. El neto es lo que llega: base + IVA − retención.
     const dato = num('cache'), esNeto = bn === 'neto';
-    const c = esNeto ? dato / Math.max(.01, 1 + pct('iva') - pct('ret')) : dato;
-    $('w-bruto').hidden = !esNeto; set('o-bruto', m(c));
+    const c = dato / Math.max(.01, esNeto ? 1 + pct('iva') - pct('ret') : 1 + pct('iva'));
+    $('w-bruto').hidden = !esNeto; set('o-bruto', m(c * (1 + pct('iva'))));
     const iva = c * pct('iva'), ret = c * pct('ret');
     const com = c * pct('ag'), ivaCom = com * .21;
     const gas = on('gas') ? num('v-gas') : 0;
@@ -469,7 +469,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   }
   let bn = 'bruto';
   const AYUDA: Record<string, [string, string]> = {
-    bruto: ['Bruto: el caché sin IVA, antes de quitar la retención.', 'Caché bruto sin IVA en euros'],
+    bruto: ['Bruto: el caché que pactas, con los impuestos incluidos. La calculadora hace las cuentas.', 'Caché bruto en euros'],
     neto: ['Neto: lo que te llega a la cuenta. Calculamos el bruto con el IVA y la retención de abajo.', 'Caché neto, lo que te llega a la cuenta, en euros'],
   };
   document.querySelectorAll<HTMLButtonElement>('.bn button').forEach((b) => b.addEventListener('click', () => {
