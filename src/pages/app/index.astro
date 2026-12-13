@@ -184,6 +184,10 @@ button.hc{cursor:pointer}button.hc:hover{transform:translateY(-2px)}button.hc:fo
 .drop.on{border-color:var(--wine2);background:var(--rose)}
 .glin .fields [data-k].auto,#form .auto{background-color:#FFF4B0!important}
 .drop b{color:var(--wine2)}
+.cam{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+.cam .camB{min-height:48px;gap:8px}
+.cam .camE:empty{display:none}
+@media (hover:hover) and (pointer:fine){.cam:not(:has(.camQ:not([hidden]))){display:none}}
 .calc{align-self:start;position:sticky;top:0}
 #calcNeto{display:block;font-family:Onest,system-ui,sans-serif;font-size:clamp(34px,5vw,44px);color:var(--ok);line-height:1.1;margin:4px 0}
 .calc details{margin-top:14px;border-top:1px solid #1F232814;padding-top:10px}
@@ -1215,11 +1219,11 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
         </section>
         <section class="paso" data-opcional="si">
         <h4 class="step"><span>4</span>Documentos</h4>
-        <label class="drop" id="drop"><input name="pdf" type="file" accept="application/pdf" class="sr" /><b id="dropTxt">Toca aquí o arrastra el PDF</b><span class="lbl" id="pdfActual"></span></label>
+        <label class="drop" id="drop"><input name="pdf" type="file" accept="application/pdf,image/jpeg,image/png" class="sr" /><b id="dropTxt">Toca aquí o arrastra el PDF</b><span class="lbl" id="pdfActual"></span></label><div class="cam"><button type="button" class="btn3 camB"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Hacer foto</button><button type="button" class="btn3 camQ" hidden>Quitar fotos</button><span class="camE lbl"></span></div>
         <details class="opts solo-fac" id="facPrev" style="margin-top:12px"><summary>¿Ya emitiste la factura de este concierto?</summary>
           <div class="fields" style="margin-top:10px">
             <label class="solo-fac">Número de la factura<input name="facNumPrev" placeholder="Ej.: 2026-014" /></label>
-            <label class="drop full" id="facDrop"><input name="facFile" type="file" accept="application/pdf,image/jpeg,image/png" class="sr" /><b id="facDropTxt">Arrastra aquí la factura que ya enviaste o toca para elegirla</b><span class="lbl" id="facActual">Se guarda en tu carpeta de facturas del año.</span></label>
+            <label class="drop full" id="facDrop"><input name="facFile" type="file" accept="application/pdf,image/jpeg,image/png" class="sr" /><b id="facDropTxt">Arrastra aquí la factura que ya enviaste o toca para elegirla</b><span class="lbl" id="facActual">Se guarda en tu carpeta de facturas del año.</span></label><div class="cam full"><button type="button" class="btn3 camB"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Hacer foto</button><button type="button" class="btn3 camQ" hidden>Quitar fotos</button><span class="camE lbl"></span></div>
           </div>
         </details>
         <label style="margin-top:12px">Notas (opcional)<textarea name="notas" placeholder="Ensayos, viaje, contacto…"></textarea></label>
@@ -1250,7 +1254,7 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
     <label>IRPF retenido<span class="eur"><input data-n="irpf" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" /></span></label>
     <label>Seguridad Social<span class="eur"><input data-n="ss" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" /></span></label>
     <label>Neto que te ingresan<span class="eur"><input data-n="neto" type="number" min="0" step="0.01" inputmode="decimal" /></span></label>
-    <label class="drop full ndrop"><input type="file" accept="application/pdf,image/jpeg,image/png" class="sr" /><b class="ndt">Arrastra aquí la nómina o toca para elegirla</b><span class="lbl nfa">Se guarda en tu carpeta de nóminas del año.</span></label>
+    <label class="drop full ndrop"><input type="file" accept="application/pdf,image/jpeg,image/png" class="sr" /><b class="ndt">Arrastra aquí la nómina o toca para elegirla</b><span class="lbl nfa">Se guarda en tu carpeta de nóminas del año.</span></label><div class="cam full"><button type="button" class="btn3 camB"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Hacer foto</button><button type="button" class="btn3 camQ" hidden>Quitar fotos</button><span class="camE lbl"></span></div>
   </div></fieldset></template>
 <dialog data-m="centro" id="dlgRec">
   <form class="dlg" id="formRec" method="dialog">
@@ -1335,7 +1339,7 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
         <label>IVA de la factura<select data-k="ivaPct"><option value="21">21 %</option><option value="10">10 %</option><option value="4">4 %</option><option value="0">Sin IVA</option></select></label>
         <label>¿Lleva retención de IRPF?<select data-k="irpfPct"><option value="0">No</option><option value="15">Sí, 15 %</option><option value="7">Sí, 7 %</option><option value="19">Sí, 19 % (alquiler)</option></select><small class="sub">Si te factura un profesional con IRPF, tú ingresas esa retención a Hacienda.</small></label>
         <label>Parte que es de trabajo<span class="pct"><input data-k="deduciblePct" type="number" min="0" max="100" step="5" /></span><small class="sub">100 si es solo para tu trabajo.</small></label>
-        <label class="drop full gdrop"><input data-k="factura" type="file" accept="application/pdf,image/jpeg,image/png" class="sr" /><b class="gdt">Arrastra aquí la factura o toca para elegirla (PDF o foto)</b><span class="lbl gfa">Sin factura no se puede deducir.</span></label>
+        <label class="drop full gdrop"><input data-k="factura" type="file" accept="application/pdf,image/jpeg,image/png" class="sr" /><b class="gdt">Arrastra aquí la factura o toca para elegirla (PDF o foto)</b><span class="lbl gfa">Sin factura no se puede deducir.</span></label><div class="cam full"><button type="button" class="btn3 camB"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Hacer foto</button><button type="button" class="btn3 camQ" hidden>Quitar fotos</button><span class="camE lbl"></span></div>
         <label class="full">Notas (opcional)<textarea data-k="notas"></textarea></label>
       </div>
     </fieldset>
@@ -1497,7 +1501,9 @@ import * as G from '../../lib/google';
 import { crearFactura, siguienteNumero, COLORES_FACTURA, colorClaro } from '../../lib/factura';
 import JSZip from 'jszip';
 import { iniciaModales, irACampo } from '../../lib/modal';
+import { iniciaFotos } from '../../lib/foto';
 iniciaModales();
+iniciaFotos();
 import { urlAloj, urlRecomendar } from '../../lib/alojamientos';
 import * as I from '../../lib/invita';
 I.capturaRef();
