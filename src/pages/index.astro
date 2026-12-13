@@ -156,26 +156,16 @@ header .btn{min-height:40px;padding:0 16px;font-size:15px}
 .frame video{display:block;width:100%;height:auto}
 
 /* funciones */
-.feats{display:grid;grid-template-columns:1fr 1fr;gap:0 56px;margin-top:44px}
-.feat{border-top:1px solid var(--line);padding:22px 0 26px}
-.feat h3{font-size:20px;letter-spacing:-.015em}
-.feat p{color:var(--soft);margin-top:6px;max-width:44ch}
-@media (max-width:760px){.feats{grid-template-columns:1fr}}
-.guiab{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-top:28px;padding:22px 24px;border-radius:var(--r);background:var(--sf);color:var(--ink);text-decoration:none}
-.guiab b{display:block;font-size:19px;letter-spacing:-.015em}
-.guiab span span{color:var(--soft);display:block;margin-top:4px;max-width:60ch}
+.feats{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 40px;margin-top:28px}
+.feats li{border-top:1px solid var(--line);padding:16px 0;font-size:17px}
+@media (max-width:860px){.feats{grid-template-columns:1fr 1fr}}@media (max-width:520px){.feats{grid-template-columns:1fr}}
+.aj{margin-top:14px}.aj summary{cursor:pointer;color:var(--soft);font-size:15px;text-decoration:underline;text-underline-offset:3px}.aj[open] summary{margin-bottom:6px}.aj .when{margin-top:10px}
 
 /* pasos */
-.steps{list-style:none;padding:0;margin:44px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:28px;counter-reset:s}
-.steps li{counter-increment:s}
-.steps li::before{content:counter(s);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--mark);font-weight:700;margin-bottom:16px}
-.steps h3{font-size:20px}
-.steps p{color:var(--soft);margin-top:6px}
-@media (max-width:760px){.steps{grid-template-columns:1fr}}
 
 /* privacidad */
 .priv{background:var(--sf)}
-.priv .wrap{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.priv .wrap{display:block}
 .priv ul{margin:0;padding:0 0 0 1.1em;display:grid;gap:14px;color:var(--soft)}
 .priv li::marker{color:var(--ink)}
 @media (max-width:760px){.priv .wrap{grid-template-columns:1fr;gap:28px}}
@@ -230,9 +220,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   <div class="wrap">
     <a class="logo" href="#inicio">tu carrera<span aria-hidden="true"></span></a>
     <nav aria-label="Principal">
-      <a href="#funciones">Qué hace</a>
       <a href="#precios">Precios</a>
-      <a href="#preguntas">Preguntas</a>
       <a href="/leyes">Leyes para artistas</a>
       <a class="btn sec" id="entrar" href={APP_URL}>Entrar</a>
     </nav>
@@ -244,10 +232,9 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
     <div class="wrap">
       <div>
         <h1>Tú pon la voz. Las cuentas, aquí.</h1>
-        <p class="lead">Haz una foto al contrato y se rellena solo. Sabes cuánto te queda de cada contrato, tu sueldo de cada mes y lo que te toca en la renta, sin hacer una sola cuenta.</p>
+        <p class="lead">Haz una foto al contrato y sabrás cuánto te queda, sin hacer una sola cuenta.</p>
         <div class="ctas">
           <a class="btn pri" href={APP_URL}>Empieza gratis con Google</a>
-          <a class="btn sec" href="#precios">Ver precios</a>
         </div>
         <p class="fine">Sin tarjeta. Tus datos se quedan en tu Google Drive.</p>
       </div>
@@ -261,6 +248,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
         </div>
         <p style="color:var(--soft);font-size:15px;margin-top:8px" id="bn-ayuda">Bruto: el caché sin IVA, antes de quitar la retención.</p>
         <label class="big"><span class="sr" style="position:absolute;left:-9999px" id="bn-sr">Caché bruto sin IVA en euros</span><input id="cache" inputmode="decimal" value="2000" /><span>€</span></label>
+        <details class="aj"><summary>Ajustar IVA, retención, agencia y gastos</summary>
         <div class="qs">
           <div class="q"><label><input type="checkbox" role="switch" class="sw" id="k-iva" checked />Facturo con IVA</label><span class="mini"><input id="v-iva" inputmode="decimal" value="10" aria-label="IVA en %" /><span>%</span></span></div>
           <div class="q"><label><input type="checkbox" role="switch" class="sw" id="k-ret" checked />Me retienen IRPF</label><span class="mini"><input id="v-ret" inputmode="decimal" value="15" aria-label="Retención en %" /><span>%</span></span></div>
@@ -268,6 +256,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
           <div class="q"><label><input type="checkbox" role="switch" class="sw" id="k-gas" />Tengo gastos de viaje</label><span class="mini" style="--w:44px"><input id="v-gas" inputmode="decimal" value="300" aria-label="Gastos en euros" /><span>€</span></span></div>
           <div class="q"><label><input type="checkbox" role="switch" class="sw" id="k-ren" checked />Incluir la renta del año</label><span class="mini" style="--w:56px"><input id="v-ren" inputmode="decimal" value="30000" aria-label="Lo que ganarás en el año, en euros" /><span>€/año</span></span></div>
         </div>
+        </details>
         <div class="out" aria-live="polite">
           <span class="k">Te quedan limpios</span>
           <b class="neto" id="o-neto"></b>
@@ -278,14 +267,16 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
             <li id="l-ag"><span class="dot c-ag"></span>Agencia<b id="o-ag"></b></li>
             <li id="l-gas"><span class="dot c-gas"></span>Gastos<b id="o-gas"></b></li>
           </ul>
+          <details class="aj"><summary>Cuándo te llega cada parte</summary>
           <ul class="when">
             <li id="w-bruto" hidden><span>Tu caché bruto, sin IVA</span><b id="o-bruto"></b></li>
             <li><span>Al cobrar te ingresan</span><b id="o-cobro"></b></li>
             <li id="w-iva"><span>En el trimestre pagas de IVA</span><b id="o-iva"></b></li>
             <li id="w-ren"><span id="l-ren">En la renta de junio pagas</span><b id="o-ren"></b></li>
           </ul>
+          </details>
         </div>
-        <p class="note">Estimación con la escala general del IRPF. Cada comunidad cambia algo y no incluye la cuota de autónomos. No es asesoría fiscal.</p>
+        <p class="note">Estimación orientativa, sin cuota de autónomos. No es asesoría fiscal.</p>
       </form>
     </div>
   </section>
@@ -338,30 +329,15 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 
   <section id="funciones" aria-labelledby="t-func">
     <div class="wrap">
-      <h2 id="t-func">Todo lo que pasa entre que te llaman y que cobras</h2>
-      <p class="intro">Hecha para quien prefiere ensayar a pelearse con el ordenador.</p>
-      <div class="feats">
-        <div class="feat"><h3>Contratos, propuestas y audiciones</h3><p>Con factura o con nómina, de un día o de varios. Apunta también lo que aún no está cerrado y confírmalo con un toque.</p></div>
-        <div class="feat"><h3>Caché bruto o neto</h3><p>Escribe la cifra tal como te la dan. Si es lo que te llega a la cuenta, la app saca el bruto por ti.</p></div>
-        <div class="feat"><h3>Agenda sin choques</h3><p>Colores por concierto, audición o producción, aviso si ya tienes algo esas fechas y paso a Google Calendar con su semana de ensayos.</p></div>
-        <div class="feat"><h3>Tus clientes guardados</h3><p>Teatros, festivales y agencias con sus datos. Se rellenan solos en cada contrato y en cada factura.</p></div>
-        <div class="feat"><h3>Viajes y dónde dormir</h3><p>Trayectos y hoteles unidos a cada concierto, y casas que recomiendan otros artistas.</p></div>
-        <div class="feat"><h3>Gastos con su tique</h3><p>Haz una foto y apunta el total con IVA: la app separa la base, el IVA y la retención.</p></div>
-        <div class="feat"><h3>Ingresos y facturas</h3><p>Todo lo que has cobrado por año, trimestre y mes, y facturas en PDF con tu logo y tus colores.</p></div>
-        <div class="feat"><h3>Hacienda sin sustos</h3><p>Modelos 303, 130 y 111 de cada trimestre, lo que sale a tu favor se arrastra solo y ves cómo se ha calculado cada cifra.</p></div>
-      </div>
-      <a class="guiab" href="/leyes"><span><b>Guía gratuita: leyes que te afectan como artista</b><span>IVA del 10 %, retenciones, paro de artistas, contratos y derechos de intérprete, explicado en sencillo y con enlace al BOE.</span></span><span class="btn sec">Leer la guía</span></a>
-    </div>
-  </section>
-
-  <section aria-labelledby="t-pasos" style="padding-top:0">
-    <div class="wrap">
-      <h2 id="t-pasos">Empiezas en cinco minutos</h2>
-      <ol class="steps">
-        <li><h3>Entra con Google</h3><p>Sin contraseñas nuevas. La app crea tu hoja y tu carpeta en Drive.</p></li>
-        <li><h3>Apunta tus contratos</h3><p>Fecha, sala y caché. Lo demás se calcula solo.</p></li>
-        <li><h3>Despreocúpate del trimestre</h3><p>Te avisamos de cuánto apartar y de cuándo se paga.</p></li>
-      </ol>
+      <h2 id="t-func">Y además</h2>
+      <ul class="feats">
+        <li>Contratos, propuestas y audiciones</li>
+        <li>Agenda sin choques y Google Calendar</li>
+        <li>Viajes y dónde dormir</li>
+        <li>Gastos con foto del tique</li>
+        <li>Facturas con tu logo</li>
+        <li>Hacienda: 303, 130 y 111</li>
+      </ul>
     </div>
   </section>
 
@@ -369,13 +345,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
     <div class="wrap">
       <div>
         <h2 id="t-priv">Tus contratos se quedan en tu Drive</h2>
-        <p class="intro">No guardamos tu información en ningún servidor. Si un día te vas, no tienes que exportar nada.</p>
+        <p class="intro">No guardamos tu información en ningún servidor. Es una hoja de cálculo normal que puedes enseñar a tu gestoría.</p>
       </div>
-      <ul>
-        <li>Todo vive en una hoja de cálculo normal que puedes abrir, copiar o enseñar a tu gestoría.</li>
-        <li>La app solo puede ver los archivos que ella misma crea, nunca el resto de tu Drive.</li>
-        <li>Sin anuncios y sin vender datos. Vivimos de las suscripciones.</li>
-      </ul>
     </div>
   </section>
 
@@ -407,7 +378,6 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
         ))}
       </div>
       <p class="founder">Precio de fundador: los primeros 100 artistas pagan 8 € al mes mientras sigan suscritos.</p>
-      <p class="founder">Invita a un compañero: cuando apunte su primer contrato, ganáis un mes gratis de Artista los dos (hasta 12 meses).</p>
     </div>
   </section>
 
