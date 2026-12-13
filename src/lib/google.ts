@@ -50,6 +50,14 @@ async function post(url: string, body?: any) {
   if (!r.ok) throw new Error(j.error || 'auth');
   return j;
 }
+/* ¿Hay sesión larga guardada en el servidor (cookie)? Si no, la ventana de Google se abre con
+ * consentimiento: es la única forma de que Google devuelva el permiso de larga duración. */
+const SESION = 'tc-sesion';
+function marcaSesion(si: boolean) { try { si ? localStorage.setItem(SESION, '1') : localStorage.removeItem(SESION); } catch {} }
+function promptLogin(cuenta = true) {
+  let si = false; try { si = localStorage.getItem(SESION) === '1'; } catch {}
+  return si ? (cuenta ? 'select_account' : '') : (cuenta ? 'select_account consent' : 'consent');
+}
 function tieneDrive(scope: string) { return String(scope || '').split(' ').includes(DRIVE_SCOPE); }
 
 export async function iniciar(clientId: string) {
@@ -72,8 +80,10 @@ export async function iniciar(clientId: string) {
       try {
         const j = await post('/api/auth/login', { code: r.code });
         guarda(j.access_token, j.expires_in, j.scope);
-        // Google solo da el permiso de larga duración la primera vez: si falta, se pide otra vez el consentimiento.
-        if (j.sinRefresh && !sessionStorage.getItem('tc-reconsent')) { sessionStorage.setItem('tc-reconsent', '1'); codeClient.requestCode({ prompt: 'consent' }); return; }
+        // Se entra siempre con el token recibido. Antes, si faltaba el permiso de larga duración, se abría
+        // una segunda ventana desde aquí; el navegador la bloqueaba (ya no viene de un clic) y la primera
+        // vez no se entraba. Ahora solo se apunta y el próximo inicio pide el consentimiento completo.
+        marcaSesion(!j.sinRefresh);
         pending?.(token);
       } catch (e: any) {
         if (e.message === 'SIN_SERVIDOR') { tokenClient.requestAccessToken({ prompt: 'select_account' }); return; }
@@ -101,7 +111,7 @@ export function login(interactivo = true): Promise<string> {
   if (!interactivo) return renovar();
   return new Promise((ok, ko) => {
     pending = ok; pendingErr = ko;
-    if (servidor) codeClient.requestCode({ prompt: 'select_account' });
+    if (servidor) codeClient.requestCode({ prompt: promptLogin() });
     else tokenClient.requestAccessToken({ prompt: 'select_account' });
   });
 }
@@ -109,7 +119,9 @@ export const conectado = () => !!token;
 
 /** Pide un token nuevo sin ventanas usando la sesión guardada. */
 async function renovar(): Promise<string> {
-  const j = await post('/api/auth/refresh');
+  let j: any;
+  try { j = await post('/api/auth/refresh'); marcaSesion(true); }
+  catch (e: any) { if (e.message !== 'SIN_SERVIDOR') marcaSesion(false); throw e; }
   if (!tieneDrive(j.scope)) throw new Error('SIN_PERMISO_DRIVE');
   guarda(j.access_token, j.expires_in, j.scope); return token;
 }
@@ -140,7 +152,7 @@ export async function loginSilencioso(): Promise<string> {
 export function salir() {
   try { fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {}); } catch {}
   try { (window as any).google?.accounts?.oauth2?.revoke(token, () => {}); } catch {}
-  try { localStorage.removeItem('mar-gtok'); sessionStorage.removeItem('mar-gtok'); localStorage.removeItem('mar-email'); localStorage.removeItem('tc-cal'); } catch {}
+  try { localStorage.removeItem('mar-gtok'); sessionStorage.removeItem('mar-gtok'); localStorage.removeItem('mar-email'); localStorage.removeItem('tc-cal'); localStorage.removeItem(SESION); } catch {}
   borraCache();
   calTok = ''; calCad = 0;
   token = ''; ids = null;
@@ -158,7 +170,7 @@ export function renovarConClic(): Promise<string> {
   return new Promise((ok, ko) => {
     pending = ok; pendingErr = ko;
     let hint = ''; try { hint = localStorage.getItem('mar-email') || ''; } catch {}
-    if (servidor) codeClient.requestCode({ prompt: '', login_hint: hint || undefined });
+    if (servidor) codeClient.requestCode({ prompt: promptLogin(false), login_hint: hint || undefined });
     else tokenClient.requestAccessToken({ prompt: '', login_hint: hint || undefined });
   });
 }
