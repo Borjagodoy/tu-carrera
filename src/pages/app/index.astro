@@ -749,6 +749,28 @@ dialog.m2 legend{font-size:17px}
 }
 dialog.m2 input[type=number]{-moz-appearance:textfield;appearance:textfield}
 dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+/* Próximo concierto: tarjeta sencilla, fecha en amarillo, una acción principal */
+.hero3{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"dt ht ha";gap:20px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px 24px;margin-bottom:18px}
+.hero3 .dt.big{grid-area:dt;width:84px;height:88px;border-radius:16px;background:var(--mark);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.hero3 .dt.big b{font-family:Onest,system-ui,sans-serif;font-size:40px;font-weight:700;letter-spacing:-.04em}
+.hero3 .dt.big span{font-size:15px;font-weight:500;margin-top:4px}
+.hero3 .ht{grid-area:ht;min-width:0}
+.hero3 .kick{margin:0 0 4px;font-size:14px;color:var(--soft)}
+.hero3 .kick .cd{color:var(--ink);font-weight:700}
+.hero3.hoy .kick .cd{background:var(--mark);padding:1px 6px;border-radius:4px}
+.hero3 h2{font-size:clamp(22px,2.6vw,28px);letter-spacing:-.02em;margin:0 0 4px;color:var(--ink)}
+.hero3 .hs{margin:0;color:var(--soft)}
+.hero3 .sts{display:flex;flex-wrap:wrap;gap:8px}.hero3 .sts:not(:empty){margin-top:10px}
+.hero3 .ha{grid-area:ha;display:flex;flex-direction:column;align-items:center;gap:6px}
+.hero3 .ha .btn2{min-height:48px;padding:0 22px;border-radius:999px;font-weight:600;white-space:nowrap}
+.hero3 .cal{border:0!important;background:none!important;min-height:0!important;text-align:center;font-size:14px;color:var(--soft);text-decoration:underline;text-underline-offset:3px;padding:6px}
+.hero3:not(:has(.dt)){grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"ht ha"}
+@media(max-width:700px){
+ .hero3{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"dt ht" "ha ha";gap:14px 16px;padding:18px}
+ .hero3 .dt.big{width:64px;height:68px;align-self:start}.hero3 .dt.big b{font-size:30px}.hero3 .dt.big span{font-size:13px}
+ .hero3 .ha{align-items:stretch}.hero3 .ha .btn2{width:100%}
+ .hero3:not(:has(.dt)){grid-template-columns:1fr;grid-template-areas:"ht" "ha"}
+}
 </style>
 </head>
 <body data-client={CLIENT}>
@@ -789,7 +811,7 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
       <div><h3 class="h3" style="margin:0">Primeros pasos</h3><p class="sub" style="margin:4px 0 0">Tres cosas y tendrás tu carrera en orden.</p><button type="button" class="lnk" id="onbX" style="all:unset;cursor:pointer;margin-top:10px;display:inline-block;text-decoration:underline;text-underline-offset:3px;color:var(--soft)">Ocultar</button></div>
       <ol class="steps" id="onbSteps"></ol>
     </section>
-    <section class="hero2" id="hero" aria-labelledby="heroT"></section>
+    <section class="hero3" id="hero" aria-labelledby="heroT"></section>
 
     <div class="home2">
       <section class="panel" aria-labelledby="pendT">
@@ -2213,12 +2235,13 @@ function inicio() {
   const prox = futuros[0];
   if (prox) {
     const f = new Date(dCon(prox) + 'T12:00:00'), n = diasHasta(f), ev = estadoViaje(prox);
-    H.innerHTML = `<div class="hx"><span class="lbl">Tu próximo concierto</span><span class="cd"></span></div>
-      <div class="hb2"><div class="dt big"><b></b><span></span></div><div class="ht"><h2 id="heroT"></h2><p class="sub hs"></p><div class="sts"></div></div></div>
+    H.innerHTML = `<div class="dt big"><b></b><span></span></div>
+      <div class="ht"><p class="kick"><span class="cd"></span> · Tu próximo concierto</p><h2 id="heroT"></h2><p class="sub hs"></p><div class="sts"></div></div>
       <div class="ha"></div>`;
     H.querySelector('.cd')!.textContent = n < 0 ? `Hasta el ${fCorta(dFin(prox))}` : n === 0 ? '¡Es hoy!' : n === 1 ? 'Mañana' : `Faltan ${n} días`;
     H.querySelector('.dt b')!.textContent = String(f.getDate());
     H.querySelector('.dt span')!.textContent = f.toLocaleDateString('es-ES', { month: 'short' }).replace('.', '');
+    if (n === 0) H.classList.add('hoy'); else H.classList.remove('hoy');
     H.querySelector('h2')!.textContent = prox.titulo || 'Concierto';
     H.querySelector('.hs')!.textContent = [dFin(prox) !== dCon(prox) ? `Del ${fRango(prox)}` : fLarga(dCon(prox)), ciudad(prox), prox.cliente].filter(Boolean).join(', ');
     const sts = H.querySelector('.sts')!;
@@ -2228,10 +2251,10 @@ function inicio() {
     const b1 = document.createElement('button'); b1.type = 'button'; b1.className = 'btn2';
     if (ev.aloj === 'pend' || ev.trans === 'pend') { b1.textContent = 'Organizar el viaje'; b1.onclick = () => abrirViaje(prox); }
     else { b1.textContent = 'Ver el contrato'; b1.onclick = () => abrir(prox); }
-    const b2 = document.createElement('a'); b2.className = 'btn3'; b2.textContent = 'Añadir a mi calendario'; b2.href = gcalUrl(prox); b2.target = '_blank'; b2.rel = 'noopener';
+    const b2 = document.createElement('a'); b2.className = 'cal'; b2.textContent = 'Añadir a mi calendario'; b2.href = gcalUrl(prox); b2.target = '_blank'; b2.rel = 'noopener';
     ha.append(b1, b2);
   } else {
-    H.innerHTML = `<div class="hx"><span class="lbl">Tu próximo concierto</span></div><h2 id="heroT">Aún no hay conciertos a la vista</h2><p class="sub">Cuando cierres un contrato, añádelo y aquí verás cuánto falta y qué te queda por organizar.</p><div class="ha"><button type="button" class="btn2">+ Añadir contrato</button></div>`;
+    H.innerHTML = `<div class="ht"><p class="kick">Tu próximo concierto</p><h2 id="heroT">Aún no hay conciertos a la vista</h2><p class="sub">Cuando cierres un contrato, añádelo y aquí verás cuánto falta y qué te queda por organizar.</p></div><div class="ha"><button type="button" class="btn2">+ Añadir contrato</button></div>`;
     (H.querySelector('.ha button') as HTMLElement).onclick = () => abrir();
   }
 
