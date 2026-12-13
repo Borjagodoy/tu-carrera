@@ -1,4 +1,5 @@
 ---
+import Analitica from '../../components/Analitica.astro';
 import { NORMAS_REVISADO } from '../../lib/normas';
 import GuiaNormas from '../../components/GuiaNormas.astro';
 const CLIENT = import.meta.env.PUBLIC_GOOGLE_CLIENT_ID || '';
@@ -6,6 +7,7 @@ const CLIENT = import.meta.env.PUBLIC_GOOGLE_CLIENT_ID || '';
 <!doctype html>
 <html lang="es">
 <head>
+<Analitica soloSinSesion />
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="robots" content="noindex, nofollow" />
