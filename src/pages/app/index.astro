@@ -123,6 +123,7 @@ tr.past td{color:var(--soft)}
 .dnav a[aria-current=page]{background:var(--mark);color:var(--ink)}
 body:not([data-view=ingresos]):not([data-view=gastos]):not([data-view=hacienda]) #dwrap{display:none}
 body:not([data-view=contratos]):not([data-view=clientes]) #cwrap{display:none}
+body:not([data-view=alojamiento]):not([data-view=desplazamiento]) #vwrap{display:none}
 @media(max-width:780px){.dnav a{flex:none;border:1px solid var(--line);border-radius:999px;padding:8px 16px}.dnav a small{display:none}.dnav a[aria-current=page]{border-color:var(--mark)}}
 .calh{display:flex;align-items:center;gap:8px;margin-bottom:14px}
 .calh h3{font-size:24px;min-width:8em;text-align:center}
@@ -205,7 +206,7 @@ legend{font-family:Onest,system-ui,sans-serif;font-weight:600;font-size:20px;pad
 .vj{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:12px}
 .vjh{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
 .vjh h3{font-size:21px}
-.vjr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.vjr{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .vjb{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
 .vjb .hci{margin:0;width:40px;height:40px;flex:none}
 .vjb b{display:block}
@@ -896,10 +897,18 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
       <section class="panel"><h3 class="h3">Dónde has cantado</h3><p class="sub" id="crLugSub" style="margin:2px 0 10px"></p><div id="crLug" class="chips"></div></section>
     </div>
   </div>
+  <div class="pwrap dwrap" id="vwrap">
+    <nav class="pnav dnav" id="vsub" aria-label="Apartados de Viajes">
+      <a href="#alojamiento" data-d="alojamiento">Alojamiento<small class="num" id="vAlN"></small></a>
+      <a href="#desplazamiento" data-d="desplazamiento">Desplazamiento<small class="num" id="vTrN"></small></a>
+    </nav>
+    <div class="dcont">
   <div class="view" data-view="viajes" hidden>
-    <div class="listh"><div><h2>Alojamientos y viajes</h2><p class="sub" id="vjSub" style="margin:4px 0 0"></p></div></div>
+    <div class="listh"><div><h2 id="vjTit">Alojamiento</h2><p class="sub" id="vjSub" style="margin:4px 0 0"></p></div></div>
     <div class="list" id="vjLista"></div>
-    <details class="pasados" id="vjPas"><summary>Viajes ya pasados</summary><div class="list" id="vjPasLista" style="margin-top:12px"></div></details>
+    <details class="pasados" id="vjPas"><summary>Ya pasados</summary><div class="list" id="vjPasLista" style="margin-top:12px"></div></details>
+  </div>
+    </div>
   </div>
   <div class="view" data-view="perfil" hidden>
     <form id="formP" class="perfil">
@@ -1175,10 +1184,10 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
         </div>
         </section>
         <section class="paso" data-opcional="si">
-        <h4 class="step"><span>3</span>El viaje</h4>
+        <h4 class="step"><span>3</span>Alojamiento y desplazamiento</h4>
         <div class="toggles">
-          <label class="tg"><input type="checkbox" name="alojamiento" /><span class="sw"></span><span><b>Necesito alojamiento</b><small>Aparecerá en «Viajes» para organizarlo</small></span></label>
-          <label class="tg"><input type="checkbox" name="desplazamiento" /><span class="sw"></span><span><b>Necesito desplazamiento</b><small>Tren, avión o coche</small></span></label>
+          <label class="tg"><input type="checkbox" name="alojamiento" /><span class="sw"></span><span><b>Necesito alojamiento</b><small>Aparecerá en «Viajes › Alojamiento»</small></span></label>
+          <label class="tg"><input type="checkbox" name="desplazamiento" /><span class="sw"></span><span><b>Necesito desplazamiento</b><small>Tren, avión o coche. Aparecerá en «Viajes › Desplazamiento»</small></span></label>
         </div>
         </section>
         <section class="paso" data-opcional="si">
@@ -1279,7 +1288,7 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
     </div>
     <label style="margin-top:12px">Notas<textarea name="notas" placeholder="Quién te recoge, horarios de ensayo…"></textarea></label>
     <p class="note" id="vGastoNota"></p>
-    <div class="foot"><span style="flex:1"></span><button type="button" class="ghost" id="vCancel" data-cierra>Cancelar</button><button type="submit" class="btn2">Guardar viaje</button></div>
+    <div class="foot"><span style="flex:1"></span><button type="button" class="ghost" id="vCancel" data-cierra>Cancelar</button><button type="submit" class="btn2" id="vGuardar">Guardar</button></div>
   </form>
 </dialog>
 
@@ -1372,8 +1381,8 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
       <p class="full cliHint" id="xCliHint" hidden></p>
       <label>Lugar<input name="ciudad" placeholder="Ciudad, país" /></label>
       <div class="toggles full solo-otro">
-        <label class="tg"><input type="checkbox" name="alojamiento" /><span class="sw"></span><span><b>Necesito alojamiento</b><small>Aparecerá en «Viajes» para organizarlo</small></span></label>
-        <label class="tg"><input type="checkbox" name="desplazamiento" /><span class="sw"></span><span><b>Necesito desplazamiento</b><small>Tren, avión o coche</small></span></label>
+        <label class="tg"><input type="checkbox" name="alojamiento" /><span class="sw"></span><span><b>Necesito alojamiento</b><small>Aparecerá en «Viajes › Alojamiento»</small></span></label>
+        <label class="tg"><input type="checkbox" name="desplazamiento" /><span class="sw"></span><span><b>Necesito desplazamiento</b><small>Tren, avión o coche. Aparecerá en «Viajes › Desplazamiento»</small></span></label>
       </div>
       <label class="full">Notas (opcional)<textarea name="notas" rows="2"></textarea></label>
     </div>
@@ -1651,11 +1660,11 @@ function alojElegido() {
   if (!id || !nom) return;
   history.replaceState(null, '', location.pathname + location.hash);
   const c = todosC().find((x: any) => x.id === id); if (!c) return;
-  abrirViaje(c);
+  abrirViaje(c, 'aloj');
   FV.elements.hotel.value = nom; FV.elements.direccion.value = q.get('dir') || FV.elements.direccion.value;
   if (q.get('precio')) FV.elements.alojPrecio.value = q.get('precio');
   setSeg('alojEstado', 'reservado');
-  toast('Revisa los datos y pulsa «Guardar viaje»');
+  toast('Revisa los datos y pulsa «Guardar alojamiento»');
 }
 
 /* ---------- pintar ---------- */
@@ -1920,7 +1929,7 @@ function tarjetaExtra(c: any) {
   const M = mm.querySelector('.menu')!;
   const item = (t: string, fn: () => void) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = t; x.addEventListener('click', () => { mm.open = false; fn(); }); M.append(x); };
   item('Editar', () => abrirExtra(c.estado, c));
-  if (!prop) { if (c.alojamiento === 'si' || c.desplazamiento === 'si') item('Organizar el viaje', () => { location.hash = 'viajes'; abrirViaje(c); }); }
+  if (!prop) itemsViaje(c, item);
   else item('Apuntar un gasto', () => abrirGasto(null, c.id));
   ac.append(b, mm); el.append(ac);
   return el;
@@ -1961,7 +1970,7 @@ function tarjetaContrato(c: any) {
   else if (c.facNum && (facLocal[c.id] || /^https:\/\//.test(c.facUrl || ''))) item(`Ver factura ${c.facNum}`, undefined, facLocal[c.id] || c.facUrl); else item('Crear factura', () => abrirFactura(c));
   if (pasado && c.cobrado !== 'si') { item('Ya me han pagado', () => marcarCobrado(c)); item('Recordar el pago por correo', undefined, mailCobro(c)); }
   if (!pasado) item('Añadir a Google Calendar', undefined, gcalUrl(c));
-  if (c.alojamiento === 'si' || c.desplazamiento === 'si') item('Organizar el viaje', () => { location.hash = 'viajes'; abrirViaje(c); });
+  itemsViaje(c, item);
   item(gastosDe(c.id).length ? `Apuntar otro gasto (${gastosDe(c.id).length} apuntado${gastosDe(c.id).length > 1 ? 's' : ''})` : 'Apuntar un gasto de este concierto', () => abrirGasto(null, c.id));
   ac.append(mm); el.append(ac);
   return el;
@@ -2162,19 +2171,23 @@ $('#mesHoy').onclick = () => { mesVer = new Date(hoy.getFullYear(), hoy.getMonth
 document.addEventListener('keydown', (e: KeyboardEvent) => { if (vista !== 'cal' || document.querySelector('dialog[open]') || (e.target as HTMLElement).matches('input,textarea,select')) return; if (e.key === 'ArrowLeft') $('#mesPrev').click(); if (e.key === 'ArrowRight') $('#mesNext').click(); });
 
 /* ---------- pestañas e inicio ---------- */
-const VISTAS = ['inicio', 'carrera', 'contratos', 'clientes', 'viajes', 'ingresos', 'gastos', 'hacienda', 'perfil', 'normas'];
+const VISTAS = ['inicio', 'carrera', 'contratos', 'clientes', 'alojamiento', 'desplazamiento', 'ingresos', 'gastos', 'hacienda', 'perfil', 'normas'];
 const DINERO = ['ingresos', 'gastos', 'hacienda'];
+const VIAJ = ['alojamiento', 'desplazamiento'];
+let vjModo: 'aloj' | 'trans' = 'aloj';
 const navH = () => { const t = document.querySelector<HTMLElement>('.tabs'); if (t && getComputedStyle(t).position === 'fixed') document.documentElement.style.setProperty('--navh', t.offsetHeight + 'px'); };
 addEventListener('resize', navH); addEventListener('load', navH);
 function irA() {
   navH();
   if (location.hash === '#finanzas' || location.hash === '#dinero') { let d = 'ingresos'; try { d = localStorage.getItem('tc-dinero') || d; } catch {} location.replace('#' + (DINERO.includes(d) ? d : 'ingresos')); return; }
+  if (location.hash === '#viajes') { let d = ''; try { d = localStorage.getItem('tc-viaje') || ''; } catch {} if (!VIAJ.includes(d)) d = state.contratos.some((c: any) => c.alojamiento !== 'si' && c.desplazamiento === 'si' && dCon(c) >= hoyStr) && !state.contratos.some((c: any) => c.alojamiento === 'si' && dCon(c) >= hoyStr) ? 'desplazamiento' : 'alojamiento'; location.replace('#' + d); return; }
   const v = VISTAS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'inicio';
-  document.querySelectorAll<HTMLElement>('.view').forEach(e => { e.hidden = e.dataset.view !== v; });
+  if (VIAJ.includes(v)) { vjModo = v === 'alojamiento' ? 'aloj' : 'trans'; try { localStorage.setItem('tc-viaje', v); } catch {} }
+  document.querySelectorAll<HTMLElement>('.view').forEach(e => { e.hidden = e.dataset.view !== (VIAJ.includes(v) ? 'viajes' : v); });
   document.body.dataset.view = v;
-  document.querySelectorAll('.tabs a').forEach((a: any) => { if (a.dataset.v === (DINERO.includes(v) || v === 'normas' ? 'dinero' : v === 'clientes' ? 'contratos' : v)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  document.querySelectorAll('.tabs a').forEach((a: any) => { if (a.dataset.v === (DINERO.includes(v) || v === 'normas' ? 'dinero' : v === 'clientes' ? 'contratos' : VIAJ.includes(v) ? 'viajes' : v)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (DINERO.includes(v)) { try { localStorage.setItem('tc-dinero', v); } catch {} }
-  document.querySelectorAll('#dsub a, #csub a').forEach((a: any) => { if (a.dataset.d === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  document.querySelectorAll('#dsub a, #csub a, #vsub a').forEach((a: any) => { if (a.dataset.d === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   render();
 }
 window.addEventListener('hashchange', irA);
@@ -2222,11 +2235,12 @@ function inicio() {
     H.querySelector('.hs')!.textContent = [dFin(prox) !== dCon(prox) ? `Del ${fRango(prox)}` : fLarga(dCon(prox)), ciudad(prox), prox.cliente].filter(Boolean).join(', ');
     const sts = H.querySelector('.sts')!;
     if (ev.aloj !== 'no') sts.append(chip(IC.aloj, ev.aloj === 'ok' ? 'Alojamiento reservado' : 'Alojamiento por reservar', ev.aloj));
-    if (ev.trans !== 'no') sts.append(chip(IC.trans, ev.trans === 'ok' ? 'Viaje reservado' : 'Viaje por reservar', ev.trans));
-    if (ev.aloj === 'no' && ev.trans === 'no') sts.append(chip(IC.pin, 'Sin viaje que organizar', 'ok'));
+    if (ev.trans !== 'no') sts.append(chip(IC.trans, ev.trans === 'ok' ? 'Desplazamiento reservado' : 'Desplazamiento por reservar', ev.trans));
+    if (ev.aloj === 'no' && ev.trans === 'no') sts.append(chip(IC.pin, 'Nada que reservar', 'ok'));
     const ha = H.querySelector('.ha')!;
     const b1 = document.createElement('button'); b1.type = 'button'; b1.className = 'btn2';
-    if (ev.aloj === 'pend' || ev.trans === 'pend') { b1.textContent = 'Organizar el viaje'; b1.onclick = () => abrirViaje(prox); }
+    if (ev.aloj === 'pend') { b1.textContent = 'Reservar alojamiento'; b1.onclick = () => abrirViaje(prox, 'aloj'); }
+    else if (ev.trans === 'pend') { b1.textContent = 'Reservar desplazamiento'; b1.onclick = () => abrirViaje(prox, 'trans'); }
     else { b1.textContent = 'Ver el contrato'; b1.onclick = () => abrir(prox); }
     const b2 = document.createElement('a'); b2.className = 'btn3'; b2.textContent = 'Añadir a mi calendario'; b2.href = gcalUrl(prox); b2.target = '_blank'; b2.rel = 'noopener';
     ha.append(b1, b2);
@@ -2242,8 +2256,8 @@ function inicio() {
     const n = diasHasta(new Date(dCon(c) + 'T12:00:00')), ev = estadoViaje(c);
     if (n > DIAS_PREP) return;
     const cuando = `${c.titulo}${ciudad(c) ? ', ' + ciudad(c) : ''}, ${enDias(n)}`;
-    if (ev.aloj === 'pend') tareas.push({ ic: IC.aloj, txt: 'Reservar alojamiento', sub: cuando, urg: n, cls: n <= 14 ? 'hot' : '', acc: 'Organizar', fn: () => abrirViaje(c) });
-    if (ev.trans === 'pend') tareas.push({ ic: IC.trans, txt: 'Reservar el viaje', sub: cuando, urg: n, cls: n <= 14 ? 'hot' : '', acc: 'Organizar', fn: () => abrirViaje(c) });
+    if (ev.aloj === 'pend') tareas.push({ ic: IC.aloj, txt: 'Reservar alojamiento', sub: cuando, urg: n, cls: n <= 14 ? 'hot' : '', acc: 'Organizar', fn: () => abrirViaje(c, 'aloj') });
+    if (ev.trans === 'pend') tareas.push({ ic: IC.trans, txt: 'Reservar el desplazamiento', sub: cuando, urg: n, cls: n <= 14 ? 'hot' : '', acc: 'Organizar', fn: () => abrirViaje(c, 'trans') });
   });
   state.contratos.filter((c: any) => dCon(c) < hoyStr && c.cobrado !== 'si').forEach((c: any) => {
     const n = diasHasta(new Date(dCon(c) + 'T12:00:00'));
@@ -2284,7 +2298,7 @@ function inicio() {
     const dt = document.createElement('span'); dt.className = 'dt'; const db = document.createElement('b'); db.textContent = String(f.getDate()); const dm = document.createElement('span'); dm.textContent = f.toLocaleDateString('es-ES', { month: 'short' }).replace('.', ''); dt.append(db, dm);
     const tx = document.createElement('span'); tx.className = 'agt'; const b = document.createElement('b'); b.textContent = c.titulo || 'Concierto'; const sp = document.createElement('span'); sp.className = 'sub'; sp.textContent = [ciudad(c), hecho ? (c.cobrado === 'si' ? 'hecho y cobrado' : 'hecho, sin cobrar') : enDias(n)].filter(Boolean).join(', '); tx.append(b, sp);
     const ic = document.createElement('span'); ic.className = 'agic';
-    if (!hecho) (['aloj', 'trans'] as const).forEach(k => { if (ev[k] !== 'no') { const e = document.createElement('span'); e.className = 'mini ' + ev[k]; e.innerHTML = IC[k]; e.title = (k === 'aloj' ? 'Alojamiento' : 'Viaje') + (ev[k] === 'ok' ? ' reservado' : ' por reservar'); ic.append(e); } });
+    if (!hecho) (['aloj', 'trans'] as const).forEach(k => { if (ev[k] !== 'no') { const e = document.createElement('span'); e.className = 'mini ' + ev[k]; e.innerHTML = IC[k]; e.title = (k === 'aloj' ? 'Alojamiento' : 'Desplazamiento') + (ev[k] === 'ok' ? ' reservado' : ' por reservar'); ic.append(e); } });
     bt.append(dt, tx, ic); li.append(bt); A.append(li);
   });
 
@@ -2309,15 +2323,25 @@ function nochesViaje(c: any) {
   const d = new Date(dCon(c) + 'T12:00:00'); d.setDate(d.getDate() - 1); const e = ymd(d); d.setDate(d.getDate() + 2);
   return { c: c.id, entrada: e, salida: ymd(d) };
 }
+/** Contratos que necesitan alojamiento ('aloj') o desplazamiento ('trans'), por fecha. */
+const necesitan = (t: 'aloj' | 'trans') => todosC().filter((c: any) => c.estado !== 'propuesta' && (t === 'aloj' ? c.alojamiento : c.desplazamiento) === 'si').sort((a: any, b: any) => dCon(a).localeCompare(dCon(b)));
+const pendVj = (t: 'aloj' | 'trans') => necesitan(t).filter((c: any) => dCon(c) >= hoyStr && (t === 'aloj' ? viajeDe(c.id).alojEstado : viajeDe(c.id).transEstado) !== 'reservado').length;
+/** En el menú de un contrato: una opción por cosa que organizar. */
+function itemsViaje(c: any, item: (t: string, fn: () => void) => void) {
+  if (c.alojamiento === 'si') item('Organizar el alojamiento', () => { location.hash = 'alojamiento'; abrirViaje(c, 'aloj'); });
+  if (c.desplazamiento === 'si') item('Organizar el desplazamiento', () => { location.hash = 'desplazamiento'; abrirViaje(c, 'trans'); });
+}
 function viajes() {
-  const con = todosC().filter((c: any) => c.estado !== 'propuesta' && (c.alojamiento === 'si' || c.desplazamiento === 'si')).sort((a: any, b: any) => dCon(a).localeCompare(dCon(b)));
+  const t = vjModo, al = t === 'aloj', con = necesitan(t);
   const fut = con.filter((c: any) => dCon(c) >= hoyStr), pas = con.filter((c: any) => dCon(c) < hoyStr).reverse();
-  let pend = 0; fut.forEach((c: any) => { const v = viajeDe(c.id); if (c.alojamiento === 'si' && v.alojEstado !== 'reservado') pend++; if (c.desplazamiento === 'si' && v.transEstado !== 'reservado') pend++; });
-  $('#vjSub').textContent = !fut.length ? 'No tienes viajes próximos. Marca «Necesito alojamiento» o «desplazamiento» en un contrato y aparecerá aquí.' : pend ? `Te quedan ${pend} cosa${pend > 1 ? 's' : ''} por reservar.` : 'Todo reservado. ¡Buen viaje!';
+  const pend = pendVj(t), pa = pendVj('aloj'), pt = pendVj('trans');
+  $('#vAlN').textContent = pa ? `${pa} por reservar` : ''; $('#vTrN').textContent = pt ? `${pt} por reservar` : '';
+  $('#vjTit').textContent = al ? 'Alojamiento' : 'Desplazamiento';
+  $('#vjSub').textContent = !fut.length ? `No tienes conciertos próximos con ${al ? 'alojamiento' : 'desplazamiento'}. Marca «Necesito ${al ? 'alojamiento' : 'desplazamiento'}» en un contrato y aparecerá aquí.` : pend ? `Te queda${pend > 1 ? 'n' : ''} ${pend} ${al ? 'alojamiento' : 'desplazamiento'}${pend > 1 ? 's' : ''} por reservar.` : 'Todo reservado. ¡Buen viaje!';
   pintaViajes($('#vjLista'), fut); pintaViajes($('#vjPasLista'), pas);
   $('#vjPas').hidden = !pas.length;
-  const nr = porRecomendar(3650).length;
-  $('#vjPas summary').textContent = nr ? `Viajes ya pasados · ¿recomiendas ${nr > 1 ? 'alguno de tus ' + nr + ' alojamientos' : 'tu alojamiento'}?` : 'Viajes ya pasados';
+  const nr = al ? porRecomendar(3650).length : 0;
+  $('#vjPas summary').textContent = nr ? `Ya pasados · ¿recomiendas ${nr > 1 ? 'alguno de tus ' + nr + ' alojamientos' : 'tu alojamiento'}?` : 'Ya pasados';
 }
 function pintaViajes(L: HTMLElement, lista: any[]) {
   L.replaceChildren();
@@ -2344,26 +2368,29 @@ function pintaViajes(L: HTMLElement, lista: any[]) {
       if (tipo === 'aloj' && !ok && dCon(c) >= hoyStr) { const a = document.createElement('a'); a.className = 'btn3 sm alrec'; a.href = urlAloj(c.ciudad, nochesViaje(c)); a.textContent = c.ciudad ? `Casas recomendadas en ${String(c.ciudad).split(',')[0]}` : 'Casas recomendadas por artistas'; t.append(a); }
       b.append(i, t); row.append(b);
     };
-    bloque('aloj', c.alojamiento === 'si'); bloque('trans', c.desplazamiento === 'si');
+    bloque(vjModo, true);
     const bx = document.createElement('div'); bx.className = 'acts2';
-    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn2'; btn.textContent = 'Organizar viaje'; btn.onclick = () => abrirViaje(c);
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn2'; btn.textContent = vjModo === 'aloj' ? 'Organizar alojamiento' : 'Organizar desplazamiento'; btn.onclick = () => abrirViaje(c, vjModo);
     const sh = document.createElement('button'); sh.type = 'button'; sh.className = 'ghost'; sh.textContent = 'Compartir hoja de ruta'; sh.onclick = () => compartirRuta(c);
     bx.append(btn, sh);
-    if (dCon(c) < hoyStr && c.alojamiento === 'si' && v.hotel && !recoHecha(c.id)) { const r = document.createElement('button'); r.type = 'button'; r.className = 'ghost'; r.textContent = 'Recomendar el alojamiento'; r.onclick = () => abrirRec(c); bx.append(r); }
+    if (vjModo === 'aloj' && dCon(c) < hoyStr && c.alojamiento === 'si' && v.hotel && !recoHecha(c.id)) { const r = document.createElement('button'); r.type = 'button'; r.className = 'ghost'; r.textContent = 'Recomendar el alojamiento'; r.onclick = () => abrirRec(c); bx.append(r); }
     el.append(hd, row, bx); L.append(el);
   });
 }
 const FV = $('#formV'); let viajeId = '';
 document.querySelectorAll<HTMLElement>('.seg2').forEach(sg => sg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { sg.dataset.val = b.dataset.v; sg.querySelectorAll('button').forEach(x => x.setAttribute('aria-selected', String(x === b))); })));
 const setSeg = (name: string, v: string) => { const sg = document.querySelector<HTMLElement>(`.seg2[data-name=${name}]`)!; sg.dataset.val = v; sg.querySelectorAll('button').forEach(x => x.setAttribute('aria-selected', String(x.dataset.v === v))); };
-function abrirViaje(c: any) {
+function abrirViaje(c: any, t?: 'aloj' | 'trans') {
   viajeId = c.id; const v = viajeDe(c.id); FV.reset();
-  $('#vTit').textContent = c.titulo; $('#vSub').textContent = [fRango(c) || fCorta(dCon(c)), c.ciudad].filter(Boolean).join(', ');
+  const modo = t || (c.alojamiento === 'si' ? 'aloj' : 'trans');
+  $('#vTit').textContent = `${modo === 'aloj' ? 'Alojamiento' : 'Desplazamiento'}: ${c.titulo}`;
+  $('#vGuardar').textContent = modo === 'aloj' ? 'Guardar alojamiento' : 'Guardar desplazamiento'; $('#vSub').textContent = [fRango(c) || fCorta(dCon(c)), c.ciudad].filter(Boolean).join(', ');
   G_CAB_VIAJE.forEach(k => { if (FV.elements[k] && v[k] !== undefined && v[k] !== '') FV.elements[k].value = v[k]; });
   if (!v.entrada && dCon(c)) { const d = new Date(dCon(c) + 'T12:00:00'); d.setDate(d.getDate() - 1); FV.elements.entrada.value = ymd(d); const s2 = new Date(dFin(c) + 'T12:00:00'); s2.setDate(s2.getDate() + 1); FV.elements.salida.value = ymd(s2); }
   setSeg('alojEstado', v.alojEstado || 'pendiente'); setSeg('transEstado', v.transEstado || 'pendiente');
   const rec = $('#vAlojRec') as HTMLAnchorElement; rec.href = urlAloj(c.ciudad, nochesViaje(c)); rec.textContent = c.ciudad ? `Ver casas recomendadas por otros artistas en ${String(c.ciudad).split(',')[0]}` : 'Ver casas recomendadas por otros artistas';
-  $('#fsAloj').hidden = c.alojamiento !== 'si'; $('#fsTrans').hidden = c.desplazamiento !== 'si';
+  $('#fsAloj').hidden = modo !== 'aloj'; $('#fsTrans').hidden = modo !== 'trans';
+  $('#dlgV').dataset.modo = modo;
   $('#vGastoNota').textContent = 'Si lo pagas tú, guárdalo también en «Gastos» con su factura: así cuenta para Hacienda.';
   $('#dlgV').showModal();
 }
@@ -2408,7 +2435,7 @@ FV.addEventListener('submit', async (e: Event) => {
     if (DEMO) { state.viajes = [...(state.viajes || []).filter((x: any) => x.contratoId !== viajeId), v]; demoSave(); render(); }
     else setData(await api('saveViaje', { viaje: v }));
     const n = await gastosDesdeViaje(v);
-    $('#dlgV').close(); toast(n ? 'Viaje guardado y apuntado en tus gastos' : 'Viaje guardado');
+    const q = $('#dlgV').dataset.modo === 'trans' ? 'Desplazamiento guardado' : 'Alojamiento guardado'; $('#dlgV').close(); toast(n ? q + ' y apuntado en tus gastos' : q);
   } catch (err: any) { toast('No se pudo guardar: ' + err.message); }
 });
 

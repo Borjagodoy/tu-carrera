@@ -84,7 +84,7 @@ footer a{color:inherit}
 </style>
 </head>
 <body>
-<header><div class="wrap"><a class="logo" href="/">tu carrera<span aria-hidden="true"></span></a><a class="btn" href="/app/#viajes">Volver a mis viajes</a></div></header>
+<header><div class="wrap"><a class="logo" href="/">tu carrera<span aria-hidden="true"></span></a><a class="btn" href="/app/#alojamiento">Volver a mis alojamientos</a></div></header>
 <main><div class="wrap">
   <div class="cab"><h1>Alojamientos <mark>recomendados</mark> por artistas</h1>
   <p class="intro">Casas y pisos donde otros cantantes han dormido bien: cerca del teatro, tranquilos y, muchas veces, donde se puede calentar la voz.</p></div>
@@ -206,7 +206,7 @@ function abrir(a: Aloj, nuevo: boolean) {
   if (contrato) {
     const q = new URLSearchParams({ c: contrato, aloj: a.nombre, dir: [a.direccion || a.zona, a.ciudad].filter(Boolean).join(', ') });
     if (a.precio && noches) q.set('precio', String(a.precio * noches));
-    const b = el('a', 'btn', 'Ya lo reservé: guardarlo en mi viaje') as HTMLAnchorElement; b.href = '/app/?' + q + '#viajes'; acc.append(b);
+    const b = el('a', 'btn', 'Ya lo reservé: guardarlo en mi alojamiento') as HTMLAnchorElement; b.href = '/app/?' + q + '#alojamiento'; acc.append(b);
   }
   der.append(acc);
   if (a.op.length) { const s3 = el('section', 'secc'); s3.append(el('h2', '', 'Lo que dicen otros artistas')); a.op.forEach(o => { const q = el('blockquote', '', `«${o.t}»`); if (o.q) q.append(el('small', '', o.q)); s3.append(q); }); der.append(s3); }
