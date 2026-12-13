@@ -776,6 +776,23 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
  .hero3 .ha{align-items:stretch}.hero3 .ha .btn2{width:100%}
  .hero3:not(:has(.dt)){grid-template-columns:1fr;grid-template-areas:"ht" "ha"}
 }
+/* Cabecera móvil: una sola fila fija arriba, con invitar y perfil siempre a mano */
+@media(min-width:601px){.invChip{display:none!important}}
+@media(max-width:600px){
+ header{position:sticky!important;top:0;z-index:8;overflow:visible!important;background:#fff!important;padding:10px 16px 10px!important;border-bottom:1px solid var(--line)}
+ header .top,body[data-view=inicio] header .top{flex-wrap:nowrap!important;gap:8px!important;align-items:center}
+ header .top>div:first-child{flex:1;min-width:0}
+ header .top h1{font-size:22px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ header .top .acts,body[data-view=inicio] header .top .acts{width:auto!important;flex:none;display:flex;gap:8px;align-items:center}
+ .acts select{min-height:44px;padding-left:10px;padding-right:26px;font-size:15px}
+ .invChip{position:relative;width:44px;height:44px;min-height:44px;padding:0!important;justify-content:center;border-radius:999px}
+ .invChip .ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
+ .invChip span{display:none!important}
+ .invChip b:not([hidden]){display:grid!important;place-items:center;position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--ink);color:#fff;font-size:11px;font-weight:700;line-height:1}
+ .pbtn{width:44px;height:44px;min-height:44px;padding:0!important;justify-content:center;border-radius:999px!important}
+ .pbtn #uNom{display:none}
+ .pbtn img,.pbtn .ic{width:36px;height:36px}
+}
 </style>
 </head>
 <body data-client={CLIENT}>
@@ -796,7 +813,7 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
     <div><h1 id="saludo">Hola</h1><p id="hoyTxt"></p></div>
     <div class="acts">
       <select id="anio" aria-label="Año"></select>
-      <a href="#perfil" class="invChip" id="invChip" hidden aria-label="Invita y gana meses gratis"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/></svg><span id="invChipT">Invita</span><b id="invChipN" hidden></b></a>
+      <a href="#perfil" class="invChip" id="invChip" aria-label="Invita y gana meses gratis"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/></svg><span id="invChipT">Invita</span><b id="invChipN" hidden></b></a>
       <a href="#perfil" class="pbtn" id="pbtn" aria-label="Tu perfil"><img id="uFoto" alt="" referrerpolicy="no-referrer" /><svg class="ic" id="uIc" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span id="uNom">Perfil</span></a>
       <button class="btn2" id="nuevo">+ Añadir</button>
     </div>
@@ -3714,7 +3731,7 @@ const fCorta2 = (f: string) => f ? new Date(f + 'T12:00:00').toLocaleDateString(
 function pintaInv() {
   const e = INV, on = !!e?.codigo;
   $('#invBox').hidden = !on; $('#invOff').hidden = on || !invListo;
-  const chip = $('#invChip'); chip.hidden = true; // La invitación vive en Perfil, sin ruido en la cabecera.
+  const chip = $('#invChip'); chip.hidden = false; // En móvil, siempre en la cabecera (en escritorio se oculta por CSS).
   if (!on) { $('#invCard').hidden = $('#invRef').hidden = true; return; }
   const E = e!, n = E.meses;
   // Cabecera: siempre a mano, con tus meses si ya tienes.
@@ -3782,7 +3799,7 @@ const comparte = () => { if (INV) I.compartir(INV.codigo); };
 $('#invCopiar').onclick = copiaEnlace; $('#dInvCop').onclick = copiaEnlace;
 $('#invShare').onclick = comparte; $('#dInvSh').onclick = comparte;
 const verInvita = () => { try { sessionStorage.setItem('pTab', 'inv'); } catch {} verApartado('inv'); };
-['#invCard', '#invChip'].forEach(s => $(s).addEventListener('click', verInvita));
+['#invCard', '#invChip'].forEach(s => $(s).addEventListener('click', () => { verInvita(); scrollTo(0, 0); }));
 $('#dOkVer').onclick = () => { ($('#dlgInvOk') as HTMLDialogElement).close(); location.hash = 'perfil'; verInvita(); };
 $('#invRefB').onclick = () => abrir(null);
 PTABS.find(b => b.dataset.tab === 'inv')?.addEventListener('click', () => refrescaInv(state.contratos.length > 0, I.toca(5)).catch(() => {}));
