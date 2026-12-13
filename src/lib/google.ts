@@ -86,7 +86,8 @@ export async function iniciar(clientId: string) {
         marcaSesion(!j.sinRefresh);
         pending?.(token);
       } catch (e: any) {
-        if (e.message === 'SIN_SERVIDOR') { tokenClient.requestAccessToken({ prompt: 'select_account' }); return; }
+        // Ya no se puede abrir otra ventana (no viene de un clic): el siguiente clic usa el modo sin servidor.
+        if (e.message === 'SIN_SERVIDOR') { pendingErr?.(new Error('REINTENTA')); return; }
         pendingErr?.(e);
       }
     },
@@ -104,6 +105,11 @@ export async function iniciar(clientId: string) {
   });
   try { const c = JSON.parse(localStorage.getItem('tc-cal') || 'null'); if (c && c.exp > Date.now()) { calTok = c.t; calCad = c.exp; } } catch {}
   try { const c = JSON.parse(localStorage.getItem('mar-gtok') || 'null'); if (c && c.exp > Date.now()) { token = c.t; caduca = c.exp; } } catch {}
+  // Antes del clic se comprueba si /api/auth funciona. Si no (falta GOOGLE_CLIENT_SECRET), el clic
+  // abre directamente la ventana del modo sin servidor: abrirla después, desde la respuesta del
+  // servidor, la bloqueaba el navegador y había que pulsar «Entrar» dos veces.
+  if (!token) { try { await renovar(); } catch {} } // si hay sesión guardada, ya entra sin clic
+  else { try { await post('/api/auth/refresh'); } catch {} }
 }
 
 /** Abre la ventana de Google. Con servidor, la sesión queda guardada semanas. */
