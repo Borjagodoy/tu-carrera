@@ -3,6 +3,7 @@ import Analitica from '../components/Analitica.astro';
 // Landing comercial de «Tu carrera». Borrador para revisión: noindex hasta que Borja decida publicarla.
 // La app vive en /app. Quitar el noindex cuando Borja confirme los precios.
 const APP_URL = '/app/';
+const BETA_URL = '/beta';
 const plans = [
   {
     id: 'gratis', name: 'Gratis', month: 0, year: 0,
@@ -236,7 +237,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
         <h1>Tú pon la voz. Las cuentas, aquí.</h1>
         <p class="lead">Haz una foto al contrato y sabrás cuánto te queda, sin hacer una sola cuenta.</p>
         <div class="ctas">
-          <a class="btn pri" href={APP_URL}>Empieza gratis con Google</a>
+          <a class="btn pri" href={BETA_URL}>Empieza gratis con Google</a>
         </div>
         <p class="fine">Sin tarjeta. Tus datos se quedan en tu Google Drive.</p>
       </div>
@@ -375,7 +376,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
             <ul>{p.items.map((i) => <li>{i}</li>)}</ul>
             {p.soon
               ? <span class="soonx">{p.cta}</span>
-              : <a class={`btn ${p.featured ? 'pri' : 'sec'}`} href={APP_URL}>{p.cta}</a>}
+              : <a class={`btn ${p.featured ? 'pri' : 'sec'}`} href={BETA_URL}>{p.cta}</a>}
           </article>
         ))}
       </div>
@@ -396,7 +397,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
     <div class="wrap">
       <h2 id="t-final">Tu próxima temporada, en orden desde el primer contrato</h2>
       <p>Gratis para siempre con hasta 5 contratos al año.</p>
-      <div class="ctas"><a class="btn pri" href={APP_URL}>Empieza gratis con Google</a></div>
+      <div class="ctas"><a class="btn pri" href={BETA_URL}>Empieza gratis con Google</a></div>
     </div>
   </section>
 </main>
