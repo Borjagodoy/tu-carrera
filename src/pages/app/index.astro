@@ -1141,7 +1141,7 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
       <h3>Calendario de pagos <span class="lbl" id="calAnio"></span></h3>
       <p class="note" style="margin:2px 0 10px">IVA (modelo 303) e IRPF (modelo 130) se presentan y pagan en el mismo plazo. Si domicilias el pago, el banco lo carga el último día, pero hay que presentarlo unos días antes.</p>
       <p class="note" id="h111n" style="margin:-4px 0 10px" hidden>Modelo 111: cuando te factura un profesional con IRPF (un pianista, un fotógrafo…) tú le pagas la factura sin esa retención y la ingresas en Hacienda cada trimestre. Mismo plazo que el 303, salvo el 4.º trimestre: del 1 al 20 de enero. En enero se presenta además el resumen del año (modelo 190), hasta el 31.</p>
-      <div class="gest"><div><b>Paquete para tu gestoría</b><span class="sub">Un archivo .zip con tus facturas, tus gastos con sus tickets y el resumen del trimestre.</span></div><div class="acts2"><select id="pqT" aria-label="Trimestre"><option value="0">1er trimestre</option><option value="1">2º trimestre</option><option value="2">3er trimestre</option><option value="3">4º trimestre</option></select><button type="button" class="btn2" id="pqGo">Descargar</button></div></div>
+      <div class="gest"><div><b>Paquete para tu gestoría</b><span class="sub">Un archivo .zip con tus facturas, la carpeta de gastos con sus tickets (y a qué contrato van) y el resumen del trimestre.</span></div><div class="acts2"><select id="pqT" aria-label="Trimestre"><option value="0">1er trimestre</option><option value="1">2º trimestre</option><option value="2">3er trimestre</option><option value="3">4º trimestre</option></select><button type="button" class="btn2" id="pqGo">Descargar</button></div></div>
       <div class="gest nom" id="hNom" hidden></div>
       <a class="gest nlink" href="#normas"><div><b>Leyes que te afectan</b><span class="sub">IVA del 10 %, retención del 7 %, paro de artistas, cotizar entre contratos… explicado en sencillo y con el enlace al BOE.</span></div><span class="btn3 sm">Ver la guía</span></a>
       <details class="opts"><summary>Ver los cuatro trimestres</summary>
@@ -3265,13 +3265,22 @@ $('#pqGo').onclick = async () => {
     const zip = new JSZip(), T = `${y}-T${qi + 1}`;
     zip.file('facturas-emitidas.csv', csv([['Nº factura', 'Fecha', 'Cliente', 'NIF cliente', 'Concepto', 'Base', 'IVA %', 'IVA', 'Retención %', 'Retención', 'Total', 'Cobrado'], ...con.map((c: any) => { const k = calc(c, a); return [c.facNum || '', c.fecha, c.cliente, c.clienteNif || '', c.titulo, num2(k.base), c.ivaPct, num2(k.iva), c.retencionPct, num2(k.ret), num2(k.ingreso), c.cobrado === 'si' ? 'Sí' : 'No']; })]));
     zip.file('agencia.csv', csv([['Fecha', 'Contrato', 'Comisión', 'IVA comisión'], ...con.filter((c: any) => +c.agenciaPct).map((c: any) => { const k = calc(c, a); return [c.fecha, c.titulo, num2(k.comision), num2(k.ivaAg)]; })]));
-    zip.file('gastos.csv', csv([['Fecha', 'Concepto', 'Tipo', 'Base', 'IVA %', 'IVA', 'Retención %', 'Retención (111)', 'Parte de trabajo %', 'Factura'], ...gas.map((x: any) => { const k = calcG(x); return [x.fecha, x.concepto, catTxt(x.categoria), num2(k.base), x.ivaPct, num2(k.iva), +x.irpfPct || 0, num2(k.ret), x.deduciblePct, x.facturaUrl ? 'Sí' : 'Falta']; })]));
+    const limpia = (t: any) => String(t || '').replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, ' ').trim();
+    const usados = new Set<string>(), nomArch = (x: any) => { const b = limpia(`${x.fecha} ${x.concepto || 'Gasto'}`) || 'gasto'; let n = b, i = 2; while (usados.has(n)) n = `${b} (${i++})`; usados.add(n); return n; };
+    const arch = new Map<any, string>(); for (const x of gas) if (x.facturaId) arch.set(x, nomArch(x));
+    const conDe = (x: any) => todosC().find((c: any) => c.id === x.contratoId);
+    zip.file('gastos.csv', csv([['Fecha', 'Concepto', 'Tipo', 'Base', 'IVA %', 'IVA', 'Retención %', 'Retención (111)', 'Parte de trabajo %', 'Contrato', 'Fecha del contrato', 'Cliente del contrato', 'Factura', 'Archivo en la carpeta gastos'], ...gas.map((x: any) => { const k = calcG(x), c = conDe(x); return [x.fecha, x.concepto, catTxt(x.categoria), num2(k.base), x.ivaPct, num2(k.iva), +x.irpfPct || 0, num2(k.ret), x.deduciblePct, c ? c.titulo : '', c ? dCon(c) + (dFin(c) !== dCon(c) ? ' a ' + dFin(c) : '') : '', c ? c.cliente || '' : '', x.facturaUrl ? 'Sí' : 'Falta', arch.get(x) || '']; })]));
     if (noms.length) zip.file('nominas.csv', csv([['Fecha', 'Empresa', 'Concepto', 'Bruto', 'Retención %', 'Retención', 'Seguridad Social', 'Neto ingresado', 'Días cotizados'], ...noms.map((c: any) => { const k = calc(c, a); return [c.fecha, c.cliente, c.titulo, num2(k.base), c.retencionPct, num2(k.ret), num2(k.ss), num2(k.ingreso), c.diasCot || '']; })]));
     zip.file('resumen.txt', `Resumen ${T}\n\nIVA a pagar (modelo 303, estimado): ${eur(r.iva)}\nPago fraccionado IRPF (modelo 130, estimado): ${h.exento ? 'no aplica' : eur(r.irpf)}\nRetenciones de facturas de gasto (modelo 111, estimado): ${eur(r.r111)}${qi === 3 && r.r111 > 0 ? ' (plazo hasta el 20 de enero)' : ''}\nPlazo: ${r.plazo.largo}\n\nFacturas emitidas: ${con.length}\nNóminas: ${noms.length}\nGastos: ${gas.length}\n\nCifras orientativas generadas por la plataforma; revisadlas antes de presentar.\n`);
     if (!DEMO) {
       for (const c of con) if (c.facId) zip.file(`facturas/${c.facNum || c.id}.pdf`, await conSesion(() => G.descargar(c.facId)));
-      for (const x of gas) if (x.facturaId) { const b = await conSesion(() => G.descargar(x.facturaId)); const ext = b.type.includes('pdf') ? 'pdf' : b.type.includes('png') ? 'png' : 'jpg'; zip.file(`tickets/${x.fecha} ${String(x.concepto).replace(/[\\/:*?"<>|]/g, '')}.${ext}`, b); }
-    }
+      const carpeta = zip.folder('gastos')!; let fallan = 0;
+      for (const x of gas) if (x.facturaId) {
+        try { const b = await conSesion(() => G.descargar(x.facturaId)); const ext = b.type.includes('pdf') ? 'pdf' : b.type.includes('png') ? 'png' : b.type.includes('webp') ? 'webp' : 'jpg'; carpeta.file(`${arch.get(x)}.${ext}`, b); }
+        catch { fallan++; }
+      }
+      if (fallan) zip.file('gastos/LEEME.txt', `No se pudieron descargar ${fallan} archivo(s) de gasto desde Drive. Revisa en la app que la factura sigue subida.\n`);
+    } else zip.folder('gastos');
     const blob = await zip.generateAsync({ type: 'blob' });
     const aa = document.createElement('a'); aa.href = URL.createObjectURL(blob); aa.download = `gestoria-${T}.zip`; document.body.append(aa); aa.click(); aa.remove();
     toast('Paquete descargado');
