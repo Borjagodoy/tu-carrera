@@ -1,0 +1,28 @@
+---
+// Etiquetas de buscadores y redes para las páginas públicas. Dominio principal: tucarrera.app.
+interface Props { titulo: string; descripcion: string; ruta: string; imagen?: string; noindex?: boolean; datos?: object[] }
+const { titulo, descripcion, ruta, imagen = '/og.png', noindex = false, datos = [] } = Astro.props;
+const SITIO = 'https://tucarrera.app';
+const url = SITIO + ruta;
+const img = SITIO + imagen;
+---
+<title>{titulo}</title>
+<meta name="description" content={descripcion} />
+<meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1'} />
+<link rel="canonical" href={url} />
+<meta property="og:site_name" content="Tu Carrera" />
+<meta property="og:locale" content="es_ES" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content={url} />
+<meta property="og:title" content={titulo} />
+<meta property="og:description" content={descripcion} />
+<meta property="og:image" content={img} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={titulo} />
+<meta name="twitter:description" content={descripcion} />
+<meta name="twitter:image" content={img} />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/icon-192.png" />
+{datos.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}

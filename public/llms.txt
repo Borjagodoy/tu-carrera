@@ -1,0 +1,14 @@
+# Tu Carrera
+
+> App web en español para que músicos, cantantes, actores y bailarines autónomos en España gestionen su carrera: contratos, facturas con IVA y retención de IRPF, viajes, gastos y los modelos de Hacienda (303, 130 y 111). Los datos se guardan en el Google Drive de cada artista. Las cifras fiscales son estimaciones y no son asesoría fiscal.
+
+## Páginas
+- [Calculadora de caché para artistas](https://tucarrera.app/calculadora): calcula gratis lo que queda limpio de un caché (IVA del 10 % o 21 %, retención del 15 % o 7 %, agencia, gastos y renta), del bruto al neto y del neto al bruto.
+- [Leyes que te afectan como artista](https://tucarrera.app/leyes): normas del BOE sobre IVA, IRPF, Seguridad Social, contratos y derechos de intérprete, explicadas en sencillo.
+- [Tu Carrera](https://tucarrera.app/): qué hace la app, planes y preguntas frecuentes.
+- [Beta](https://tucarrera.app/beta): inscripción a la beta de artistas fundadores.
+
+## Datos clave
+- IVA de un artista persona física que actúa para quien organiza el espectáculo: 10 %. Con sociedad o a un intermediario: 21 %.
+- Retención de IRPF: 15 %; 7 % el año de alta y los dos siguientes, o si el año anterior los ingresos artísticos fueron menos de 15.000 € y más del 75 % de los de trabajo.
+- Caché bruto = con impuestos incluidos. Neto = lo que llega a la cuenta (base + IVA − retención).
