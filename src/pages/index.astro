@@ -215,7 +215,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 </style>
 </head>
 <body>
-<a class="betab" id="betab" href="/beta"><b>Beta cerrada:</b> apúntate hasta el 18 de diciembre. <u>Quiero entrar</u></a>
+<a class="betab" id="betab" href="/beta"><b>Beta cerrada:</b> apúntate hasta el 20 de diciembre. <u>Quiero entrar</u></a>
 <header>
   <div class="wrap">
     <a class="logo" href="#inicio">tu carrera<span aria-hidden="true"></span></a>
@@ -420,8 +420,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
       nombreDe(ref).then(n => { if (n) el.querySelector('b')!.textContent = `${n} te invita a Tu Carrera.`; });
     }
   } catch {}
-  // La franja de la beta desaparece al cerrar la inscripción (18 dic, 23:59 en Madrid).
-  if (Date.now() > Date.parse('2026-12-18T23:59:59+01:00')) document.getElementById('betab')!.hidden = true;
+  // La franja de la beta desaparece al cerrar la inscripción (20 dic, 23:59 en Madrid).
+  if (Date.now() > Date.parse('2026-12-20T23:59:59+01:00')) document.getElementById('betab')!.hidden = true;
   // Quien ya ha usado la app ve un acceso directo a su espacio.
   try { if (localStorage.getItem('mar-email')) { const e = document.getElementById('entrar'); if (e) e.textContent = 'Ir a mi carrera'; } } catch {}
 

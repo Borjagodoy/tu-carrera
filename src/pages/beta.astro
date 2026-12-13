@@ -5,9 +5,9 @@ const ESPECIALIDADES = ['Cantante', 'Instrumentista', 'Dirección', 'Actor o act
 const CONTRATOS = ['1 a 5', '6 a 15', '16 a 30', 'Más de 30'];
 const GESTORIA = ['Sí', 'No', 'Me ayuda alguien a veces'];
 const fechas = [
-  ['Hasta el 18 dic', 'Te apuntas', 'Un minuto: nombre, correo y tres preguntas.'],
-  ['19 dic', 'Elegimos a los 10', 'Te escribimos a todos, entres o no.'],
-  ['20 dic', 'Empieza la beta', 'Los fundadores entran y nos cuentan qué mejorar.'],
+  ['Hasta el 20 dic', 'Te apuntas', 'Un minuto: nombre, correo y tres preguntas.'],
+  ['21 dic', 'Elegimos a los 10', 'Te escribimos a todos, entres o no.'],
+  ['22 dic', 'Empieza la beta', 'Los fundadores entran y nos cuentan qué mejorar.'],
 ];
 ---
 <!doctype html>
@@ -17,9 +17,9 @@ const fechas = [
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="robots" content="noindex, nofollow" />
 <title>Beta de Tu carrera: 10 plazas de artista fundador</title>
-<meta name="description" content="Apúntate a la beta de Tu carrera hasta el 18 de diciembre. 10 plazas de fundador; el resto, primer mes gratis cuando entre." />
+<meta name="description" content="Apúntate a la beta de Tu carrera hasta el 20 de diciembre. 10 plazas de fundador; el resto, primer mes gratis cuando entre." />
 <meta property="og:title" content="Beta de Tu carrera: 10 plazas de fundador" />
-<meta property="og:description" content="Contratos, viajes, gastos y Hacienda para artistas. Apúntate hasta el 18 de diciembre." />
+<meta property="og:description" content="Contratos, viajes, gastos y Hacienda para artistas. Apúntate hasta el 20 de diciembre." />
 <meta property="og:type" content="website" />
 <meta property="og:image" content="/icon-512.png" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -131,7 +131,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   <section class="hero">
     <div class="wrap">
       <div>
-        <span class="tag">Beta · inscríbete hasta el 18 de diciembre</span>
+        <span class="tag">Beta · inscríbete hasta el 20 de diciembre</span>
         <h1>Sé de los <mark>10 artistas</mark> fundadores</h1>
         <p class="lead">Tus contratos, viajes, gastos y Hacienda en un solo sitio, sin hacer cuentas. Antes de abrirla a todo el mundo, queremos probarla contigo.</p>
         <div class="plazas">
@@ -139,7 +139,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
             <b>10</b>
             <h3>plazas de fundador</h3>
             <ul>
-              <li>Entras el 20 de diciembre</li>
+              <li>Entras el 22 de diciembre</li>
               <li>Gratis toda la beta y 6 meses más</li>
               <li>Después, 8 € al mes para siempre</li>
             </ul>
@@ -160,7 +160,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
       <div class="form" id="caja">
         <form id="f" novalidate>
           <h2 id="tit">Apúntate</h2>
-          <p class="sub" id="sub">Un minuto. Te escribimos el 19 de diciembre.</p>
+          <p class="sub" id="sub">Un minuto. Te escribimos el 21 de diciembre.</p>
 
           <div class="campo" data-c="nombre">
             <label for="nombre">Tu nombre</label>
@@ -200,7 +200,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
         <div class="hecho" id="hecho" hidden>
           <div class="ok" aria-hidden="true">✓</div>
           <h2 id="hTit">¡Ya estás dentro de la lista!</h2>
-          <p id="hTxt">El 19 de diciembre te escribimos para decirte si eres fundador. Si no, tendrás tu primer mes gratis cuando entres.</p>
+          <p id="hTxt">El 21 de diciembre te escribimos para decirte si eres fundador. Si no, tendrás tu primer mes gratis cuando entres.</p>
           <div class="invita" id="invita" hidden>
             <h3>Adelanta puestos</h3>
             <p>Cada amigo que se apunte con tu enlace te adelanta 10 puestos. Con 3 amigos entras el 13 de enero.</p>
@@ -241,7 +241,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 
 <script>
 const ABRE = Date.parse('2026-12-12T00:00:00+01:00');
-const CIERRA = Date.parse('2026-12-19T00:00:00+01:00');
+const CIERRA = Date.parse('2026-12-21T00:00:00+01:00');
 const $ = (id: string) => document.getElementById(id)!;
 const f = $('f') as HTMLFormElement, btn = $('btn') as HTMLButtonElement, estado = $('estado');
 const q = new URLSearchParams(location.search);
@@ -301,7 +301,7 @@ f.addEventListener('submit', async (e) => {
     const r = await fetch('/api/beta', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(v) });
     const j = await r.json().catch(() => ({}));
     if (r.ok && j.ok) {
-      if (j.yaEstabas) { $('hTit').textContent = 'Ya estabas en la lista'; $('hTxt').textContent = 'Hemos guardado tus respuestas nuevas. El 19 de diciembre te escribimos.'; }
+      if (j.yaEstabas) { $('hTit').textContent = 'Ya estabas en la lista'; $('hTxt').textContent = 'Hemos guardado tus respuestas nuevas. El 21 de diciembre te escribimos.'; }
       if (j.codigo) {
         const url = location.origin + '/beta?ref=' + j.codigo;
         ($('enlace') as HTMLInputElement).value = url;
