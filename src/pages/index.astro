@@ -41,7 +41,7 @@ const TITULO = 'Tu Carrera: app para gestionar tu carrera de artista, facturas y
 const DESC = 'La app para músicos, cantantes y artistas autónomos: contratos, facturas con IVA y retención, viajes, gastos y modelos de Hacienda (303, 130, 111). Calculadora de caché gratis. Tus datos en tu Google Drive.';
 const SITIO = 'https://tucarrera.app';
 const DATOS = [
-  { '@context': 'https://schema.org', '@type': 'Organization', name: 'Tu Carrera', url: SITIO, logo: SITIO + '/icon-512.png', sameAs: ['https://www.instagram.com/tucarrera.app/'] },
+  { '@context': 'https://schema.org', '@type': 'Organization', name: 'Tu Carrera', url: SITIO, logo: SITIO + '/icon-512.png', email: 'hola@tucarrera.app', sameAs: ['https://www.instagram.com/tucarrera.app/'] },
   { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Tu Carrera', url: SITIO, inLanguage: 'es-ES' },
   {
     '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Tu Carrera', url: SITIO,
@@ -337,6 +337,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
     <a href="/calculadora" style="color:inherit">Calculadora de caché para artistas</a>
     <a href="/leyes" style="color:inherit">Leyes que te afectan como artista</a>
     <a href="https://www.instagram.com/tucarrera.app/" target="_blank" rel="noopener" style="color:inherit">Instagram @tucarrera.app</a>
+    <a href="mailto:hola@tucarrera.app" style="color:inherit">hola@tucarrera.app</a>
     <span>Los cálculos fiscales son estimaciones y no son asesoría fiscal.</span>
   </div>
 </footer>
