@@ -1,14 +1,28 @@
 ---
 // Vercel Web Analytics (gratis, sin cookies). soloSinSesion: no cuenta a quien ya ha entrado con Google.
+// Actualizado para usar el paquete oficial @vercel/analytics
 interface Props { soloSinSesion?: boolean }
 const { soloSinSesion = false } = Astro.props;
 ---
-<script is:inline define:vars={{ soloSinSesion }}>
-  (function () {
-    var sesion = false; try { sesion = localStorage.getItem('tc-sesion') === '1'; } catch (e) {}
-    if (soloSinSesion && sesion) return;
-    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-    var s = document.createElement('script'); s.defer = true; s.src = '/_vercel/insights/script.js';
-    document.head.appendChild(s);
-  })();
-</script>
+{!soloSinSesion && (
+  <script>
+    import { inject } from '@vercel/analytics';
+    inject();
+  </script>
+)}
+{soloSinSesion && (
+  <script is:inline>
+    (function () {
+      var sesion = false; 
+      try { sesion = localStorage.getItem('tc-sesion') === '1'; } catch (e) {}
+      if (!sesion) {
+        // Only inject if user is not logged in
+        window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+        var s = document.createElement('script'); 
+        s.defer = true; 
+        s.src = '/_vercel/insights/script.js';
+        document.head.appendChild(s);
+      }
+    })();
+  </script>
+)}
