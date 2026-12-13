@@ -23,6 +23,10 @@ const img = SITIO + imagen;
 <meta name="twitter:title" content={titulo} />
 <meta name="twitter:description" content={descripcion} />
 <meta name="twitter:image" content={img} />
+<!-- Iconos: mismo juego que el PR #62 (favicon con el punto amarillo). -->
+<link rel="icon" href="/favicon.ico" sizes="32x32" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-<link rel="apple-touch-icon" href="/icon-192.png" />
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+<link rel="icon" href="/favicon-16.png" type="image/png" sizes="16x16" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 {datos.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
