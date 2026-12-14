@@ -576,7 +576,7 @@ body.cargando main{opacity:.45;pointer-events:none;transition:opacity .2s}
 body[data-view=normas] .fab{display:none}
 @media(max-width:520px){.norma summary{display:grid;grid-template-columns:1fr auto;row-gap:6px}.ncaso{grid-row:2;grid-column:1;justify-self:start;margin:0}.norma summary::after{grid-row:1;grid-column:2}}
 .dlgS{border:1px solid var(--line);border-radius:16px;padding:24px;max-width:420px;width:calc(100% - 32px)}.dlgS::backdrop{background:#1F232855}.dlgS .ha{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
-.gcon{display:grid;gap:6px;font-weight:500;margin:4px 0 16px}.gcon .sub{font-weight:400}
+.gcon{display:grid;gap:6px;font-weight:500;margin:4px 0 16px}.gcon .sub{font-weight:400}.gres{display:grid;gap:6px}.gopt{display:grid;gap:2px;text-align:left;width:100%;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;color:var(--ink);cursor:pointer;min-height:44px}.gopt:hover,.gopt:focus-visible{background:#F3F4F1}.gopt small{font-weight:400;color:#5C6066;font-size:14px}.gopt.gen{border-style:dashed}.gsel{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border:1px solid var(--ink);border-radius:12px;font-weight:600}.gsel small{display:block;font-weight:400;color:#5C6066;font-size:14px}
 .glin{border:0;margin:0 0 14px;padding:0}
 .glin:not(.sola){border:1px solid var(--line);border-radius:12px;padding:12px 14px 14px}
 .glin legend{display:flex;justify-content:space-between;align-items:center;width:100%;padding:0;font-weight:700}
@@ -1354,7 +1354,7 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
   <form class="dlg" id="formG" method="dialog" novalidate>
     <button type="button" class="x" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button>
     <h2 id="gTit">Nuevo gasto</h2>
-    <div class="gcon"><label for="gCon">¿De qué concierto es?</label><input id="gConBus" type="search" autocomplete="off" placeholder="Buscar concierto: nombre, cliente, ciudad o fecha" aria-label="Buscar concierto" hidden /><select name="contratoId" id="gCon"></select><small class="sub" id="gConRes" aria-live="polite" hidden></small><small class="sub" id="gConAyuda">Si es de un concierto, puedes apuntar varios gastos de golpe: tren, hotel, taxi…</small></div>
+    <div class="gcon"><label for="gConBus">¿De qué concierto es?</label><input type="hidden" name="contratoId" id="gCon" /><div class="gsel" id="gConSel" hidden><span id="gConTxt"></span><button type="button" class="btn3 sm" id="gConCambia">Cambiar</button></div><div id="gConPick"><input id="gConBus" type="search" autocomplete="off" placeholder="Escribe: nombre, cliente, ciudad o mes" /><div class="gres" id="gConLista"></div><small class="sub" id="gConRes" aria-live="polite"></small></div><small class="sub" id="gConAyuda">Si es de un concierto, puedes apuntar varios gastos de golpe: tren, hotel, taxi…</small></div>
     <div id="gLineas"></div>
     <button type="button" class="btn3" id="gOtro" hidden>+ Añadir otro gasto de este concierto</button>
     <div class="foot"><button type="button" class="ghost" id="gBorrar" hidden>Borrar</button><span style="flex:1"></span><button type="button" class="ghost" id="gCancel" data-cierra>Cancelar</button><button type="submit" class="btn2" id="gGuardar">Guardar gasto</button></div>
@@ -2842,23 +2842,38 @@ function numera() {
   $('#gGuardar').textContent = ls.length > 1 ? `Guardar ${ls.length} gastos` : 'Guardar gasto';
 }
 function pintaConGasto() { const c = !!$('#gCon').value; $('#gOtro').hidden = !c || !!gastoId; $('#gConAyuda').hidden = c || !!gastoId; }
-/** Rellena el selector de concierto con los que encajan con lo buscado (nombre, cliente, ciudad o fecha). */
-function pintaOpsCon(sel = ($('#gCon') as HTMLSelectElement).value) {
-  const S = $('#gCon') as HTMLSelectElement, q = ($('#gConBus') as HTMLInputElement).value.trim().toLowerCase();
-  const norm = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  const ps = norm(q).split(/\s+/).filter(Boolean);
-  const todos = todosC().sort((a: any, b: any) => dCon(b).localeCompare(dCon(a)));
-  const ok = todos.filter((c: any) => { const t = norm(`${c.titulo || ''} ${c.cliente || ''} ${c.ciudad || ''} ${dCon(c)} ${fCorta(dCon(c))}`); return ps.every(p => t.includes(p)); });
-  const ver = ok.filter((c: any) => c.id !== sel), actual = todos.find((c: any) => c.id === sel);
-  S.innerHTML = '<option value="">No, es un gasto general</option>';
-  const op = (c: any) => { const o = document.createElement('option'); o.value = c.id; o.textContent = `${c.titulo} (${fRango(c) || dCon(c)}${c.ciudad ? ', ' + c.ciudad : ''})`; S.append(o); };
-  if (actual) op(actual); ver.forEach(op);
-  if (q && ok.length === 1 && !actual) S.value = ok[0].id; else S.value = actual ? sel : '';
-  const R = $('#gConRes'); R.hidden = !q;
-  R.textContent = !q ? '' : ok.length ? `${ok.length} concierto${ok.length > 1 ? 's' : ''} encontrado${ok.length > 1 ? 's' : ''}${ok.length === 1 ? ' y elegido' : ': elígelo en la lista'}.` : 'Ningún concierto coincide. Prueba con otra palabra.';
-  pintaConGasto();
+/** Elegir concierto: buscador con lista de resultados (los más cercanos a hoy primero). El valor va en #gCon. */
+const MAXC = 6;
+const normT = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const MESL = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const fechaCon = (c: any) => { const f = dCon(c); return fRango(c) || (f.length === 7 ? `${MESES[+f.slice(5) - 1]} ${f.slice(0, 4)}` : f); };
+const metaCon = (c: any) => [fechaCon(c), c.ciudad, c.cliente && c.cliente !== c.titulo ? c.cliente : ''].filter(Boolean).join(' · ');
+function eligeCon(id: string) {
+  ($('#gCon') as HTMLInputElement).value = id;
+  const c = todosC().find((x: any) => x.id === id);
+  $('#gConTxt').innerHTML = ''; const b = document.createElement('span'); b.textContent = c ? c.titulo : 'Gasto general, no es de un concierto';
+  $('#gConTxt').append(b); if (c) { const m = document.createElement('small'); m.textContent = metaCon(c); $('#gConTxt').append(m); }
+  $('#gConSel').hidden = false; $('#gConPick').hidden = true; pintaConGasto();
+  // Si aún no has tocado el gasto, al elegir concierto propone «Transporte» (lo más habitual en un concierto).
+  const ls = [...$('#gLineas').querySelectorAll('fieldset')] as HTMLElement[];
+  if (id && ls.length === 1 && !(ls[0].querySelector('[data-k=concepto]') as HTMLInputElement).value && !(ls[0].querySelector('[data-k=total]') as HTMLInputElement).value) { const cs = ls[0].querySelector('.gcat') as HTMLSelectElement; if (cs.value !== 'viajes') { cs.value = 'viajes'; cs.dispatchEvent(new Event('change')); } }
 }
-$('#gConBus').addEventListener('input', () => { const S = $('#gCon') as HTMLSelectElement; const q = ($('#gConBus') as HTMLInputElement).value.trim(); pintaOpsCon(q ? '' : S.value); });
+function pintaOpsCon() {
+  const q = normT(($('#gConBus') as HTMLInputElement).value.trim()), ps = q.split(/\s+/).filter(Boolean);
+  const hoyT = new Date(hoyStr).getTime(), dist = (c: any) => Math.abs(new Date(dCon(c).padEnd(10, '-01').slice(0, 10)).getTime() - hoyT) || 0;
+  const ok = todosC().filter((c: any) => { const f = dCon(c), mes = MESL[+f.slice(5, 7) - 1] || ''; const t = normT(`${c.titulo || ''} ${c.cliente || ''} ${c.ciudad || ''} ${f} ${fRango(c)} ${mes} ${f.slice(0, 4)}`); return ps.every(p => t.includes(p)); }).sort((a: any, b: any) => dist(a) - dist(b));
+  const L = $('#gConLista'); L.replaceChildren();
+  const opt = (id: string, tit: string, meta: string, gen = false) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'gopt' + (gen ? ' gen' : ''); const t = document.createElement('span'); t.textContent = tit; b.append(t); if (meta) { const m = document.createElement('small'); m.textContent = meta; b.append(m); } b.onclick = () => eligeCon(id); L.append(b); };
+  if (!q) opt('', 'Gasto general', 'No es de ningún concierto', true);
+  ok.slice(0, MAXC).forEach((c: any) => opt(c.id, c.titulo, metaCon(c)));
+  const n = ok.length, R = $('#gConRes');
+  R.textContent = !todosC().length ? '' : q && !n ? 'Ningún concierto coincide. Prueba con otra palabra, o borra para ver los más cercanos.' : n > MAXC ? (q ? `Hay ${n - MAXC} más. Escribe algo más para afinar.` : 'Estos son los más cercanos a hoy. Escribe para buscar otro.') : '';
+  $('#gConBus').hidden = todosC().length === 0;
+}
+function cambiaCon(foco = true) { $('#gConSel').hidden = true; $('#gConPick').hidden = false; ($('#gConBus') as HTMLInputElement).value = ''; pintaOpsCon(); if (foco) ($('#gConBus') as HTMLInputElement).focus(); }
+$('#gConBus').addEventListener('input', pintaOpsCon);
+$('#gConBus').addEventListener('keydown', (e: KeyboardEvent) => { if (e.key === 'Enter') { e.preventDefault(); const b = $('#gConLista').querySelector('.gopt') as HTMLButtonElement | null; if (b) b.click(); } });
+$('#gConCambia').onclick = () => cambiaCon();
 /** Aviso corto para los tipos de gasto que tienen alguna regla especial. */
 function pistaCat(fs: HTMLElement, v: string) {
   const el = fs.querySelector('.gcp') as HTMLElement; if (!el) return;
@@ -2871,13 +2886,12 @@ function pistaCat(fs: HTMLElement, v: string) {
 }
 function abrirGasto(x: any = null, contratoId = '') {
   FG.reset(); gastoId = x ? x.id : null; $('#gLineas').replaceChildren();
-  const bus = $('#gConBus') as HTMLInputElement; bus.value = ''; bus.hidden = todosC().length < 6;
-  pintaOpsCon(x ? (x.contratoId || '') : contratoId);
+  const idC = x ? (x.contratoId || '') : contratoId;
+  if (x || idC || !todosC().length) eligeCon(idC); else { ($('#gCon') as HTMLInputElement).value = ''; cambiaCon(false); }
   nuevaLinea(x || {});
   $('#gTit').textContent = x ? 'Editar gasto' : 'Nuevo gasto'; $('#gBorrar').hidden = !x;
   pintaConGasto(); $('#dlgG').showModal();
 }
-$('#gCon').addEventListener('change', pintaConGasto);
 $('#gOtro').onclick = () => { const l = nuevaLinea(); (l.querySelector('[data-k=concepto]') as HTMLInputElement).focus(); };
 $('#gNuevo').onclick = () => abrirGasto();
 $('#gCancel').onclick = () => $('#dlgG').close();
