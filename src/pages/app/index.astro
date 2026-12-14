@@ -576,7 +576,7 @@ body.cargando main{opacity:.45;pointer-events:none;transition:opacity .2s}
 body[data-view=normas] .fab{display:none}
 @media(max-width:520px){.norma summary{display:grid;grid-template-columns:1fr auto;row-gap:6px}.ncaso{grid-row:2;grid-column:1;justify-self:start;margin:0}.norma summary::after{grid-row:1;grid-column:2}}
 .dlgS{border:1px solid var(--line);border-radius:16px;padding:24px;max-width:420px;width:calc(100% - 32px)}.dlgS::backdrop{background:#1F232855}.dlgS .ha{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
-.gcon{display:grid;gap:6px;font-weight:500;margin:4px 0 16px}
+.gcon{display:grid;gap:6px;font-weight:500;margin:4px 0 16px}.gcon .sub{font-weight:400}
 .glin{border:0;margin:0 0 14px;padding:0}
 .glin:not(.sola){border:1px solid var(--line);border-radius:12px;padding:12px 14px 14px}
 .glin legend{display:flex;justify-content:space-between;align-items:center;width:100%;padding:0;font-weight:700}
@@ -1354,7 +1354,7 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
   <form class="dlg" id="formG" method="dialog" novalidate>
     <button type="button" class="x" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button>
     <h2 id="gTit">Nuevo gasto</h2>
-    <label class="gcon">¿De qué concierto es?<select name="contratoId" id="gCon"></select><small class="sub" id="gConAyuda">Si es de un concierto, puedes apuntar varios gastos de golpe: tren, hotel, taxi…</small></label>
+    <div class="gcon"><label for="gCon">¿De qué concierto es?</label><input id="gConBus" type="search" autocomplete="off" placeholder="Buscar concierto: nombre, cliente, ciudad o fecha" aria-label="Buscar concierto" hidden /><select name="contratoId" id="gCon"></select><small class="sub" id="gConRes" aria-live="polite" hidden></small><small class="sub" id="gConAyuda">Si es de un concierto, puedes apuntar varios gastos de golpe: tren, hotel, taxi…</small></div>
     <div id="gLineas"></div>
     <button type="button" class="btn3" id="gOtro" hidden>+ Añadir otro gasto de este concierto</button>
     <div class="foot"><button type="button" class="ghost" id="gBorrar" hidden>Borrar</button><span style="flex:1"></span><button type="button" class="ghost" id="gCancel" data-cierra>Cancelar</button><button type="submit" class="btn2" id="gGuardar">Guardar gasto</button></div>
@@ -1364,7 +1364,7 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
       <legend><span class="gnum"></span><button type="button" class="gquita" aria-label="Quitar este gasto">Quitar</button></legend>
       <div class="fields">
         <label class="full">¿Qué has pagado?<input data-k="concepto" placeholder="Ej.: Tren Madrid–Segovia" /></label>
-        <label>Tipo de gasto<select data-k="categoria" class="gcat"></select></label>
+        <label>Tipo de gasto<select data-k="categoria" class="gcat"></select><small class="sub gcp" hidden></small></label>
         <label>Fecha de la factura<input data-k="fecha" type="date" /></label>
         <label>Importe total (con IVA)<span class="eur"><input data-k="total" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" /></span><small class="sub gdes">Lo que has pagado, con impuestos incluidos.</small></label>
         <label>IVA de la factura<select data-k="ivaPct"><option value="21">21 %</option><option value="10">10 %</option><option value="4">4 %</option><option value="0">Sin IVA</option></select></label>
@@ -2665,8 +2665,37 @@ $('#iPlegar').onclick = () => {
 };
 const gastosDe = (id: string) => (state.gastos || []).filter((g: any) => g.contratoId === id);
 /* ---------- gastos ---------- */
-const CATS: [string, string, number][] = [['clases', 'Clases, repertorista o pianista', 21], ['agencia', 'Comisión de la agencia', 21], ['viajes', 'Viajes y transporte', 10], ['alojamiento', 'Alojamiento y comidas de trabajo', 10], ['vestuario', 'Vestuario y maquillaje de escena', 21], ['partituras', 'Partituras y material', 4], ['promocion', 'Fotos, vídeos, web y promoción', 21], ['gestoria', 'Gestoría y asesoría', 21], ['telefono', 'Teléfono e internet', 21], ['autonomos', 'Cuota de autónomos', 0], ['otros', 'Otros', 21]];
-const catTxt = (v: string) => (CATS.find(c => c[0] === v) || CATS[CATS.length - 1])[1];
+/** Tipos de gasto. Se agrupan como los gastos deducibles del modelo 100 de la renta (estimación directa), que es lo que pide la Orden HAC/773/2019 para el libro de gastos. */
+const CATS: [string, string, number, string][] = [
+  ['viajes', 'Transporte: tren, avión, autobús, taxi', 10, 'Otros servicios exteriores'],
+  ['coche', 'Gasolina, peajes y aparcamiento', 21, 'Otros servicios exteriores'],
+  ['alojamiento', 'Alojamiento', 10, 'Otros servicios exteriores'],
+  ['comidas', 'Comidas y dietas de trabajo', 10, 'Otros servicios exteriores'],
+  ['promocion', 'Fotos, vídeos, web y promoción', 21, 'Otros servicios exteriores'],
+  ['grabacion', 'Grabaciones y estudio', 21, 'Otros servicios exteriores'],
+  ['concursos', 'Concursos, audiciones e inscripciones', 21, 'Otros servicios exteriores'],
+  ['telefono', 'Teléfono e internet', 21, 'Otros servicios exteriores'],
+  ['suscripciones', 'Programas y suscripciones', 21, 'Otros servicios exteriores'],
+  ['seguros', 'Seguros (instrumento, responsabilidad civil)', 0, 'Otros servicios exteriores'],
+  ['musicos', 'Pianista, repertorista u otros músicos', 21, 'Servicios de profesionales independientes'],
+  ['clases', 'Clases y cursos', 21, 'Servicios de profesionales independientes'],
+  ['agencia', 'Comisión de la agencia', 21, 'Servicios de profesionales independientes'],
+  ['gestoria', 'Gestoría y asesoría', 21, 'Servicios de profesionales independientes'],
+  ['vestuario', 'Vestuario y maquillaje de escena', 21, 'Consumos de explotación'],
+  ['partituras', 'Partituras y material', 4, 'Consumos de explotación'],
+  ['reparaciones', 'Afinación y reparación del instrumento', 21, 'Reparaciones y conservación'],
+  ['alquiler', 'Alquiler de sala de ensayo o de instrumento', 21, 'Arrendamientos y cánones'],
+  ['equipo', 'Compra de instrumento o equipo', 21, 'Amortizaciones'],
+  ['autonomos', 'Cuota de autónomos', 0, 'Seguridad Social a cargo del titular'],
+  ['tasas', 'Tasas e impuestos (licencias, IAE)', 0, 'Tributos fiscalmente deducibles'],
+  ['banco', 'Comisiones del banco', 0, 'Gastos financieros'],
+  ['cuotas', 'Cuotas de asociaciones y colegios', 0, 'Otros gastos fiscalmente deducibles'],
+  ['otros', 'Otros', 21, 'Otros gastos fiscalmente deducibles'],
+];
+const catDe = (v: string) => CATS.find(c => c[0] === v) || CATS[CATS.length - 1];
+/** Opciones del selector, en grupos con el nombre que usa Hacienda. */
+const catOpts = () => [...new Set(CATS.map(c => c[3]))].map(g => `<optgroup label="${g}">${CATS.filter(c => c[3] === g).map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</optgroup>`).join('');
+const catTxt = (v: string) => catDe(v)[1];
 const gAbiertos = new Set<string>(), gPlegados = new Set<string>();
 function gastos(y: number) {
   const h = hacienda(y), NA = netoAnual(y);
@@ -2675,7 +2704,7 @@ function gastos(y: number) {
   $('#gIva').textContent = eur0(iva); $('#gAhorro').textContent = eur0(NA.ahorro);
   // Barra: ejercicio (el mismo año que arriba), búsqueda y filtros
   const GA = $('#gAnio') as HTMLSelectElement; GA.innerHTML = ($('#anio') as HTMLSelectElement).innerHTML; GA.value = String(y);
-  const GF = $('#gFil') as HTMLSelectElement; if (GF.options.length <= 1) CATS.forEach(([v, t]) => GF.add(new Option(t, v)));
+  const GF = $('#gFil') as HTMLSelectElement; if (GF.options.length <= 1) GF.insertAdjacentHTML('beforeend', catOpts());
   const q = (($('#gBus') as HTMLInputElement).value || '').trim().toLowerCase(), fc = GF.value, fe = ($('#gEst') as HTMLSelectElement).value;
   const filtrando = !!(q || fc || fe);
   const vis = h.gas.filter((x: any) => {
@@ -2750,14 +2779,14 @@ const TXT_DROP = 'Arrastra aquí la factura o toca para elegirla (PDF o foto)';
 function nuevaLinea(d: any = {}) {
   const L = $('#gLineas'), fr = ($('#tLinea') as HTMLTemplateElement).content.cloneNode(true) as DocumentFragment;
   const fs = fr.querySelector('fieldset') as HTMLElement;
-  const cat = fs.querySelector('.gcat') as HTMLSelectElement; cat.innerHTML = CATS.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+  const cat = fs.querySelector('.gcat') as HTMLSelectElement; cat.innerHTML = catOpts();
   const conC = !!$('#gCon').value;
   const def: any = { fecha: hoyStr, categoria: conC ? 'viajes' : 'clases', ivaPct: conC ? 10 : 21, irpfPct: 0, deduciblePct: 100, ...d };
   if (d.base !== undefined && d.base !== '') d = { ...d, total: def.total = Math.round(calcG(d).total * 100) / 100 };
   fs.querySelectorAll<HTMLInputElement>('[data-k]').forEach(el => { const k = el.dataset.k!; if (k !== 'factura' && def[k] !== undefined) el.value = String(def[k]); });
-  cat.addEventListener('change', () => { const c = CATS.find(c => c[0] === cat.value); if (c) (fs.querySelector('[data-k=ivaPct]') as HTMLSelectElement).value = String(c[2]); desglose(fs); });
+  cat.addEventListener('change', () => { const c = CATS.find(c => c[0] === cat.value); pistaCat(fs, cat.value); if (c) (fs.querySelector('[data-k=ivaPct]') as HTMLSelectElement).value = String(c[2]); desglose(fs); });
   fs.querySelectorAll('[data-k=total],[data-k=ivaPct],[data-k=irpfPct]').forEach(el => el.addEventListener('input', () => desglose(fs)));
-  desglose(fs);
+  desglose(fs); pistaCat(fs, cat.value);
   const inp = fs.querySelector('[data-k=factura]') as HTMLInputElement, dz = fs.querySelector('.gdrop') as HTMLElement, dt = fs.querySelector('.gdt') as HTMLElement;
   const tocados = new Set<string>();
   fs.querySelectorAll<HTMLInputElement>('[data-k]').forEach(el => el.addEventListener('input', () => { tocados.add(el.dataset.k!); el.classList.remove('auto'); }));
@@ -2813,11 +2842,37 @@ function numera() {
   $('#gGuardar').textContent = ls.length > 1 ? `Guardar ${ls.length} gastos` : 'Guardar gasto';
 }
 function pintaConGasto() { const c = !!$('#gCon').value; $('#gOtro').hidden = !c || !!gastoId; $('#gConAyuda').hidden = c || !!gastoId; }
+/** Rellena el selector de concierto con los que encajan con lo buscado (nombre, cliente, ciudad o fecha). */
+function pintaOpsCon(sel = ($('#gCon') as HTMLSelectElement).value) {
+  const S = $('#gCon') as HTMLSelectElement, q = ($('#gConBus') as HTMLInputElement).value.trim().toLowerCase();
+  const norm = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const ps = norm(q).split(/\s+/).filter(Boolean);
+  const todos = todosC().sort((a: any, b: any) => dCon(b).localeCompare(dCon(a)));
+  const ok = todos.filter((c: any) => { const t = norm(`${c.titulo || ''} ${c.cliente || ''} ${c.ciudad || ''} ${dCon(c)} ${fCorta(dCon(c))}`); return ps.every(p => t.includes(p)); });
+  const ver = ok.filter((c: any) => c.id !== sel), actual = todos.find((c: any) => c.id === sel);
+  S.innerHTML = '<option value="">No, es un gasto general</option>';
+  const op = (c: any) => { const o = document.createElement('option'); o.value = c.id; o.textContent = `${c.titulo} (${fRango(c) || dCon(c)}${c.ciudad ? ', ' + c.ciudad : ''})`; S.append(o); };
+  if (actual) op(actual); ver.forEach(op);
+  if (q && ok.length === 1 && !actual) S.value = ok[0].id; else S.value = actual ? sel : '';
+  const R = $('#gConRes'); R.hidden = !q;
+  R.textContent = !q ? '' : ok.length ? `${ok.length} concierto${ok.length > 1 ? 's' : ''} encontrado${ok.length > 1 ? 's' : ''}${ok.length === 1 ? ' y elegido' : ': elígelo en la lista'}.` : 'Ningún concierto coincide. Prueba con otra palabra.';
+  pintaConGasto();
+}
+$('#gConBus').addEventListener('input', () => { const S = $('#gCon') as HTMLSelectElement; const q = ($('#gConBus') as HTMLInputElement).value.trim(); pintaOpsCon(q ? '' : S.value); });
+/** Aviso corto para los tipos de gasto que tienen alguna regla especial. */
+function pistaCat(fs: HTMLElement, v: string) {
+  const el = fs.querySelector('.gcp') as HTMLElement; if (!el) return;
+  const t: Record<string, string> = {
+    comidas: 'Solo en días de trabajo fuera de tu municipio, pagando con tarjeta. Límite por día en España: 26,67 € (53,34 € si duermes fuera).',
+    equipo: 'Si cuesta más de 300 €, se deduce poco a poco en varios años. Tu gestoría lo hace.',
+    coche: 'Solo se deduce si el coche es solo para trabajar. Si no, consulta a tu gestoría.',
+  };
+  el.textContent = t[v] || ''; el.hidden = !t[v];
+}
 function abrirGasto(x: any = null, contratoId = '') {
   FG.reset(); gastoId = x ? x.id : null; $('#gLineas').replaceChildren();
-  $('#gCon').innerHTML = '<option value="">No, es un gasto general</option>';
-  todosC().sort((a: any, b: any) => dCon(b).localeCompare(dCon(a))).forEach((c: any) => { const o = document.createElement('option'); o.value = c.id; o.textContent = `${c.titulo} (${fCorta(dCon(c))})`; $('#gCon').append(o); });
-  $('#gCon').value = x ? (x.contratoId || '') : contratoId;
+  const bus = $('#gConBus') as HTMLInputElement; bus.value = ''; bus.hidden = todosC().length < 6;
+  pintaOpsCon(x ? (x.contratoId || '') : contratoId);
   nuevaLinea(x || {});
   $('#gTit').textContent = x ? 'Editar gasto' : 'Nuevo gasto'; $('#gBorrar').hidden = !x;
   pintaConGasto(); $('#dlgG').showModal();
@@ -3269,7 +3324,7 @@ $('#pqGo').onclick = async () => {
     const usados = new Set<string>(), nomArch = (x: any) => { const b = limpia(`${x.fecha} ${x.concepto || 'Gasto'}`) || 'gasto'; let n = b, i = 2; while (usados.has(n)) n = `${b} (${i++})`; usados.add(n); return n; };
     const arch = new Map<any, string>(); for (const x of gas) if (x.facturaId) arch.set(x, nomArch(x));
     const conDe = (x: any) => todosC().find((c: any) => c.id === x.contratoId);
-    zip.file('gastos.csv', csv([['Fecha', 'Concepto', 'Tipo', 'Base', 'IVA %', 'IVA', 'Retención %', 'Retención (111)', 'Parte de trabajo %', 'Contrato', 'Fecha del contrato', 'Cliente del contrato', 'Factura', 'Archivo en la carpeta gastos'], ...gas.map((x: any) => { const k = calcG(x), c = conDe(x); return [x.fecha, x.concepto, catTxt(x.categoria), num2(k.base), x.ivaPct, num2(k.iva), +x.irpfPct || 0, num2(k.ret), x.deduciblePct, c ? c.titulo : '', c ? dCon(c) + (dFin(c) !== dCon(c) ? ' a ' + dFin(c) : '') : '', c ? c.cliente || '' : '', x.facturaUrl ? 'Sí' : 'Falta', arch.get(x) || '']; })]));
+    zip.file('gastos.csv', csv([['Fecha', 'Concepto', 'Tipo', 'Tipo para Hacienda (modelo 100)', 'Base', 'IVA %', 'IVA', 'Retención %', 'Retención (111)', 'Parte de trabajo %', 'Contrato', 'Fecha del contrato', 'Cliente del contrato', 'Factura', 'Archivo en la carpeta gastos'], ...gas.map((x: any) => { const k = calcG(x), c = conDe(x); return [x.fecha, x.concepto, catTxt(x.categoria), catDe(x.categoria)[3], num2(k.base), x.ivaPct, num2(k.iva), +x.irpfPct || 0, num2(k.ret), x.deduciblePct, c ? c.titulo : '', c ? dCon(c) + (dFin(c) !== dCon(c) ? ' a ' + dFin(c) : '') : '', c ? c.cliente || '' : '', x.facturaUrl ? 'Sí' : 'Falta', arch.get(x) || '']; })]));
     if (noms.length) zip.file('nominas.csv', csv([['Fecha', 'Empresa', 'Concepto', 'Bruto', 'Retención %', 'Retención', 'Seguridad Social', 'Neto ingresado', 'Días cotizados'], ...noms.map((c: any) => { const k = calc(c, a); return [c.fecha, c.cliente, c.titulo, num2(k.base), c.retencionPct, num2(k.ret), num2(k.ss), num2(k.ingreso), c.diasCot || '']; })]));
     zip.file('resumen.txt', `Resumen ${T}\n\nIVA a pagar (modelo 303, estimado): ${eur(r.iva)}\nPago fraccionado IRPF (modelo 130, estimado): ${h.exento ? 'no aplica' : eur(r.irpf)}\nRetenciones de facturas de gasto (modelo 111, estimado): ${eur(r.r111)}${qi === 3 && r.r111 > 0 ? ' (plazo hasta el 20 de enero)' : ''}\nPlazo: ${r.plazo.largo}\n\nFacturas emitidas: ${con.length}\nNóminas: ${noms.length}\nGastos: ${gas.length}\n\nCifras orientativas generadas por la plataforma; revisadlas antes de presentar.\n`);
     if (!DEMO) {
