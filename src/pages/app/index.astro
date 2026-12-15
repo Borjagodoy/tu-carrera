@@ -1451,6 +1451,7 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
     <h2 id="tipoTit">¿Qué quieres añadir?</h2>
     <div class="tipos">
       <button type="button" data-t="contrato"><b>Contrato</b><small>Ya está cerrado: con caché, factura o nómina</small></button>
+      <button type="button" data-t="gasto"><b>Gasto</b><small>Algo que has pagado por tu trabajo: viaje, comida, partituras…</small></button>
       <button type="button" data-t="propuesta"><b>Propuesta</b><small>Te lo han ofrecido, pero aún no está confirmado</small></button>
       <button type="button" data-t="otro"><b>Otros</b><small>Audición, prueba o cita sin contrato ni factura. Puedes apuntarle gastos y viaje</small></button>
     </div>
@@ -3798,7 +3799,7 @@ function ponTodos(all: any[]) { state.contratos = all.filter(firme); state.extra
 function elegir() { $('#dlgTipo').showModal(); }
 document.querySelectorAll<HTMLButtonElement>('#dlgTipo .tipos button').forEach(b => b.onclick = () => {
   $('#dlgTipo').close(); const t = b.dataset.t!;
-  if (t === 'contrato') abrir(); else abrirExtra(t);
+  if (t === 'contrato') abrir(); else if (t === 'gasto') abrirGasto(); else abrirExtra(t);
 });
 const FX = $('#formX'); let extraId: string | null = null;
 MLARGO.forEach((m, i) => FX.elements.mes.add(new Option(m[0].toUpperCase() + m.slice(1), String(i + 1).padStart(2, '0'))));
