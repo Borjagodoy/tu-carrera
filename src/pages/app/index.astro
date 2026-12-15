@@ -581,6 +581,7 @@ body[data-view=normas] .fab{display:none}
 .glin:not(.sola){border:1px solid var(--line);border-radius:12px;padding:12px 14px 14px}
 .glin legend{display:flex;justify-content:space-between;align-items:center;width:100%;padding:0;font-weight:700}
 .glin.sola legend{display:none}
+.gpaso{margin:2px 0 0}
 .gquita{background:none!important;border:0!important;color:var(--soft)!important;min-height:32px!important;padding:0 6px!important;font-weight:500;text-decoration:underline}
 #gOtro{width:100%;margin-bottom:6px}
 
@@ -1363,6 +1364,8 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
     <fieldset class="glin">
       <legend><span class="gnum"></span><button type="button" class="gquita" aria-label="Quitar este gasto">Quitar</button></legend>
       <div class="fields">
+        <label class="drop full gdrop"><input data-k="factura" type="file" accept="application/pdf,image/jpeg,image/png" class="sr" /><b class="gdt">Primero, sube el ticket o la factura (PDF o foto)</b><span class="lbl gfa">Leemos los datos y rellenamos el gasto por ti. Sin factura no se puede deducir.</span></label><div class="cam full"><button type="button" class="btn3 camB"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Hacer foto</button><button type="button" class="btn3 camQ" hidden>Quitar fotos</button><span class="camE lbl"></span></div>
+        <p class="full sub gpaso">Revisa los datos. Si algo no se ha leído bien, cámbialo a mano.</p>
         <label class="full">¿Qué has pagado?<input data-k="concepto" placeholder="Ej.: Tren Madrid–Segovia" /></label>
         <label>Tipo de gasto<select data-k="categoria" class="gcat"></select><small class="sub gcp" hidden></small></label>
         <label>Fecha de la factura<input data-k="fecha" type="date" /></label>
@@ -1370,7 +1373,6 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
         <label>IVA de la factura<select data-k="ivaPct"><option value="21">21 %</option><option value="10">10 %</option><option value="4">4 %</option><option value="0">Sin IVA</option></select></label>
         <label>¿Lleva retención de IRPF?<select data-k="irpfPct"><option value="0">No</option><option value="15">Sí, 15 %</option><option value="7">Sí, 7 %</option><option value="19">Sí, 19 % (alquiler)</option></select><small class="sub">Si te factura un profesional con IRPF, tú ingresas esa retención a Hacienda.</small></label>
         <label>Parte que es de trabajo<span class="pct"><input data-k="deduciblePct" type="number" min="0" max="100" step="5" /></span><small class="sub">100 si es solo para tu trabajo.</small></label>
-        <label class="drop full gdrop"><input data-k="factura" type="file" accept="application/pdf,image/jpeg,image/png" class="sr" /><b class="gdt">Arrastra aquí la factura o toca para elegirla (PDF o foto)</b><span class="lbl gfa">Sin factura no se puede deducir.</span></label><div class="cam full"><button type="button" class="btn3 camB"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Hacer foto</button><button type="button" class="btn3 camQ" hidden>Quitar fotos</button><span class="camE lbl"></span></div>
         <label class="full">Notas (opcional)<textarea data-k="notas"></textarea></label>
       </div>
     </fieldset>
@@ -2775,7 +2777,7 @@ $('#gPlegar').onclick = () => {
   ds.forEach(d => { d.open = abrir2; }); $('#gPlegar').textContent = abrir2 ? 'Plegar todo' : 'Desplegar todo';
 };
 const FG = $('#formG'); let gastoId: string | null = null;
-const TXT_DROP = 'Arrastra aquí la factura o toca para elegirla (PDF o foto)';
+const TXT_DROP = 'Primero, sube el ticket o la factura (PDF o foto)';
 function nuevaLinea(d: any = {}) {
   const L = $('#gLineas'), fr = ($('#tLinea') as HTMLTemplateElement).content.cloneNode(true) as DocumentFragment;
   const fs = fr.querySelector('fieldset') as HTMLElement;
@@ -2795,7 +2797,7 @@ function nuevaLinea(d: any = {}) {
   ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, (e: Event) => { e.preventDefault(); dz.classList.add('on'); }));
   ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, () => dz.classList.remove('on')));
   dz.addEventListener('drop', (e: DragEvent) => { e.preventDefault(); const f = e.dataTransfer?.files; if (f?.length) { const t = new DataTransfer(); t.items.add(f[0]); inp.files = t.files; pinta(); } });
-  (fs.querySelector('.gfa') as HTMLElement).textContent = d.facturaUrl ? 'Sube otra solo si quieres cambiarla.' : 'Sin factura no se puede deducir.';
+  (fs.querySelector('.gfa') as HTMLElement).textContent = d.facturaUrl ? 'Sube otra solo si quieres cambiarla.' : 'Leemos los datos y rellenamos el gasto por ti. Sin factura no se puede deducir.';
   adjunto(dz, d.facturaUrl, `Factura guardada${d.concepto ? ': ' + d.concepto : ''}${d.fecha ? ', ' + fCorta(d.fecha) : ''}`);
   (fs.querySelector('.gquita') as HTMLElement).onclick = () => { fs.remove(); numera(); };
   L.append(fs); numera();
