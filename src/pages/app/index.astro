@@ -608,7 +608,7 @@ body[data-view=normas] .fab{display:none}
   .nomav { margin: 4px 0 6px; padding-left: 18px; color: var(--soft); display: grid; gap: 6px; }
   @media (max-width: 600px) { .nomdl { grid-template-columns: 1fr 1fr; } .nomdl dt, .nomdl dd { grid-row: auto; } }
 
-  .nomBox { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; margin-top: 4px; }
+  .nomBox, .facBox { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; margin-top: 4px; }
   .nrow { border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px 14px; margin: 0; min-width: 0; }
   .nrow legend { display: flex; gap: 12px; align-items: center; font-weight: 700; padding: 0 6px; }
   #nomL { display: grid; gap: 10px; }
@@ -1233,12 +1233,6 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
           <label class="solo-nom">Retención de IRPF en la nómina<span class="pct"><input name="retNom" type="number" min="0" max="50" step="0.01" inputmode="decimal" /></span><small class="sub">Mínimo 2&nbsp;% para artistas. Mira tu nómina.</small></label>
           <label class="solo-nom">Seguridad Social que te descuentan<span class="pct"><input name="ssPct" type="number" min="0" max="20" step="0.01" inputmode="decimal" /></span><small class="sub">Suele rondar el 6,5&nbsp;%.</small></label>
           <label class="solo-nom">Días cotizados (opcional)<input name="diasCot" type="number" min="0" max="366" step="1" inputmode="numeric" placeholder="Ensayos incluidos" /></label>
-          <div class="solo-nom nomBox full">
-            <b>Nóminas de este contrato</b>
-            <span class="sub">Una por cada pago: las mensuales y, al acabar, el finiquito. Con ellas las cuentas usan lo que pone en tus nóminas.</span>
-            <div id="nomL"></div>
-            <button type="button" class="btn3" id="nomAdd">+ Añadir nómina o finiquito</button>
-          </div>
           <label class="tg full"><input type="checkbox" name="cobrado" /><span class="sw"></span><span><b>Ya me han pagado</b><small>Si no, te recordaremos que está pendiente de cobro</small></span></label>
         </div>
         </section>
@@ -1252,10 +1246,22 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
         <section class="paso" data-opcional="si">
         <h4 class="step"><span>4</span>Documentos</h4>
         <label class="drop" id="drop"><input name="pdf" type="file" accept="application/pdf,image/jpeg,image/png" class="sr" /><b id="dropTxt">Toca aquí o arrastra el PDF</b><span class="lbl" id="pdfActual"></span></label><div class="cam"><button type="button" class="btn3 camB"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Hacer foto</button><button type="button" class="btn3 camQ" hidden>Quitar fotos</button><span class="camE lbl"></span></div>
-        <details class="opts solo-fac" id="facPrev" style="margin-top:12px"><summary>¿Ya emitiste la factura de este concierto?</summary>
+        <div class="solo-nom nomBox" style="margin-top:14px">
+          <b>Nóminas de este contrato</b>
+          <span class="sub">Añade una por cada pago: las mensuales y, al acabar, el finiquito. Con ellas las cuentas usan lo que pone en tus nóminas.</span>
+          <div id="nomL"></div>
+          <button type="button" class="btn3" id="nomAdd">+ Añadir nómina o finiquito</button>
+        </div>
+        <details class="opts solo-fac" id="facPrev" style="margin-top:12px"><summary>¿Ya emitiste la factura de este concierto? Puedes añadir varias</summary>
           <div class="fields" style="margin-top:10px">
             <label class="solo-fac">Número de la factura<input name="facNumPrev" placeholder="Ej.: 2026-014" /></label>
             <label class="drop full" id="facDrop"><input name="facFile" type="file" accept="application/pdf,image/jpeg,image/png" class="sr" /><b id="facDropTxt">Arrastra aquí la factura que ya enviaste o toca para elegirla</b><span class="lbl" id="facActual">Se guarda en tu carpeta de facturas del año.</span></label><div class="cam full"><button type="button" class="btn3 camB"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Hacer foto</button><button type="button" class="btn3 camQ" hidden>Quitar fotos</button><span class="camE lbl"></span></div>
+            <div class="facBox full">
+              <span class="sub">¿Este contrato lleva más de una factura (por ejemplo, una por función o un adelanto)? Añade aquí las demás.</span>
+              <div id="facL"></div>
+              <span class="sub" id="facResto"></span>
+              <button type="button" class="btn3" id="facAdd">+ Añadir otra factura</button>
+            </div>
           </div>
         </details>
         <label style="margin-top:12px">Notas (opcional)<textarea name="notas" placeholder="Ensayos, viaje, contacto…"></textarea></label>
@@ -1278,6 +1284,13 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
   </form>
 </dialog>
 
+<template id="tFac"><fieldset class="nrow frow"><legend><span class="fnum"></span><button type="button" class="gquita fquita">Quitar</button></legend>
+  <div class="fields">
+    <label>Número de la factura<input data-f="num" placeholder="Ej.: 2026-015" /></label>
+    <label>Fecha<input data-f="fecha" type="date" /></label>
+    <label>Importe sin IVA<span class="eur"><input data-f="base" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" /></span></label>
+    <label class="drop full fdrop"><input type="file" accept="application/pdf,image/jpeg,image/png" class="sr" /><b class="fdt">Arrastra aquí la factura o toca para elegirla</b><span class="lbl ffa">Se guarda en tu carpeta de facturas del año.</span></label><div class="cam full"><button type="button" class="btn3 camB"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Hacer foto</button><button type="button" class="btn3 camQ" hidden>Quitar fotos</button><span class="camE lbl"></span></div>
+  </div></fieldset></template>
 <template id="tNom"><fieldset class="nrow"><legend><span class="nnum"></span><button type="button" class="gquita nquita">Quitar</button></legend>
   <div class="fields">
     <label>¿Qué es?<select data-n="tipo"><option value="nomina">Nómina</option><option value="finiquito">Finiquito</option></select></label>
@@ -1602,6 +1615,16 @@ function toast(t: string) { const el = $('#toast'); el.textContent = t; try { el
 const esNom = (c: any) => c?.modalidad === 'nomina';
 /** Nóminas reales subidas a un contrato (mensuales y finiquito). */
 function nomsDe(c: any): any[] { let n = c?.nominas; if (typeof n === 'string') { try { n = JSON.parse(n); } catch { n = []; } } return Array.isArray(n) ? n.filter((x: any) => x && +x.bruto > 0) : []; }
+/** Facturas de más de un contrato (la primera es facNum/facUrl). */
+function facsDe(c: any): any[] { let n = c?.facturas; if (typeof n === 'string') { try { n = JSON.parse(n); } catch { n = []; } } return Array.isArray(n) ? n.filter((x: any) => x && (+x.base > 0 || x.url || x.num)) : []; }
+/** Partes facturadas de un contrato: la primera se queda con lo que falta del caché; cada una con su fecha (para el trimestre). */
+function partesFac(c: any): any[] {
+  const ex = facsDe(c), base = +c.importe || 0, primera = { num: c.facNum || '', fecha: c.fecha, url: c.facUrl || '', fileId: c.facId || '', primera: true };
+  if (!ex.length) return [{ ...primera, base }];
+  const resto = Math.max(0, base - ex.reduce((t: number, x: any) => t + (+x.base || 0), 0));
+  return [{ ...primera, base: resto }, ...ex.map((x: any) => ({ ...x, base: +x.base || 0, fecha: x.fecha || c.fecha }))].filter((x: any, i: number) => i > 0 || x.base > 0 || x.num);
+}
+const calcParte = (c: any, p: any) => calc({ ...c, importe: p.base }, state.ajustes);
 const netoNomina = (n: any) => n.neto !== '' && n.neto !== undefined && +n.neto > 0 ? +n.neto : (+n.bruto || 0) - (+n.irpf || 0) - (+n.ss || 0);
 const SS_NOM = 6.55; // aprox. trabajador con contrato temporal: contingencias comunes 4,70 + desempleo 1,60 + FP 0,10 + MEI 0,15
 function calc(c: any, a: any) {
@@ -1671,7 +1694,7 @@ function hacienda(y: number) {
       enY.forEach((n: any) => { nom.bruto += +n.bruto || 0; nom.ret += +n.irpf || 0; nom.ss += +n.ss || 0; });
     } else if (String(c.fecha).startsWith(String(y))) { const k = calc(c, a); nom.n++; nom.bruto += k.base; nom.ret += k.ret; nom.ss += k.ss; nom.dias += +c.diasCot || 0; nom.pagadores.add(pag); }
   });
-  del.filter((c: any) => !esNom(c)).forEach((c: any) => { const k = calc(c, a), t = q[trim(c.fecha)]; t.ivaRep += k.iva; t.ivaSop += k.ivaAg; t.rend += k.rend; t.ret += k.ret; t.ingresos += k.base; if (k.ret > 0) t.conRet += k.base; });
+  state.contratos.filter((c: any) => !esNom(c)).forEach((c: any) => partesFac(c).forEach((p: any) => { if (!String(p.fecha).startsWith(String(y))) return; const k = calcParte(c, p), t = q[trim(p.fecha)]; t.ivaRep += k.iva; t.ivaSop += k.ivaAg; t.rend += k.rend; t.ret += k.ret; t.ingresos += k.base; if (k.ret > 0) t.conRet += k.base; }));
   const gas = (state.gastos || []).filter((x: any) => String(x.fecha).startsWith(String(y)));
   gas.forEach((x: any) => { const k = calcG(x), t = q[trim(x.fecha)]; t.ivaSop += k.ivaDed; t.rend -= k.dedu; t.r111 += k.ret; });
   const totIng = q.reduce((s, t) => s + t.ingresos, 0), totRet = q.reduce((s, t) => s + t.conRet, 0);
@@ -1739,7 +1762,7 @@ async function conSesion<T>(fn: () => Promise<T>): Promise<T> {
 }
 async function api0(action: string, payload: any = {}) {
   if (action === 'getData') return G.getData();
-  if (action === 'saveContract') return G.saveContract(payload.contrato, payload.file, payload.facFile, payload.nomFiles);
+  if (action === 'saveContract') return G.saveContract(payload.contrato, payload.file, payload.facFile, payload.nomFiles, payload.facFiles);
   if (action === 'deleteContract') return G.deleteContract(payload.id);
   if (action === 'saveSettings') return G.saveSettings(payload.ajustes);
   if (action === 'saveViaje') return G.saveViaje(payload.viaje);
@@ -2072,6 +2095,7 @@ function tarjetaContrato(c: any) {
   if (c.pdfUrl && /^https:\/\//.test(c.pdfUrl)) item('Ver el contrato (PDF)', undefined, c.pdfUrl);
   if (esNom(c)) { nomsDe(c).forEach((n: any) => { if (/^https:\/\//.test(n.url || '')) item(`Ver ${n.tipo === 'finiquito' ? 'finiquito' : 'nómina'}${n.fecha ? ' ' + fCorta(n.fecha) : ''}`, undefined, n.url); }); if (/^https:\/\//.test(c.facUrl || '')) item('Ver la nómina', undefined, c.facUrl); }
   else if (c.facNum && (facLocal[c.id] || /^https:\/\//.test(c.facUrl || ''))) item(`Ver factura ${c.facNum}`, undefined, facLocal[c.id] || c.facUrl); else item('Crear factura', () => abrirFactura(c));
+  if (!esNom(c)) facsDe(c).forEach((x: any) => { if (/^https:\/\//.test(x.url || '')) item(`Ver factura ${x.num || ''}${x.fecha ? ' ' + fCorta(x.fecha) : ''}`.replace('  ', ' '), undefined, x.url); });
   if (pasado && c.cobrado !== 'si') { item('Ya me han pagado', () => marcarCobrado(c)); item('Recordar el pago por correo', undefined, mailCobro(c)); }
   if (!pasado) item('Añadir a Google Calendar', undefined, gcalUrl(c));
   itemsViaje(c, item);
@@ -2574,9 +2598,11 @@ function ingresosDe(y: number) {
   state.contratos.forEach((c: any) => {
     const pasado = dCon(c) <= hoyStr;
     if (!esNom(c)) {
-      if (!String(c.fecha).startsWith(String(y))) return;
-      const k = calc(c, a), doc = c.facNum ? (facLocal[c.id] || c.facUrl) : '';
-      out.push({ c, tipo: 'factura', fecha: c.fecha, nombre: c.facNum && c.facNum !== 'Subida' ? `Factura ${c.facNum}` : 'Factura', bruto: k.base, llega: k.ingreso, doc: okUrl(doc) ? doc : '', cobrado: c.cobrado === 'si', pasado });
+      partesFac(c).forEach((p: any) => {
+        if (!String(p.fecha).startsWith(String(y))) return;
+        const k = calcParte(c, p), doc = p.primera ? (c.facNum ? (facLocal[c.id] || p.url) : '') : p.url;
+        out.push({ c, tipo: 'factura', fecha: p.fecha, nombre: p.num && p.num !== 'Subida' ? `Factura ${p.num}` : 'Factura', bruto: k.base, llega: k.ingreso, doc: okUrl(doc) ? doc : '', cobrado: c.cobrado === 'si', pasado, extra: !p.primera });
+      });
       return;
     }
     const ns = nomsDe(c);
@@ -2599,7 +2625,8 @@ function ingresos(y: number) {
   $('#iCob').textContent = eur0(todos.filter(x => x.cobrado).reduce((t, x) => t + x.llega, 0));
   const pend = todos.filter(x => !x.cobrado && x.pasado);
   $('#iPend').textContent = eur0(pend.reduce((t, x) => t + x.llega, 0));
-  $('#iPendN').textContent = pend.length ? `${pend.length} concierto${pend.length === 1 ? '' : 's'} ya hecho${pend.length === 1 ? '' : 's'} sin pagar` : 'Todo cobrado';
+  const nP = new Set(pend.map(x => x.c)).size;
+  $('#iPendN').textContent = nP ? `${nP} concierto${nP === 1 ? '' : 's'} ya hecho${nP === 1 ? '' : 's'} sin pagar` : 'Todo cobrado';
   const IA = $('#iAnio') as HTMLSelectElement; IA.innerHTML = ($('#anio') as HTMLSelectElement).innerHTML; IA.value = String(y);
   const q = (($('#iBus') as HTMLInputElement).value || '').trim().toLowerCase(), ft = ($('#iTipo') as HTMLSelectElement).value, fe = ($('#iEst') as HTMLSelectElement).value;
   const filtrando = !!(q || ft || fe);
@@ -2653,7 +2680,7 @@ function itemIngreso(x: any) {
   if (!x.pasado) pill('Próximo', 'nx'); else if (!x.cobrado) pill('Sin cobrar', 'pend');
   // Una sola acción: lo que falta, o abrir el contrato
   const b = document.createElement('button'); b.type = 'button';
-  if (x.tipo === 'factura' && !c.facNum && x.pasado) { b.textContent = 'Crear factura'; b.onclick = () => abrirFactura(c); }
+  if (x.tipo === 'factura' && !x.extra && !c.facNum && x.pasado) { b.textContent = 'Crear factura'; b.onclick = () => abrirFactura(c); }
   else if (x.pasado && !x.cobrado) { b.textContent = 'Ya me han pagado'; b.onclick = () => marcarCobrado(c); }
   else if (!x.doc && x.tipo === 'nomina') { b.textContent = 'Subir la nómina'; b.onclick = () => abrir(c); }
   else { b.textContent = 'Abrir contrato'; b.onclick = () => abrir(c); }
@@ -3356,11 +3383,12 @@ $('#pqT').onchange = () => { $('#pqT').dataset.set = '1'; };
 $('#pqGo').onclick = async () => {
   const y = +$('#anio').value, qi = +$('#pqT').value, h = hacienda(y), r = h.res[qi], a = state.ajustes;
   const enT = (f: string) => String(f).startsWith(String(y)) && trim(f) === qi;
-  const todos = state.contratos.filter((c: any) => enT(c.fecha)), con = todos.filter((c: any) => !esNom(c)), noms = todos.filter(esNom), gas = (state.gastos || []).filter((x: any) => enT(x.fecha));
+  const todos = state.contratos.filter((c: any) => enT(c.fecha)), noms = todos.filter(esNom),
+    fac = state.contratos.filter((c: any) => !esNom(c)).flatMap((c: any) => partesFac(c).filter((p: any) => enT(p.fecha)).map((p: any) => ({ c, p, k: calcParte(c, p) }))), con = [...new Set(fac.map(x => x.c))], gas = (state.gastos || []).filter((x: any) => enT(x.fecha));
   const btn = $('#pqGo'); btn.disabled = true; btn.textContent = 'Preparando…';
   try {
     const zip = new JSZip(), T = `${y}-T${qi + 1}`;
-    zip.file('facturas-emitidas.csv', csv([['Nº factura', 'Fecha', 'Cliente', 'NIF cliente', 'Concepto', 'Base', 'IVA %', 'IVA', 'Retención %', 'Retención', 'Total', 'Cobrado'], ...con.map((c: any) => { const k = calc(c, a); return [c.facNum || '', c.fecha, c.cliente, c.clienteNif || '', c.titulo, num2(k.base), c.ivaPct, num2(k.iva), c.retencionPct, num2(k.ret), num2(k.ingreso), c.cobrado === 'si' ? 'Sí' : 'No']; })]));
+    zip.file('facturas-emitidas.csv', csv([['Nº factura', 'Fecha', 'Cliente', 'NIF cliente', 'Concepto', 'Base', 'IVA %', 'IVA', 'Retención %', 'Retención', 'Total', 'Cobrado'], ...fac.map(({ c, p, k }: any) => [p.num || '', p.fecha, c.cliente, c.clienteNif || '', c.titulo, num2(k.base), c.ivaPct, num2(k.iva), c.retencionPct, num2(k.ret), num2(k.ingreso), c.cobrado === 'si' ? 'Sí' : 'No'])]));
     zip.file('agencia.csv', csv([['Fecha', 'Contrato', 'Comisión', 'IVA comisión'], ...con.filter((c: any) => +c.agenciaPct).map((c: any) => { const k = calc(c, a); return [c.fecha, c.titulo, num2(k.comision), num2(k.ivaAg)]; })]));
     const limpia = (t: any) => String(t || '').replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, ' ').trim();
     const usados = new Set<string>(), nomArch = (x: any) => { const b = limpia(`${x.fecha} ${x.concepto || 'Gasto'}`) || 'gasto'; let n = b, i = 2; while (usados.has(n)) n = `${b} (${i++})`; usados.add(n); return n; };
@@ -3368,9 +3396,9 @@ $('#pqGo').onclick = async () => {
     const conDe = (x: any) => todosC().find((c: any) => c.id === x.contratoId);
     zip.file('gastos.csv', csv([['Fecha', 'Concepto', 'Tipo', 'Tipo para Hacienda (modelo 100)', 'Base', 'IVA %', 'IVA', 'Retención %', 'Retención (111)', 'Parte de trabajo %', 'Contrato', 'Fecha del contrato', 'Cliente del contrato', 'Factura', 'Archivo en la carpeta gastos'], ...gas.map((x: any) => { const k = calcG(x), c = conDe(x); return [x.fecha, x.concepto, catTxt(x.categoria), catDe(x.categoria)[3], num2(k.base), x.ivaPct, num2(k.iva), +x.irpfPct || 0, num2(k.ret), x.deduciblePct, c ? c.titulo : '', c ? dCon(c) + (dFin(c) !== dCon(c) ? ' a ' + dFin(c) : '') : '', c ? c.cliente || '' : '', x.facturaUrl ? 'Sí' : 'Falta', arch.get(x) || '']; })]));
     if (noms.length) zip.file('nominas.csv', csv([['Fecha', 'Empresa', 'Concepto', 'Bruto', 'Retención %', 'Retención', 'Seguridad Social', 'Neto ingresado', 'Días cotizados'], ...noms.map((c: any) => { const k = calc(c, a); return [c.fecha, c.cliente, c.titulo, num2(k.base), c.retencionPct, num2(k.ret), num2(k.ss), num2(k.ingreso), c.diasCot || '']; })]));
-    zip.file('resumen.txt', `Resumen ${T}\n\nIVA a pagar (modelo 303, estimado): ${eur(r.iva)}\nPago fraccionado IRPF (modelo 130, estimado): ${h.exento ? 'no aplica' : eur(r.irpf)}\nRetenciones de facturas de gasto (modelo 111, estimado): ${eur(r.r111)}${qi === 3 && r.r111 > 0 ? ' (plazo hasta el 20 de enero)' : ''}\nPlazo: ${r.plazo.largo}\n\nFacturas emitidas: ${con.length}\nNóminas: ${noms.length}\nGastos: ${gas.length}\n\nCifras orientativas generadas por la plataforma; revisadlas antes de presentar.\n`);
+    zip.file('resumen.txt', `Resumen ${T}\n\nIVA a pagar (modelo 303, estimado): ${eur(r.iva)}\nPago fraccionado IRPF (modelo 130, estimado): ${h.exento ? 'no aplica' : eur(r.irpf)}\nRetenciones de facturas de gasto (modelo 111, estimado): ${eur(r.r111)}${qi === 3 && r.r111 > 0 ? ' (plazo hasta el 20 de enero)' : ''}\nPlazo: ${r.plazo.largo}\n\nFacturas emitidas: ${fac.length}\nNóminas: ${noms.length}\nGastos: ${gas.length}\n\nCifras orientativas generadas por la plataforma; revisadlas antes de presentar.\n`);
     if (!DEMO) {
-      for (const c of con) if (c.facId) zip.file(`facturas/${c.facNum || c.id}.pdf`, await conSesion(() => G.descargar(c.facId)));
+      for (const { c, p } of fac) if (p.fileId) zip.file(`facturas/${limpia(p.num) || c.id + (p.primera ? '' : '-' + p.fecha)}.pdf`, await conSesion(() => G.descargar(p.fileId)));
       const carpeta = zip.folder('gastos')!; let fallan = 0;
       for (const x of gas) if (x.facturaId) {
         try { const b = await conSesion(() => G.descargar(x.facturaId)); const ext = b.type.includes('pdf') ? 'pdf' : b.type.includes('png') ? 'png' : b.type.includes('webp') ? 'webp' : 'jpg'; carpeta.file(`${arch.get(x)}.${ext}`, b); }
@@ -3552,7 +3580,7 @@ F.elements.cliente.addEventListener('input', () => { pistaCli(); pistaCiu(true);
 F.elements.ciudad.addEventListener('input', (e: Event) => { if (e.isTrusted) delete (F.elements.ciudad as HTMLInputElement).dataset.auto; pistaCiu(); });
 function vals() {
   const d: any = Object.fromEntries(new FormData(F) as any); const nom = d.modalidad === 'nomina';
-  const r: any = { ...d, modalidad: nom ? 'nomina' : 'factura', alojamiento: d.alojamiento ? 'si' : 'no', desplazamiento: d.desplazamiento ? 'si' : 'no', cobrado: d.cobrado ? 'si' : 'no', debut: d.debut ? 'si' : 'no', calendario: d.calendario ? 'si' : 'no', ensayoFin: d.ensayoIni ? (d.ensayoFin && d.ensayoFin >= d.ensayoIni ? d.ensayoFin : d.ensayoIni) : '', fechaFin: d.fechaFin && d.fechaFin > d.fechaConcierto ? d.fechaFin : '', importe: +d.importe || 0, agenciaPct: +d.agenciaPct || 0, ivaPct: nom ? 0 : +d.ivaPct, retencionPct: nom ? (d.retNom === '' ? 2 : +d.retNom) : +d.retencionPct, ssPct: nom ? (d.ssPct === '' ? SS_NOM : +d.ssPct) : '', diasCot: nom && d.diasCot !== '' ? +d.diasCot : '', nominas: nom ? leeNoms() : [] };
+  const r: any = { ...d, modalidad: nom ? 'nomina' : 'factura', alojamiento: d.alojamiento ? 'si' : 'no', desplazamiento: d.desplazamiento ? 'si' : 'no', cobrado: d.cobrado ? 'si' : 'no', debut: d.debut ? 'si' : 'no', calendario: d.calendario ? 'si' : 'no', ensayoFin: d.ensayoIni ? (d.ensayoFin && d.ensayoFin >= d.ensayoIni ? d.ensayoFin : d.ensayoIni) : '', fechaFin: d.fechaFin && d.fechaFin > d.fechaConcierto ? d.fechaFin : '', importe: +d.importe || 0, agenciaPct: +d.agenciaPct || 0, ivaPct: nom ? 0 : +d.ivaPct, retencionPct: nom ? (d.retNom === '' ? 2 : +d.retNom) : +d.retencionPct, ssPct: nom ? (d.ssPct === '' ? SS_NOM : +d.ssPct) : '', diasCot: nom && d.diasCot !== '' ? +d.diasCot : '', nominas: nom ? leeNoms() : [], facturas: nom ? [] : leeFacs() };
   delete r.retNom; return r;
 }
 /* Caché bruto o neto: si te dan el neto (lo que te llega), calculamos el bruto con el IVA, la retención y la Seguridad Social del formulario. */
@@ -3720,6 +3748,41 @@ async function leeNom(fs: HTMLElement, f: File) {
 }
 F.elements.importe.addEventListener('input', (e: Event) => { if (e.isTrusted) delete (F.elements.importe as HTMLInputElement).dataset.auto; });
 $('#nomAdd').onclick = () => { const fs = nuevaNom(); (fs.querySelector('[data-n=fecha]') as HTMLInputElement).focus(); };
+/* ---------- varias facturas por contrato (la primera es la de arriba) ---------- */
+const FL = $('#facL');
+function numeraF() {
+  FL.querySelectorAll('.frow').forEach((f, i) => { f.querySelector('.fnum')!.textContent = `Factura ${i + 2}`; });
+  $('#facAdd').textContent = FL.children.length ? '+ Añadir otra factura más' : '+ Añadir otra factura';
+  const t = leeFacs().reduce((s: number, x: any) => s + (+x.base || 0), 0), imp = +(F.elements.importe as HTMLInputElement).value || 0;
+  $('#facResto').textContent = FL.children.length ? (t > imp + 0.005 ? `Las facturas suman ${eur(t)}, más que el caché (${eur(imp)}). Revisa los importes.` : `La primera factura es por lo que queda del caché: ${eur(imp - t)} sin IVA.`) : '';
+}
+function nuevaFac(d: any = {}) {
+  const fs = ($('#tFac') as HTMLTemplateElement).content.firstElementChild!.cloneNode(true) as HTMLFieldSetElement;
+  fs.querySelectorAll('[data-f]').forEach((el: any) => { const k = el.dataset.f; if (d[k] !== undefined && d[k] !== '') el.value = d[k]; });
+  (fs as any)._prev = { url: d.url || '', fileId: d.fileId || '' };
+  const fi = fs.querySelector('input[type=file]') as HTMLInputElement, dr = fs.querySelector('.fdrop') as HTMLElement;
+  if (d.url) fs.querySelector('.ffa')!.textContent = 'Sube otra solo si quieres cambiarla.';
+  const pinta = () => { const f = fi.files?.[0]; fs.querySelector('.fdt')!.textContent = f ? `✓ ${f.name}` : 'Arrastra aquí la factura o toca para elegirla'; };
+  fi.addEventListener('change', pinta);
+  ['dragenter', 'dragover'].forEach(ev => dr.addEventListener(ev, (e: Event) => { e.preventDefault(); e.stopPropagation(); dr.classList.add('on'); }));
+  ['dragleave', 'drop'].forEach(ev => dr.addEventListener(ev, () => dr.classList.remove('on')));
+  dr.addEventListener('drop', (e: DragEvent) => { e.preventDefault(); e.stopPropagation(); if (e.dataTransfer?.files.length) { fi.files = e.dataTransfer.files; pinta(); } });
+  fs.addEventListener('input', numeraF);
+  fs.querySelector('.fquita')!.addEventListener('click', () => { fs.remove(); numeraF(); });
+  FL.append(fs); numeraF();
+  adjunto(dr, d.url, `Factura ${d.num || ''} guardada`.replace('  ', ' '));
+  return fs;
+}
+const filaFacLlena = (fs: any) => !!((fs.querySelector('[data-f=num]') as HTMLInputElement).value.trim() || +(fs.querySelector('[data-f=base]') as HTMLInputElement).value > 0 || fs._prev.url || (fs.querySelector('input[type=file]') as HTMLInputElement).files?.length);
+function leeFacs() {
+  return [...FL.querySelectorAll('.frow')].filter(filaFacLlena).map((fs: any) => {
+    const o: any = { ...fs._prev };
+    fs.querySelectorAll('[data-f]').forEach((el: any) => { const k = el.dataset.f; o[k] = k === 'base' ? (el.value === '' ? '' : +el.value) : el.value.trim(); });
+    return o;
+  });
+}
+$('#facAdd').onclick = () => { const fs = nuevaFac({ fecha: F.elements.fecha.value }); (fs.querySelector('[data-f=num]') as HTMLInputElement).focus(); };
+F.elements.importe.addEventListener('input', numeraF);
 function abrir(c: any = null, base: any = null) {
   if (c && !firme(c)) { abrirExtra(c.estado, c); return; }
   F.reset(); modoBN('bruto'); editId = c ? c.id : null; tocadosC.clear(); ocrC++; F.querySelectorAll('.auto').forEach(x => x.classList.remove('auto'));
@@ -3735,6 +3798,7 @@ function abrir(c: any = null, base: any = null) {
   if (!nomC) { if (!['10', '21', '0'].includes(String(F.elements.ivaPct.value))) F.elements.ivaPct.value = a.ivaPct; }
   delete (F.elements.importe as HTMLInputElement).dataset.auto;
   NL.replaceChildren(); let ns0: any = d.nominas; if (typeof ns0 === 'string') { try { ns0 = JSON.parse(ns0); } catch { ns0 = []; } } (Array.isArray(ns0) ? ns0 : []).forEach((n: any) => nuevaNom(n)); numeraN();
+  FL.replaceChildren(); (nomC ? [] : facsDe(d)).forEach((x: any) => nuevaFac(x)); numeraF();
   $('#dlgTit').textContent = c ? (c._conf ? 'Pasar la propuesta a contrato' : 'Editar contrato') : 'Nuevo contrato';
   $('#borrar').hidden = !c || !!c._conf; $('#otro').hidden = !!c; $('#dlg').dataset.edita = c ? 'si' : 'no';
   $('#guardar').textContent = c && !c._conf ? 'Guardar cambios' : 'Guardar contrato';
@@ -3742,7 +3806,7 @@ function abrir(c: any = null, base: any = null) {
   adjunto($('#drop'), c?.pdfUrl, `Contrato guardado: ${c?.titulo || ''}`);
   adjunto($('#facDrop'), c && !esNom(c) ? (facLocal[c.id] || c.facUrl) : '', c?.facNum && c.facNum !== 'Subida' ? `Factura ${c.facNum}` : 'Factura guardada');
   F.elements.facNumPrev.value = c && c.facNum && !['Subida', 'Nómina'].includes(c.facNum) ? c.facNum : '';
-  ($('#facPrev') as HTMLDetailsElement).open = !!(c && c.facNum);
+  ($('#facPrev') as HTMLDetailsElement).open = !!(c && (c.facNum || facsDe(c).length));
   $('#facDropTxt').textContent = 'Arrastra aquí la factura que ya enviaste o toca para elegirla';
   $('#facActual').textContent = c && c.facUrl ? 'Sube otra solo si quieres cambiarla.' : 'Se guarda en tu carpeta de facturas del año.';
   muestraPdf(); pintaCalc(); choqueContrato(); $('#dlg').showModal();
@@ -3769,6 +3833,7 @@ F.addEventListener('submit', async (e: Event) => {
   pCal?.catch(() => {});
   const nomFiles: (File | null)[] = v.modalidad === 'nomina' ? [...NL.querySelectorAll('.nrow')].filter((fs: any) => { const b = +(fs.querySelector('[data-n=bruto]') as HTMLInputElement).value; return b > 0 || fs._prev.url || (fs.querySelector('[data-n=fecha]') as HTMLInputElement).value; }).map((fs: any) => (fs.querySelector('input[type=file]') as HTMLInputElement).files?.[0] || null) : [];
   const facFile: File | undefined = F.elements.facFile.files[0];
+  const facFiles: (File | null)[] = v.modalidad === 'nomina' ? [] : [...FL.querySelectorAll('.frow')].filter(filaFacLlena).map((fs: any) => (fs.querySelector('input[type=file]') as HTMLInputElement).files?.[0] || null);
   const facNum = String(v.facNumPrev || '').trim(); delete v.facNumPrev;
   if (v.modalidad === 'nomina') { if (facFile) v.facNum = 'Nómina'; }
   else if (facNum) v.facNum = facNum; else if (facFile && !v.facNum) v.facNum = 'Subida';
@@ -3776,7 +3841,7 @@ F.addEventListener('submit', async (e: Event) => {
   if (!prevC || normC(prevC.cliente) !== normC(v.cliente)) { const kc = buscaCliente(v.cliente); v.clienteNif = kc?.nif || ''; v.clienteDir = kc?.dir || ''; v.clienteEmail = kc?.email || ''; }
   v.fechaCobro = v.cobrado === 'si' ? (prevC?.fechaCobro || hoyStr) : '';
   const file: File | undefined = F.elements.pdf.files[0];
-  const btn = $(otro ? '#otro' : '#guardar'), btnTxt = btn.textContent; $('#guardar').disabled = $('#otro').disabled = true; btn.textContent = file || facFile ? 'Subiendo…' : 'Guardando…';
+  const btn = $(otro ? '#otro' : '#guardar'), btnTxt = btn.textContent; $('#guardar').disabled = $('#otro').disabled = true; btn.textContent = file || facFile || facFiles.some(Boolean) || nomFiles.some(Boolean) ? 'Subiendo…' : 'Guardando…';
   // «Guardar y añadir otro»: se conserva quién contrata, dónde y cómo te pagan.
   const sigue = otro ? { cliente: v.cliente, ciudad: v.ciudad, modalidad: v.modalidad, agenciaPct: v.agenciaPct, retencionPct: v.retencionPct, ...(v.modalidad === 'nomina' ? { ssPct: v.ssPct } : { ivaPct: v.ivaPct }) } : null;
   const siguiente = (msg: string) => { abrir(null, sigue); toast(msg + '. Ya puedes añadir el siguiente'); setTimeout(() => F.elements.titulo.focus(), 50); };
@@ -3793,7 +3858,7 @@ F.addEventListener('submit', async (e: Event) => {
         try { await pCal; v.calIds = await G.sincronizaCalendario({ ...(prevC || {}), ...v }); }
         catch (ec: any) { v.calIds = prevC?.calIds || ''; avisoCal = calError(ec.message); }
       }
-      setData(await api('saveContract', { contrato: { ...(prevC || {}), ...v }, file: file || null, facFile: facFile || null, nomFiles }));
+      setData(await api('saveContract', { contrato: { ...(prevC || {}), ...v }, file: file || null, facFile: facFile || null, nomFiles, facFiles }));
       if (primero) trasPrimerContrato(!otro);
       if (avisoCal) { if (sigue) { verAnio(String(v.fecha).slice(0, 4)); siguiente('Contrato guardado. ' + avisoCal); return; } $('#dlg').close(); toast('Contrato guardado. ' + avisoCal); verAnio(String(v.fecha).slice(0, 4)); return; }
     }
