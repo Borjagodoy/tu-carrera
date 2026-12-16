@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escanear factura</title>
+<meta name="robots" content="noindex">
+<meta name="claude:search" content="Vista previa de una función para subir facturas y tickets: haces o eliges una foto, ajustas las cuatro esquinas del papel y la app la endereza y la deja como un escaneado limpio. Pantalla blanca con tinta negra y subrayador amarillo. Parecido a una app de escáner de documentos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#111,#f3f3f3);--sub:light-dark(#5c5c5c,#aaa);--line:light-dark(#e2e2e2,#333);--soft:light-dark(#f4f4f2,#1d1d1d);--hi:#FFE45C}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip}
+button,label.btn{font:inherit;cursor:pointer}
+header{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+header h1{font-size:18px;margin:0;flex:1}
+.x{width:44px;height:44px;border:0;background:none;color:var(--ink);font-size:24px;border-radius:50%}
+.x:hover{background:var(--soft)}
+.pasos{display:flex;gap:6px;list-style:none;margin:0;padding:0;font-size:14px;color:var(--sub)}
+.pasos li{padding:4px 10px;border-radius:99px}
+.pasos li.on{background:var(--hi);color:#111;font-weight:500}
+main{max-width:980px;margin:0 auto;padding:16px}
+h2{font-size:clamp(26px,5vw,36px);line-height:1.1;margin:8px 0 6px}
+p.l{color:var(--sub);margin:0 0 16px;max-width:60ch}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:12px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);font-weight:500;text-decoration:none}
+.btn.p{background:var(--ink);color:var(--bg)}
+.btn:focus-visible,.chip:focus-visible,.x:focus-visible,.h:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.fila{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.fila.fin{justify-content:space-between;margin-top:16px}
+.drop{display:grid;place-items:center;text-align:center;gap:10px;border:2px dashed var(--line);border-radius:16px;padding:40px 16px;margin-bottom:12px}
+.drop.on{border-color:var(--ink);background:var(--soft)}
+.drop svg{width:64px;height:64px}
+.oculto{display:none!important}
+.zona{position:relative;background:#2a2a2a;border-radius:16px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;display:grid;place-items:center;height:min(62vh,640px)}
+.zona canvas{display:block}
+#ov{position:absolute;inset:0;width:100%;height:100%}
+.h{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:0;background:transparent;padding:0;touch-action:none}
+.h::after{content:"";position:absolute;inset:11px;border-radius:50%;background:var(--hi);border:2.5px solid #111}
+.h.mal::after{background:#ff6b5c}
+#lupa{position:absolute;top:12px;left:12px;width:120px;height:120px;border-radius:50%;border:3px solid var(--hi);background:#000;pointer-events:none}
+.nota{font-size:14px;color:var(--sub);margin:10px 0 0}
+.aviso{background:var(--hi);color:#111;border-radius:10px;padding:8px 12px;font-size:14px;margin-top:10px}
+.res{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:20px;align-items:start}
+.hoja{background:var(--soft);border-radius:16px;padding:16px;display:grid;place-items:center;min-height:300px}
+.hoja canvas{max-width:100%;max-height:64vh;border:1px solid var(--line);background:#fff}
+.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.chip{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:8px;display:grid;gap:6px;justify-items:center;font-size:14px}
+.chip canvas{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:6px;background:#fff}
+.chip[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.chip[aria-pressed=true] span{background:var(--hi);color:#111;padding:0 6px;border-radius:4px}
+.lado h3{font-size:15px;margin:0 0 8px}
+.lado .fila{margin-top:14px}
+.paginas{display:flex;gap:10px;overflow-x:auto;padding:4px 0 8px;margin-top:12px}
+.paginas canvas{height:96px;width:auto;border:1px solid var(--line);border-radius:6px;background:#fff;flex:none}
+.barra{height:10px;border-radius:99px;background:var(--soft);overflow:hidden;max-width:520px}
+.barra i{display:block;height:100%;width:0;background:var(--ink);transition:width .2s}
+.marcas{position:relative;display:inline-block;max-width:100%}
+.marcas canvas{display:block;max-width:100%;max-height:70vh}
+.caja{position:absolute;background:rgba(255,228,92,.45);border:2px solid #d9b400;border-radius:4px;pointer-events:none}
+.caja b{position:absolute;left:-2px;bottom:100%;background:#111;color:#fff;font-size:11px;font-weight:500;padding:1px 6px;border-radius:4px 4px 4px 0;white-space:nowrap}
+.caja.on{background:rgba(255,228,92,.75);outline:3px solid #111}
+.campos{display:grid;gap:10px}
+.campos label{display:grid;gap:4px;font-size:14px;font-weight:500}
+.campos label span{display:flex;justify-content:space-between;gap:8px}
+.campos label small{font-weight:400;color:var(--sub)}
+.campos input{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.campos input:focus{outline:3px solid var(--hi);border-color:var(--ink)}
+.campos .vacio input{border-style:dashed}
+.campos .dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.ok{color:#1d7a3a;font-weight:500}.ko{color:#b3261e;font-weight:500}
+pre{white-space:pre-wrap;font-size:13px;background:var(--soft);padding:10px;border-radius:8px;max-height:240px;overflow:auto}
+#s5 .res{grid-template-columns:minmax(0,1fr) 320px;margin-top:8px}
+@media(max-width:760px){#s5 .res{grid-template-columns:minmax(0,1fr)}}
+.listo{text-align:center;padding:24px 0}
+.listo .doc{display:inline-flex;align-items:center;gap:12px;border:1.5px solid var(--ink);border-radius:14px;padding:12px 16px;margin:12px 0 20px;text-align:start}
+.listo .doc b{display:block}
+.marca{background:linear-gradient(transparent 55%,var(--hi) 55%);color:inherit}
+small.demo{display:block;color:var(--sub);font-size:13px;margin-top:24px}
+@media(max-width:760px){.res{grid-template-columns:minmax(0,1fr)}.chips{grid-template-columns:repeat(4,minmax(0,1fr))}.pasos{display:none}.zona{height:58vh}.fila.fin .btn{flex:1}}
+@media(prefers-reduced-motion:no-preference){.btn,.chip{transition:background .15s,border-color .15s}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Subir factura</h1>
+  <ol class="pasos" id="pasos"><li class="on">1 · Foto</li><li>2 · Recortar</li><li>3 · Escanear</li><li>4 · Datos</li></ol>
+  <button class="x" id="cerrar" aria-label="Volver al principio">×</button>
+</header>
+<main>
+
+<section id="s1">
+  <h2>Haz una foto a la factura</h2>
+  <p class="l">Ponla sobre una mesa con buena luz. Después ajustas las esquinas y la dejamos como un escaneado.</p>
+  <label class="drop" id="drop">
+    <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><rect x="6" y="16" width="52" height="38" rx="6"/><path d="M22 16l4-7h12l4 7"/><circle cx="32" cy="35" r="10"/></svg>
+    <b>Hacer foto o elegir una</b>
+    <span class="nota" style="margin:0">También puedes arrastrarla aquí</span>
+    <input type="file" id="foto" accept="image/*" capture="environment" class="oculto">
+  </label>
+  <div class="fila">
+    <button class="btn" id="ejemplo">Probar con una foto de ejemplo</button>
+  </div>
+</section>
+
+<section id="s2" class="oculto">
+  <h2>Ajusta las esquinas</h2>
+  <p class="l">Hemos buscado el papel. Arrastra los puntos amarillos si no coinciden con las esquinas.</p>
+  <div class="zona" id="zona">
+    <canvas id="vista"></canvas>
+    <svg id="ov" aria-hidden="true"><path id="sombra" fill="rgba(0,0,0,.5)" fill-rule="evenodd"/><polygon id="marco" fill="none" stroke="#FFE45C" stroke-width="2.5"/></svg>
+    <canvas id="lupa" width="120" height="120" class="oculto"></canvas>
+  </div>
+  <div class="aviso oculto" id="malAviso">Las esquinas se cruzan. Mueve los puntos para que formen el contorno del papel.</div>
+  <div class="fila" style="margin-top:12px">
+    <button class="btn" id="auto">Detectar otra vez</button>
+    <button class="btn" id="todo">Toda la foto</button>
+  </div>
+  <div class="fila fin">
+    <button class="btn" id="atras1">Otra foto</button>
+    <button class="btn p" id="recortar">Recortar</button>
+  </div>
+</section>
+
+<section id="s3" class="oculto">
+  <h2>Así queda escaneada</h2>
+  <p class="l">Elige cómo quieres verla. «Escaneado» quita sombras y deja el fondo blanco.</p>
+  <div class="res">
+    <div class="hoja"><canvas id="final"></canvas></div>
+    <div class="lado">
+      <h3>Estilo</h3>
+      <div class="chips" id="chips"></div>
+      <div class="fila">
+        <button class="btn" id="girar">Girar</button>
+        <button class="btn" id="atras2">Recortar otra vez</button>
+      </div>
+    </div>
+  </div>
+  <div class="paginas oculto" id="paginas" aria-label="Páginas añadidas"></div>
+  <div class="fila fin">
+    <button class="btn" id="otra">+ Añadir otra página</button>
+    <button class="btn p" id="usar">Leer los datos</button>
+  </div>
+</section>
+
+<section id="s5" class="oculto">
+  <h2 id="t5">Leyendo la factura…</h2>
+  <p class="l" id="l5">La lectura se hace en tu móvil. La primera vez descarga el lector (unos 6 MB).</p>
+  <div class="barra" id="barra"><i id="barraI"></i></div>
+  <p class="nota" id="barraT">Preparando…</p>
+  <div class="res oculto" id="datos">
+    <div class="hoja" style="position:relative;padding:12px"><div class="marcas" id="marcas"><canvas id="leida"></canvas></div></div>
+    <div class="lado">
+      <div id="qrOk" class="aviso oculto">Datos del código QR de Hacienda: son exactos.</div>
+      <form id="campos" class="campos"></form>
+      <div id="cuadra" class="nota"></div>
+      <details class="nota"><summary>Ver el texto leído</summary><pre id="texto"></pre></details>
+    </div>
+  </div>
+  <div class="fila fin oculto" id="fin5">
+    <button class="btn" id="atras3">Volver al escaneo</button>
+    <button class="btn p" id="guardar">Guardar gasto</button>
+  </div>
+</section>
+
+<section id="s4" class="oculto listo">
+  <h2>Factura lista</h2>
+  <p class="l" style="margin-inline:auto">En la app se guardaría el PDF en tu Drive y el gasto en tu hoja, con estos datos.</p>
+  <div class="doc"><svg width="36" height="44" viewBox="0 0 36 44" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M3 3h20l10 10v28H3z"/><path d="M23 3v10h10"/><path d="M9 24h18M9 31h12"/></svg><div><b id="nombrePdf">factura.pdf</b><span class="nota" style="margin:0" id="infoPdf"></span></div></div>
+  <div class="fila" style="justify-content:center"><button class="btn p" id="nueva">Escanear otra</button></div>
+</section>
+
+<script src="/ocr/tesseract.min.js" defer></script><script src="reglas.js" defer></script>
+<small class="demo">Vista previa con datos de ejemplo. Todo ocurre en tu navegador: la foto no se envía a ningún sitio. No es asesoría fiscal.</small>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+let foto=null;           // canvas con la foto original (reducida)
+let quad=null;           // 4 puntos [x,y] en coordenadas de la foto: arriba-izq, arriba-der, abajo-der, abajo-izq
+let plano=null;          // canvas recortado y enderezado
+let estilo='scan',giro=0,paginas=[];
+const ESTILOS=[['orig','Original'],['scan','Escaneado'],['gris','Grises'],['bn','Blanco y negro']];
+
+function paso(n){
+  ['s1','s2','s3','s4','s5'].forEach((s,i)=>$(s).classList.toggle('oculto',i!==n-1));
+  const v=n===5?4:n===4?5:n;[...$('pasos').children].forEach((li,i)=>li.classList.toggle('on',i===v-1));
+  scrollTo(0,0);
+}
+
+/* ---------- Matemática: homografía ---------- */
+function homografia(de,a){ // matriz que lleva los 4 puntos "de" a los 4 puntos "a"
+  const A=[],b=[];
+  for(let i=0;i<4;i++){const[x,y]=de[i],[u,v]=a[i];
+    A.push([x,y,1,0,0,0,-u*x,-u*y]);b.push(u);
+    A.push([0,0,0,x,y,1,-v*x,-v*y]);b.push(v);}
+  const n=8;
+  for(let c=0;c<n;c++){let m=c;for(let r=c+1;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[m][c]))m=r;
+    [A[c],A[m]]=[A[m],A[c]];[b[c],b[m]]=[b[m],b[c]];
+    for(let r=0;r<n;r++){if(r===c)continue;const f=A[r][c]/A[c][c];for(let k=c;k<n;k++)A[r][k]-=f*A[c][k];b[r]-=f*b[c];}}
+  const h=b.map((v,i)=>v/A[i][i]);h.push(1);return h;
+}
+function enderezar(src,q,W,H){ // muestrea src (canvas) dentro del cuadrilátero q y lo deja en un rectángulo W×H
+  const sw=src.width,sh=src.height,sd=src.getContext('2d').getImageData(0,0,sw,sh).data;
+  const out=document.createElement('canvas');out.width=W;out.height=H;
+  const oc=out.getContext('2d'),od=oc.createImageData(W,H),o=od.data;
+  const h=homografia([[0,0],[W,0],[W,H],[0,H]],q);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const d=h[6]*x+h[7]*y+1,sx=(h[0]*x+h[1]*y+h[2])/d,sy=(h[3]*x+h[4]*y+h[5])/d;
+    const x0=Math.max(0,Math.min(sw-2,sx|0)),y0=Math.max(0,Math.min(sh-2,sy|0)),fx=Math.min(1,Math.max(0,sx-x0)),fy=Math.min(1,Math.max(0,sy-y0));
+    const i=(y0*sw+x0)*4,j=(y*W+x)*4;
+    for(let c=0;c<3;c++){const a=sd[i+c]*(1-fx)+sd[i+4+c]*fx,bb=sd[i+sw*4+c]*(1-fx)+sd[i+sw*4+4+c]*fx;o[j+c]=a*(1-fy)+bb*fy;}
+    o[j+3]=255;}
+  oc.putImageData(od,0,0);return out;
+}
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+
+/* ---------- Detectar el papel ---------- */
+function detectar(c){
+  const k=Math.min(1,360/Math.max(c.width,c.height)),w=Math.round(c.width*k),h=Math.round(c.height*k);
+  const t=document.createElement('canvas');t.width=w;t.height=h;const tc=t.getContext('2d');tc.drawImage(c,0,0,w,h);
+  const d=tc.getImageData(0,0,w,h).data;let g=new Float32Array(w*h);
+  for(let i=0;i<w*h;i++){const r=d[i*4],gg=d[i*4+1],bb=d[i*4+2];g[i]=Math.max(0,.299*r+.587*gg+.114*bb-1.2*(Math.max(r,gg,bb)-Math.min(r,gg,bb)))} // papel: claro y sin color
+  for(let p=0;p<2;p++){const n=new Float32Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){let s=0,m=0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<w&&yy<h){s+=g[yy*w+xx];m++}}n[y*w+x]=s/m}g=n}
+  // Otsu
+  const hist=new Array(256).fill(0);g.forEach(v=>hist[v|0]++);
+  let tot=w*h,sum=0;hist.forEach((v,i)=>sum+=i*v);let sB=0,wB=0,best=0,th=128;
+  for(let i=0;i<256;i++){wB+=hist[i];if(!wB)continue;const wF=tot-wB;if(!wF)break;sB+=i*hist[i];const mB=sB/wB,mF=(sum-sB)/wF,v=wB*wF*(mB-mF)**2;if(v>best){best=v;th=i}}
+  // mayor zona clara conectada
+  const lab=new Int32Array(w*h);let mejor=null,id=0;
+  for(let s=0;s<w*h;s++){if(lab[s]||g[s]<=th)continue;id++;const pila=[s];lab[s]=id;const pts=[];
+    while(pila.length){const p=pila.pop();pts.push(p);const x=p%w,y=(p/w)|0;
+      for(const q of[x>0?p-1:-1,x<w-1?p+1:-1,y>0?p-w:-1,y<h-1?p+w:-1])if(q>=0&&!lab[q]&&g[q]>th){lab[q]=id;pila.push(q)}}
+    if(!mejor||pts.length>mejor.length)mejor=pts;}
+  const caja=()=>{const m=.06;return[[c.width*m,c.height*m],[c.width*(1-m),c.height*m],[c.width*(1-m),c.height*(1-m)],[c.width*m,c.height*(1-m)]]};
+  if(!mejor||mejor.length<w*h*.08||mejor.length>w*h*.96)return{q:caja(),ok:false};
+  let tl,tr,br,bl,a=1e9,b=-1e9,e=-1e9,f=1e9;
+  for(const p of mejor){const x=p%w,y=(p/w)|0;if(x+y<a){a=x+y;tl=[x,y]}if(x+y>b){b=x+y;br=[x,y]}if(x-y>e){e=x-y;tr=[x,y]}if(x-y<f){f=x-y;bl=[x,y]}}
+  return{q:[tl,tr,br,bl].map(([x,y])=>[(x+.5)/k,(y+.5)/k]),ok:true};
+}
+
+/* ---------- Cargar foto ---------- */
+function cargar(img){
+  const k=Math.min(1,2000/Math.max(img.width,img.height));
+  foto=document.createElement('canvas');foto.width=Math.round(img.width*k);foto.height=Math.round(img.height*k);
+  foto.getContext('2d').drawImage(img,0,0,foto.width,foto.height);
+  quad=detectar(foto).q;paginas.length||(paginas=[]);paso(2);requestAnimationFrame(pintar);
+}
+function desdeArchivo(f){
+  if(!f||!/^image\//.test(f.type))return;
+  const url=URL.createObjectURL(f),img=new Image();
+  img.onload=()=>{cargar(img);URL.revokeObjectURL(url)};img.src=url;
+}
+$('foto').addEventListener('change',e=>{desdeArchivo(e.target.files[0]);e.target.value=''});
+const drop=$('drop');
+['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('on')}));
+['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('on')}));
+drop.addEventListener('drop',e=>desdeArchivo(e.dataTransfer.files[0]));
+
+/* ---------- Foto de ejemplo: un ticket fotografiado torcido sobre una mesa ---------- */
+function ejemplo(){
+  const R=document.createElement('canvas');R.width=560;R.height=900;const r=R.getContext('2d');
+  r.fillStyle='#f7f5ef';r.fillRect(0,0,560,900);r.fillStyle='#1b1b1b';r.textBaseline='top';
+  const tx=(s,x,y,sz=22,wt=400,al='left')=>{r.font=`${wt} ${sz}px Onest,system-ui,sans-serif`;r.textAlign=al;r.fillText(s,x,y)};
+  tx('SALA LA RIBERA S.L.',280,40,30,700,'center');tx('NIF B-12345678',280,82,20,400,'center');tx('C/ del Puerto 14 · Valencia',280,108,20,400,'center');
+  r.fillRect(40,150,480,2);tx('FACTURA SIMPLIFICADA',40,168,22,700);tx('Nº T-2026/0418',40,198);tx('16/12/2026  21:42',520,198,22,400,'right');
+  r.fillRect(40,236,480,2);
+  [['Alquiler sala ensayo 3 h','90,00'],['Afinación piano','45,00'],['Agua x6','6,00'],['Parking','8,50']].forEach(([a,b],i)=>{tx(a,40,262+i*40);tx(b,520,262+i*40,22,400,'right')});
+  r.fillRect(40,430,480,2);tx('Base imponible',40,452);tx('123,55',520,452,22,400,'right');tx('IVA 21%',40,488);tx('25,95',520,488,22,400,'right');
+  tx('TOTAL',40,536,34,700);tx('149,50 €',520,536,34,700,'right');r.fillRect(40,590,480,2);
+  tx('Pago con tarjeta ****4821',40,612);tx('Gracias por su visita',280,660,20,400,'center');
+  r.fillStyle='#1b1b1b';for(let i=0;i<21;i++)for(let j=0;j<21;j++)if(((i*7+j*13+i*j)%5)<2||(i<7&&j<7&&(i%6==0||j%6==0||(i>1&&i<5&&j>1&&j<5))))r.fillRect(220+i*6,710+j*6,6,6);
+  const W=1200,H=1600,P=document.createElement('canvas');P.width=W;P.height=H;const p=P.getContext('2d');
+  p.fillStyle='#6b4a32';p.fillRect(0,0,W,H);
+  for(let i=0;i<90;i++){p.strokeStyle=i%3?'rgba(40,24,12,.18)':'rgba(255,220,180,.08)';p.lineWidth=2+(i%4);p.beginPath();const y=i*18+(i%5)*3;p.moveTo(0,y);p.bezierCurveTo(400,y+20,800,y-20,W,y+10);p.stroke()}
+  const q=[[300,170],[960,260],[1010,1420],[180,1330]];
+  const pd=p.getImageData(0,0,W,H),o=pd.data,rd=r.getImageData(0,0,560,900).data;
+  const h=homografia(q,[[0,0],[560,0],[560,900],[0,900]]);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const d=h[6]*x+h[7]*y+1,u=(h[0]*x+h[1]*y+h[2])/d,v=(h[3]*x+h[4]*y+h[5])/d;
+    if(u>=0&&v>=0&&u<559&&v<899){const i=((v|0)*560+(u|0))*4,j=(y*W+x)*4;for(let c=0;c<3;c++)o[j+c]=rd[i+c]}}
+  p.putImageData(pd,0,0);
+  // luz irregular y sombra del móvil, como en una foto real
+  const g=p.createRadialGradient(380,420,80,560,800,1100);g.addColorStop(0,'rgba(255,240,200,.10)');g.addColorStop(1,'rgba(0,0,0,.42)');p.fillStyle=g;p.fillRect(0,0,W,H);
+  const sm=p.createRadialGradient(880,1260,40,880,1260,420);sm.addColorStop(0,'rgba(0,0,0,.3)');sm.addColorStop(1,'rgba(0,0,0,0)');p.fillStyle=sm;p.fillRect(0,0,W,H);
+  const img=new Image();img.onload=()=>cargar(img);img.src=P.toDataURL('image/jpeg',.9);
+}
+$('ejemplo').addEventListener('click',()=>document.fonts.ready.then(ejemplo));
+
+/* ---------- Paso 2: recortar ---------- */
+const vista=$('vista'),zona=$('zona'),ov=$('ov'),lupa=$('lupa');let esc=1,manos=[];
+function pintar(){
+  const zw=zona.clientWidth-24,zh=zona.clientHeight-24;esc=Math.min(zw/foto.width,zh/foto.height);
+  vista.width=Math.round(foto.width*esc);vista.height=Math.round(foto.height*esc);
+  vista.getContext('2d').drawImage(foto,0,0,vista.width,vista.height);
+  if(!manos.length)manos=[0,1,2,3].map(i=>{const b=document.createElement('button');b.className='h';b.setAttribute('aria-label',['Esquina de arriba a la izquierda','Esquina de arriba a la derecha','Esquina de abajo a la derecha','Esquina de abajo a la izquierda'][i]);zona.appendChild(b);arrastre(b,i);return b});
+  dibujar();
+}
+const off=()=>{const a=zona.getBoundingClientRect(),b=vista.getBoundingClientRect();return[b.left-a.left,b.top-a.top]};
+function convexo(q){let s=0;for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4],c=q[(i+2)%4],z=(b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0]);if(Math.abs(z)<1)return false;if(s&&Math.sign(z)!==s)return false;s=Math.sign(z)}return true}
+function dibujar(){
+  const[ox,oy]=off(),pts=quad.map(([x,y])=>[ox+x*esc,oy+y*esc]);
+  manos.forEach((b,i)=>{b.style.left=pts[i][0]+'px';b.style.top=pts[i][1]+'px'});
+  const s=pts.map(p=>p.join(',')).join(' ');$('marco').setAttribute('points',s);
+  $('sombra').setAttribute('d',`M${ox},${oy}h${vista.width}v${vista.height}h${-vista.width}z M${pts.map(p=>p.join(',')).join(' L')}z`);
+  const ok=convexo(quad);manos.forEach(b=>b.classList.toggle('mal',!ok));$('malAviso').classList.toggle('oculto',ok);$('recortar').disabled=!ok;$('recortar').style.opacity=ok?1:.4;
+}
+function verLupa(i){
+  const[x,y]=quad[i],c=lupa.getContext('2d'),z=2.2,r=60/ (esc*z);
+  c.fillStyle='#000';c.fillRect(0,0,120,120);c.drawImage(foto,x-r,y-r,r*2,r*2,0,0,120,120);
+  c.strokeStyle='#FFE45C';c.lineWidth=2;c.beginPath();c.moveTo(60,48);c.lineTo(60,72);c.moveTo(48,60);c.lineTo(72,60);c.stroke();
+  const[ox,oy]=off(),px=ox+x*esc;lupa.style.left=px<150&&oy+y*esc<150?'auto':'12px';lupa.style.right=lupa.style.left==='auto'?'12px':'auto';
+}
+function arrastre(b,i){
+  let act=false,dx=0,dy=0;
+  b.addEventListener('pointerdown',e=>{act=true;b.setPointerCapture(e.pointerId);const r=b.getBoundingClientRect();dx=e.clientX-(r.left+22);dy=e.clientY-(r.top+22);lupa.classList.remove('oculto');verLupa(i)});
+  b.addEventListener('pointermove',e=>{if(!act)return;const v=vista.getBoundingClientRect();
+    quad[i]=[Math.max(0,Math.min(foto.width,(e.clientX-dx-v.left)/esc)),Math.max(0,Math.min(foto.height,(e.clientY-dy-v.top)/esc))];dibujar();verLupa(i)});
+  const fin=()=>{act=false;lupa.classList.add('oculto')};b.addEventListener('pointerup',fin);b.addEventListener('pointercancel',fin);
+  b.addEventListener('keydown',e=>{const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!m)return;e.preventDefault();const st=(e.shiftKey?20:4)/esc;
+    quad[i]=[Math.max(0,Math.min(foto.width,quad[i][0]+m[0]*st)),Math.max(0,Math.min(foto.height,quad[i][1]+m[1]*st))];dibujar()});
+}
+new ResizeObserver(()=>{if(foto&&!$('s2').classList.contains('oculto'))pintar()}).observe(zona);
+$('auto').addEventListener('click',()=>{quad=detectar(foto).q;dibujar()});
+$('todo').addEventListener('click',()=>{quad=[[0,0],[foto.width,0],[foto.width,foto.height],[0,foto.height]];dibujar()});
+$('atras1').addEventListener('click',()=>paso(1));
+$('recortar').addEventListener('click',()=>{
+  const[a,b,c,d]=quad;let W=Math.max(dist(a,b),dist(d,c)),H=Math.max(dist(a,d),dist(b,c));
+  const k=Math.min(1,1700/Math.max(W,H));W=Math.round(W*k);H=Math.round(H*k);
+  plano=enderezar(foto,quad,W,H);giro=0;estilo='scan';paso(3);chips();mostrar();
+});
+
+/* ---------- Paso 3: estilos de escaneo ---------- */
+function fondo(c){ // estima la luz del papel (quita letras con un máximo local y difumina)
+  const w=c.width,h=c.height,sw=Math.max(8,Math.round(w/16)),sh=Math.max(8,Math.round(h/16));
+  const s=document.createElement('canvas');s.width=sw;s.height=sh;const sc=s.getContext('2d');sc.imageSmoothingQuality='high';sc.drawImage(c,0,0,sw,sh);
+  const sd=sc.getImageData(0,0,sw,sh),a=sd.data,b=new Uint8ClampedArray(a);
+  for(let y=0;y<sh;y++)for(let x=0;x<sw;x++)for(let ch=0;ch<3;ch++){let m=0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const xx=Math.min(sw-1,Math.max(0,x+dx)),yy=Math.min(sh-1,Math.max(0,y+dy));m=Math.max(m,a[(yy*sw+xx)*4+ch])}b[(y*sw+x)*4+ch]=m}
+  sd.data.set(b);sc.putImageData(sd,0,0);
+  const f=document.createElement('canvas');f.width=w;f.height=h;const fc=f.getContext('2d');fc.imageSmoothingQuality='high';fc.drawImage(s,0,0,w,h);
+  return fc.getImageData(0,0,w,h).data;
+}
+function aplicar(src,modo){
+  const w=src.width,h=src.height,c=document.createElement('canvas');c.width=w;c.height=h;const cx=c.getContext('2d');cx.drawImage(src,0,0);
+  if(modo==='orig')return c;
+  const id=cx.getImageData(0,0,w,h),d=id.data,bg=fondo(src);
+  for(let i=0;i<d.length;i+=4){
+    const r=Math.min(1,d[i]/(bg[i]+1)),g=Math.min(1,d[i+1]/(bg[i+1]+1)),b=Math.min(1,d[i+2]/(bg[i+2]+1));
+    if(modo==='scan'){d[i]=255*r**1.8;d[i+1]=255*g**1.8;d[i+2]=255*b**1.8}
+    else{const l=.299*r+.587*g+.114*b;const v=modo==='bn'?(l<.8?0:255):255*l**2;d[i]=d[i+1]=d[i+2]=v}}
+  cx.putImageData(id,0,0);return c;
+}
+function rotar(c,n){
+  if(!n)return c;const o=document.createElement('canvas'),imp=n%2;o.width=imp?c.height:c.width;o.height=imp?c.width:c.height;
+  const x=o.getContext('2d');x.translate(o.width/2,o.height/2);x.rotate(n*Math.PI/2);x.drawImage(c,-c.width/2,-c.height/2);return o;
+}
+function copiar(dst,src,maxW){const k=maxW?Math.min(1,maxW/src.width):1;dst.width=Math.round(src.width*k);dst.height=Math.round(src.height*k);dst.getContext('2d').drawImage(src,0,0,dst.width,dst.height)}
+let resultado=null;
+function mostrar(){resultado=rotar(aplicar(plano,estilo),giro);copiar($('final'),resultado)}
+function chips(){
+  const mini=document.createElement('canvas');copiar(mini,plano,260);
+  $('chips').innerHTML=ESTILOS.map(([k,n])=>`<button class="chip" data-k="${k}" aria-pressed="${k===estilo}"><canvas></canvas><span>${n}</span></button>`).join('');
+  [...$('chips').children].forEach(b=>{copiar(b.querySelector('canvas'),aplicar(mini,b.dataset.k));
+    b.addEventListener('click',()=>{estilo=b.dataset.k;[...$('chips').children].forEach(x=>x.setAttribute('aria-pressed',x===b));mostrar()})});
+}
+$('girar').addEventListener('click',()=>{giro=(giro+1)%4;mostrar()});
+$('atras2').addEventListener('click',()=>{paso(2);requestAnimationFrame(pintar)});
+function miniPaginas(){const p=$('paginas');p.classList.toggle('oculto',!paginas.length);p.innerHTML='';paginas.forEach(c=>{const m=document.createElement('canvas');copiar(m,c,200);p.appendChild(m)})}
+$('otra').addEventListener('click',()=>{paginas.push(resultado);miniPaginas();paso(1)});
+$('usar').addEventListener('click',()=>{paginas.push(resultado);leer()});
+$('atras3').addEventListener('click',()=>{paginas.pop();paso(3)});
+$('guardar').addEventListener('click',()=>{const n=paginas.length;
+  $('nombrePdf').textContent='factura-'+new Date().toLocaleDateString('es-ES').replaceAll('/','-')+'.pdf';
+  $('infoPdf').textContent=(n===1?'1 página':n+' páginas')+($('f-total').value?' · '+$('f-total').value+' €':'')+($('f-emisor').value?' · '+$('f-emisor').value:'');paginas=[];miniPaginas();paso(4);
+});
+$('nueva').addEventListener('click',()=>paso(1));
+$('cerrar').addEventListener('click',()=>{paginas=[];miniPaginas();paso(1)});
+/* ---------- Paso 4: leer los campos (OCR neuronal + QR + reglas) ---------- */
+const abs=p=>new URL(p,location.href).href;let lector=null;
+const CAMPOS=[['emisor','Comercio','text'],['nif','NIF','text'],['numero','Nº de factura','text'],['fecha','Fecha','date'],['base','Base imponible','num'],['ivaPct','IVA %','num'],['iva','Cuota de IVA','num'],['total','Total','num']];
+const eur=n=>n==null?'':n.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2});
+function avance(p,t){$('barraI').style.width=Math.round(p*100)+'%';$('barraT').textContent=t+' '+Math.round(p*100)+' %'}
+async function getLector(){
+  if(lector)return lector;
+  lector=await Tesseract.createWorker('spa',1,{workerPath:abs('/ocr/worker.min.js'),corePath:abs('/ocr/core/'),langPath:abs('/ocr/lang'),workerBlobURL:false,
+    logger:m=>avance(m.progress||0,m.status==='recognizing text'?'Leyendo el texto…':'Descargando el lector (solo la primera vez)…')});
+  return lector;
+}
+function paraLeer(c){ // escala de grises sin sombras, a buen tamaño para el lector
+  const g=rotar(aplicar(plano,'gris'),giro),k=Math.max(1,Math.min(2.2,1300/g.width));if(k===1)return g;
+  const o=document.createElement('canvas');o.width=Math.round(g.width*k);o.height=Math.round(g.height*k);const x=o.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(g,0,0,o.width,o.height);return o;
+}
+async function qr(c){
+  if(window.BarcodeDetector){try{for(const b of await new BarcodeDetector({formats:['qr_code']}).detect(c)){const r=Reglas.leeQR(b.rawValue);if(r)return r}}catch{}}
+  if(!window.jsQR)return null;const H=c.height,W=c.width;
+  for(const[sy,sh]of[[0,H],[H/2,H/2]]){const k=Math.min(2,1400/Math.max(W,sh)),t=document.createElement('canvas');t.width=Math.round(W*k);t.height=Math.round(sh*k);
+    const x=t.getContext('2d');x.drawImage(c,0,sy,W,sh,0,0,t.width,t.height);const r=jsQR(x.getImageData(0,0,t.width,t.height).data,t.width,t.height,{inversionAttempts:'dontInvert'});
+    if(r){const d=Reglas.leeQR(r.data);if(d)return d}}
+  return null;
+}
+// Busca en qué palabras de la foto está cada dato, para marcarlo encima.
+const CLAVE={total:/total|pagar/i,base:/base|subtotal/i,iva:/iva|cuota/i,ivaPct:/iva/i,nif:/nif|cif/i,numero:/n[º°o.]|factura|ticket/i};
+function cajas(lineas,c){
+  const norm=s=>s.toLowerCase().replace(/[\s.\-\/]/g,''),out={};
+  const fval=(k,v)=>{if(v==null||v==='')return null;if(k==='fecha'){const[a,m,d]=v.split('-');return[d+'/'+m+'/'+a,d+'-'+m+'-'+a,d+'/'+m+'/'+a.slice(2)]}
+    if(['base','iva','total'].includes(k))return[eur(v).replace(/\./g,''),eur(v)];if(k==='ivaPct')return[String(v).replace('.',',')+'%'];return[String(v)]};
+  for(const[k]of CAMPOS){const vs=fval(k,c[k]);if(!vs)continue;let mejor=null;
+    for(const l of lineas){const lt=norm(l.text);if(!vs.some(v=>lt.includes(norm(v))))continue;
+      let ws=l.words.filter(w=>vs.some(v=>norm(v).includes(norm(w.text))&&norm(w.text).length>1));
+      if(k==='emisor'||!ws.length)ws=l.words;const pt=(CLAVE[k]&&CLAVE[k].test(l.text)?2:0);
+      if(!mejor||pt>mejor.pt)mejor={pt,ws}}
+    if(!mejor&&CLAVE[k]){const l=lineas.find(l=>CLAVE[k].test(l.text)&&/\d/.test(l.text));if(l)mejor={ws:l.words}}
+    if(mejor){const b=mejor.ws.map(w=>w.bbox);out[k]={x0:Math.min(...b.map(x=>x.x0)),y0:Math.min(...b.map(x=>x.y0)),x1:Math.max(...b.map(x=>x.x1)),y1:Math.max(...b.map(x=>x.y1))}}}
+  return out;
+}
+// Segunda pasada: corrige lo que no cuadra con las cuentas o con los tipos de IVA españoles.
+function repasar(c,texto){
+  const TIPOS=[0,4,5,10,21],r2=n=>Math.round(n*100)/100,cerca=(x,y)=>Math.abs(x-y)<.06;c.fix=[];
+  if(c.base!=null&&c.iva!=null&&c.total!=null&&!cerca(c.base+c.iva,c.total)){ // un número mal leído: lo deducen los otros dos
+    for(const p of TIPOS.includes(c.ivaPct)?[c.ivaPct]:TIPOS.slice(1)){
+      if(cerca((c.total-c.iva)*p/100,c.iva)){c.base=r2(c.total-c.iva);c.ivaPct=p;c.fix.push('base');break}
+      if(cerca(c.base*p/100,c.total-c.base)){c.iva=r2(c.total-c.base);c.ivaPct=p;c.fix.push('iva');break}
+      if(cerca(c.base*p/100,c.iva)){c.total=r2(c.base+c.iva);c.ivaPct=p;c.fix.push('total');break}}}
+  if(c.base&&c.iva!=null){const real=c.iva/c.base*100,cerca=TIPOS.reduce((a,t)=>Math.abs(t-real)<Math.abs(a-real)?t:a);
+    if(Math.abs(cerca-real)<.6&&c.ivaPct!==cerca)c.ivaPct=cerca}
+  if(c.ivaPct!=null&&!TIPOS.includes(c.ivaPct)&&!c.extranjero)c.ivaPct=null;
+  if(c.total!=null&&c.base!=null&&c.iva==null)c.iva=Math.round((c.total-c.base)*100)/100;
+  if(!c.numero){const m=texto.match(/^\s*n[º°*o]\.?\s*:?\s*((?=[A-Z0-9\-\/]*\d)[A-Z0-9][A-Z0-9\-\/.]{2,20})/im);if(m)c.numero=m[1]}
+  return c;
+}
+async function leer(){
+  paso(5);$('datos').classList.add('oculto');$('fin5').classList.add('oculto');['barra','barraT','l5'].forEach(i=>$(i).classList.remove('oculto'));$('t5').textContent='Leyendo la factura…';avance(0,'Preparando…');
+  const img=paraLeer();let w,data;
+  try{
+    const[q,ww]=await Promise.all([qr(img),getLector()]);w=ww;
+    await w.setParameters({tessedit_pageseg_mode:img.height/img.width>1.5?'4':'3',preserve_interword_spaces:'1',user_defined_dpi:'300'});
+    data=(await w.recognize(img,{},{text:true,blocks:true})).data;
+    let c=repasar(Reglas.extraer(data.text),data.text);if(q)c=Reglas.conQR(c,q);
+    const lineas=(data.blocks||[]).flatMap(b=>b.paragraphs.flatMap(p=>p.lines));
+    pintarDatos(img,c,cajas(lineas,c),data,!!q);
+  }catch(e){$('t5').textContent='No se ha podido leer';$('barraT').textContent='Error: '+e.message;console.error(e)}
+}
+let campos=null;
+function pintarDatos(img,c,bx,data,hayQR){
+  campos=c;['barra','barraT','l5'].forEach(i=>$(i).classList.add('oculto'));$('datos').classList.remove('oculto');$('fin5').classList.remove('oculto');
+  const n=CAMPOS.filter(([k])=>c[k]!=null&&c[k]!=='').length;$('t5').textContent=n>=5?'Hemos leído la factura':'Revisa los datos';
+  $('qrOk').classList.toggle('oculto',!hayQR);
+  const cv=$('leida');copiar(cv,img);const m=$('marcas');m.querySelectorAll('.caja').forEach(e=>e.remove());
+  const conf=k=>{const b=bx[k];if(!b)return null;const ws=(data.blocks||[]).flatMap(b=>b.paragraphs.flatMap(p=>p.lines.flatMap(l=>l.words))).filter(w=>w.bbox.x0>=b.x0-1&&w.bbox.x1<=b.x1+1&&w.bbox.y0>=b.y0-1&&w.bbox.y1<=b.y1+1);return ws.length?Math.round(ws.reduce((s,w)=>s+w.confidence,0)/ws.length):null};
+  for(const[k,n]of CAMPOS){const b=bx[k];if(!b)continue;const d=document.createElement('div');d.className='caja';d.dataset.k=k;
+    Object.assign(d.style,{left:b.x0/img.width*100+'%',top:b.y0/img.height*100+'%',width:(b.x1-b.x0)/img.width*100+'%',height:(b.y1-b.y0)/img.height*100+'%'});
+    d.innerHTML='<b></b>';d.firstChild.textContent=n;m.appendChild(d)}
+  const v=k=>['base','iva','total'].includes(k)?eur(c[k]):k==='ivaPct'?(c[k]??''):(c[k]??'');
+  const fila=([k,n,t])=>{const cf=conf(k),nota=c.fix?.includes(k)?'corregido con las cuentas':hayQR&&['nif','numero','fecha','total'].includes(k)&&c[k]?'del QR':c[k]==null||c[k]===''?'no encontrado':cf!=null?'seguro al '+cf+' %':'';
+    return `<label class="${c[k]==null||c[k]===''?'vacio':''}" data-k="${k}"><span>${n}<small>${nota}</small></span><input id="f-${k}" ${t==='date'?'type="date"':t==='num'?'inputmode="decimal"':''}></label>`};
+  $('campos').innerHTML=fila(CAMPOS[0])+fila(CAMPOS[1])+fila(CAMPOS[2])+fila(CAMPOS[3])+`<div class="dos">${fila(CAMPOS[4])}${fila(CAMPOS[5])}</div><div class="dos">${fila(CAMPOS[6])}${fila(CAMPOS[7])}</div>`;
+  for(const[k]of CAMPOS){const i=$('f-'+k);i.value=v(k);
+    const marca=on=>m.querySelectorAll('.caja').forEach(e=>e.classList.toggle('on',on&&e.dataset.k===k));
+    i.addEventListener('focus',()=>marca(true));i.addEventListener('blur',()=>marca(false));i.addEventListener('input',revisar)}
+  $('texto').textContent=data.text;revisar();
+}
+function revisar(){
+  const n=k=>{const s=$('f-'+k).value.trim();if(!s)return null;const x=parseFloat(s.replace(/\./g,'').replace(',','.'));return isNaN(x)?null:x};
+  const b=n('base'),i=n('iva'),t=n('total'),el=$('cuadra');
+  if(b==null||t==null){el.innerHTML='Faltan la base o el total para comprobar las cuentas.';return}
+  const ok=Math.abs(b+(i||0)-t)<.06;el.innerHTML=ok?'<span class="ok">✓ Las cuentas cuadran:</span> '+eur(b)+' + '+eur(i||0)+' = '+eur(t)+' €':'<span class="ko">Revisa los importes:</span> '+eur(b)+' + '+eur(i||0)+' no da '+eur(t)+' €';
+}
+const _p=paso;paso=n=>{_p(n);if(n===3)miniPaginas()};
+}
+</script>
+</body>
+</html>
