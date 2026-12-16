@@ -238,7 +238,8 @@ function detectar(c){
   if(!mejor||mejor.length<w*h*.08||mejor.length>w*h*.96)return{q:caja(),ok:false};
   let tl,tr,br,bl,a=1e9,b=-1e9,e=-1e9,f=1e9;
   for(const p of mejor){const x=p%w,y=(p/w)|0;if(x+y<a){a=x+y;tl=[x,y]}if(x+y>b){b=x+y;br=[x,y]}if(x-y>e){e=x-y;tr=[x,y]}if(x-y<f){f=x-y;bl=[x,y]}}
-  return{q:[tl,tr,br,bl].map(([x,y])=>[(x+.5)/k,(y+.5)/k]),ok:true};
+  const cx=(tl[0]+tr[0]+br[0]+bl[0])/4,cy=(tl[1]+tr[1]+br[1]+bl[1])/4,ex=1.012;
+  return{q:[tl,tr,br,bl].map(([x,y])=>[Math.max(0,Math.min(c.width,(cx+(x-cx)*ex+.5)/k)),Math.max(0,Math.min(c.height,(cy+(y-cy)*ex+.5)/k))]),ok:true};
 }
 
 /* ---------- Cargar foto ---------- */
@@ -332,8 +333,8 @@ $('recortar').addEventListener('click',()=>{
 });
 
 /* ---------- Paso 3: estilos de escaneo ---------- */
-function fondo(c){ // estima la luz del papel (quita letras con un máximo local y difumina)
-  const w=c.width,h=c.height,sw=Math.max(8,Math.round(w/16)),sh=Math.max(8,Math.round(h/16));
+function fondo(c,div=32){ // estima la luz del papel (quita letras con un máximo local y difumina)
+  const w=c.width,h=c.height,sw=Math.max(8,Math.round(w/div)),sh=Math.max(8,Math.round(h/div));
   const s=document.createElement('canvas');s.width=sw;s.height=sh;const sc=s.getContext('2d');sc.imageSmoothingQuality='high';sc.drawImage(c,0,0,sw,sh);
   const sd=sc.getImageData(0,0,sw,sh),a=sd.data,b=new Uint8ClampedArray(a);
   for(let y=0;y<sh;y++)for(let x=0;x<sw;x++)for(let ch=0;ch<3;ch++){let m=0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const xx=Math.min(sw-1,Math.max(0,x+dx)),yy=Math.min(sh-1,Math.max(0,y+dy));m=Math.max(m,a[(yy*sw+xx)*4+ch])}b[(y*sw+x)*4+ch]=m}
@@ -347,8 +348,9 @@ function aplicar(src,modo){
   const id=cx.getImageData(0,0,w,h),d=id.data,bg=fondo(src);
   for(let i=0;i<d.length;i+=4){
     const r=Math.min(1,d[i]/(bg[i]+1)),g=Math.min(1,d[i+1]/(bg[i+1]+1)),b=Math.min(1,d[i+2]/(bg[i+2]+1));
-    if(modo==='scan'){d[i]=255*r**1.8;d[i+1]=255*g**1.8;d[i+2]=255*b**1.8}
-    else{const l=.299*r+.587*g+.114*b;const v=modo==='bn'?(l<.8?0:255):255*l**2;d[i]=d[i+1]=d[i+2]=v}}
+    const cu=x=>Math.min(1,Math.max(0,(x-.3)/.52));
+    if(modo==='scan'){d[i]=255*cu(r)**1.4;d[i+1]=255*cu(g)**1.4;d[i+2]=255*cu(b)**1.4}
+    else{const l=.299*r+.587*g+.114*b;const v=modo==='bn'?(l<.72?0:255):255*cu(l)**1.3;d[i]=d[i+1]=d[i+2]=v}}
   cx.putImageData(id,0,0);return c;
 }
 function rotar(c,n){
@@ -387,9 +389,10 @@ async function getLector(){
     logger:m=>avance(m.progress||0,m.status==='recognizing text'?'Leyendo el texto…':'Descargando el lector (solo la primera vez)…')});
   return lector;
 }
-function paraLeer(c){ // escala de grises sin sombras, a buen tamaño para el lector
-  const g=rotar(aplicar(plano,'gris'),giro),k=Math.max(1,Math.min(2.2,1300/g.width));if(k===1)return g;
-  const o=document.createElement('canvas');o.width=Math.round(g.width*k);o.height=Math.round(g.height*k);const x=o.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(g,0,0,o.width,o.height);return o;
+function paraLeer(){ // amplía (los tickets tienen letra pequeña), quita sombras y arrugas y deja letra negra sobre blanco
+  const g=rotar(plano,giro),k=Math.max(1,Math.min(2.5,1600/g.width,Math.sqrt(12e6/(g.width*g.height))));
+  const o=document.createElement('canvas');o.width=Math.round(g.width*k);o.height=Math.round(g.height*k);const x=o.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(g,0,0,o.width,o.height);
+  return [aplicar(o,'gris'),o];
 }
 async function qr(c){
   if(window.BarcodeDetector){try{for(const b of await new BarcodeDetector({formats:['qr_code']}).detect(c)){const r=Reglas.leeQR(b.rawValue);if(r)return r}}catch{}}
@@ -421,7 +424,7 @@ function repasar(c,texto){
     for(const p of TIPOS.includes(c.ivaPct)?[c.ivaPct]:TIPOS.slice(1)){
       if(cerca((c.total-c.iva)*p/100,c.iva)){c.base=r2(c.total-c.iva);c.ivaPct=p;c.fix.push('base');break}
       if(cerca(c.base*p/100,c.total-c.base)){c.iva=r2(c.total-c.base);c.ivaPct=p;c.fix.push('iva');break}
-      if(cerca(c.base*p/100,c.iva)){c.total=r2(c.base+c.iva);c.ivaPct=p;c.fix.push('total');break}}}
+}}
   if(c.base&&c.iva!=null){const real=c.iva/c.base*100,cerca=TIPOS.reduce((a,t)=>Math.abs(t-real)<Math.abs(a-real)?t:a);
     if(Math.abs(cerca-real)<.6&&c.ivaPct!==cerca)c.ivaPct=cerca}
   if(c.ivaPct!=null&&!TIPOS.includes(c.ivaPct)&&!c.extranjero)c.ivaPct=null;
@@ -431,12 +434,16 @@ function repasar(c,texto){
 }
 async function leer(){
   paso(5);$('datos').classList.add('oculto');$('fin5').classList.add('oculto');['barra','barraT','l5'].forEach(i=>$(i).classList.remove('oculto'));$('t5').textContent='Leyendo la factura…';avance(0,'Preparando…');
-  const img=paraLeer();let w,data;
+  const[img,grande]=paraLeer();let w,data;
   try{
     const[q,ww]=await Promise.all([qr(img),getLector()]);w=ww;
     await w.setParameters({tessedit_pageseg_mode:img.height/img.width>1.5?'4':'3',preserve_interword_spaces:'1',user_defined_dpi:'300'});
     data=(await w.recognize(img,{},{text:true,blocks:true})).data;
     let c=repasar(Reglas.extraer(data.text),data.text);if(q)c=Reglas.conQR(c,q);
+    const nota=x=>CAMPOS.filter(([k])=>x[k]!=null&&x[k]!=='').length+(Reglas.cuadra(x)?4:0);
+    if(!q&&!Reglas.cuadra(c)){ // segunda lectura en blanco y negro puro si las cuentas no salen
+      avance(0,'Repasando con otro filtro…');const d2=(await w.recognize(aplicar(grande,'bn'),{},{text:true,blocks:true})).data,c2=repasar(Reglas.extraer(d2.text),d2.text);
+      if(nota(c2)>nota(c)&&(c.total==null||c2.total===c.total)){c=c2;data=d2}}
     const lineas=(data.blocks||[]).flatMap(b=>b.paragraphs.flatMap(p=>p.lines));
     pintarDatos(img,c,cajas(lineas,c),data,!!q);
   }catch(e){$('t5').textContent='No se ha podido leer';$('barraT').textContent='Error: '+e.message;console.error(e)}
