@@ -68,6 +68,10 @@ p.l{color:var(--sub);margin:0 0 16px;max-width:60ch}
 .campos input{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .campos input:focus{outline:3px solid var(--hi);border-color:var(--ink)}
 .campos .vacio input{border-style:dashed}
+.tot label{font-size:16px}.tot input{font-size:28px;font-weight:700;min-height:60px;border-color:var(--ink)}
+.alts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:13px;color:var(--sub)}
+.alt{font:inherit;font-size:15px;min-height:40px;padding:0 12px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.mas summary{cursor:pointer;font-size:14px;font-weight:500;padding:10px 0}.mas{display:grid;gap:10px}
 .campos .dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .ok{color:#1d7a3a;font-weight:500}.ko{color:#b3261e;font-weight:500}
 pre{white-space:pre-wrap;font-size:13px;background:var(--soft);padding:10px;border-radius:8px;max-height:240px;overflow:auto}
@@ -380,7 +384,7 @@ $('nueva').addEventListener('click',()=>paso(1));
 $('cerrar').addEventListener('click',()=>{paginas=[];miniPaginas();paso(1)});
 /* ---------- Paso 4: leer los campos (OCR neuronal + QR + reglas) ---------- */
 const abs=p=>new URL(p,location.href).href;let lector=null;
-const CAMPOS=[['emisor','Comercio','text'],['nif','NIF','text'],['numero','Nº de factura','text'],['fecha','Fecha','date'],['base','Base imponible','num'],['ivaPct','IVA %','num'],['iva','Cuota de IVA','num'],['total','Total','num']];
+const CAMPOS=[['total','Total pagado','num'],['emisor','Comercio','text'],['fecha','Fecha','date'],['nif','NIF','text'],['numero','Nº de factura','text'],['base','Base imponible','num'],['ivaPct','IVA %','num'],['iva','Cuota de IVA','num']];
 const eur=n=>n==null?'':n.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2});
 function avance(p,t){$('barraI').style.width=Math.round(p*100)+'%';$('barraT').textContent=t+' '+Math.round(p*100)+' %'}
 async function getLector(){
@@ -432,6 +436,33 @@ function repasar(c,texto){
   if(!c.numero){const m=texto.match(/^\s*n[º°*o]\.?\s*:?\s*((?=[A-Z0-9\-\/]*\d)[A-Z0-9][A-Z0-9\-\/.]{2,20})/im);if(m)c.numero=m[1]}
   return c;
 }
+// Total: cada pista vota (línea «Total», pago con tarjeta o efectivo, tabla de IVA) en las dos lecturas; gana el que más votos tiene.
+function votoTotal(lecturas){
+  const votos=new Map(),suma=(v,p)=>{if(v>0&&v<1e5){v=Math.round(v*100)/100;votos.set(v,(votos.get(v)||0)+p)}};
+  const nums=l=>(l.replace(/\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}/g,' ').match(/\d{1,3}(?:[.\s]\d{3})*[.,]\d{2}(?!\d)/g)||[]).map(x=>{x=x.replace(/\s/g,'');const c=x.slice(-3,-2);return parseFloat(x.slice(0,-3).replace(/[.,]/g,'')+'.'+x.slice(-2))});
+  const TOT=/\b(total|totale|summe|gesamt|importe|a\s*pagar|to\s*pay|amount|betrag|montant|zu\s*zahlen|endbetrag)\b/i,NO=/sub\s*-?total|zwischen|base|netto|\bnet\b|mwst|\biva\b|\btax\b|\bvat\b|steuer|descuento|rabatt|ahorr|puntos|art[ií]culos|uds/i;
+  const PAG=/tarjeta|visa|master\s*card|maestro|karte|kartenzahlung|kontaktlos|contactless|sin\s*contacto|efectivo|\bbar\b|\bcash\b|pagado|bezahlt|paid|\beur\b|€/i,NO_PAG=/cambio|r[üu]ckgeld|change|propina|\btip\b|devoluci/i;
+  for(const[texto,c]of lecturas){
+    const ls=texto.split('\n').map(l=>l.trim()).filter(Boolean);
+    ls.forEach((l,i)=>{
+      if(TOT.test(l)&&!NO.test(l)){const a=nums(l),b=a.length?a:nums(ls[i+1]||'');if(b.length)suma(b[b.length-1],3)}
+      else if(PAG.test(l)&&!NO_PAG.test(l)&&!NO.test(l))nums(l).forEach(v=>suma(v,1));});
+    if(c.total!=null)suma(c.total,2);
+    if(c.base!=null&&c.iva!=null)suma(c.base+c.iva,1);}
+  return[...votos].map(([v,p])=>({v,p})).sort((a,b)=>b.p-a.p||b.v-a.v);
+}
+// Fecha: igual, por votos. Solo vale si es de los últimos 2 años y no es futura; entiende 16.12.2026, 16/12/26, 2026-12-16 y 20261216T170747.
+function votoFecha(lecturas){
+  const hoy=new Date(),max=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()+1),min=new Date(hoy.getFullYear()-2,hoy.getMonth(),hoy.getDate());
+  const votos=new Map(),pon=(d,m,y,p)=>{if(y<100)y+=2000;const f=new Date(y,m-1,d);if(f.getMonth()!==m-1||f<min||f>max)return;const k=y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');votos.set(k,(votos.get(k)||0)+p)};
+  for(const[texto,c]of lecturas){
+    for(const l of texto.split('\n')){const p=/fecha|datum|date|data|fecha\s*exp/i.test(l)?3:1;let m;
+      const r1=/\b(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4}|\d{2})\b/g;while(m=r1.exec(l))pon(+m[1],+m[2],+m[3],p);
+      const r2=/\b(20\d{2})[\-\/.]?(\d{2})[\-\/.]?(\d{2})(?:T\d{4,6}|\b)/g;while(m=r2.exec(l))pon(+m[3],+m[2],+m[1],p);
+      const r3=/\b(\d{1,2})[.\/](\d{2})(?=[\s.\/\-]+\d{2,4}\b|\s|$)/g;while(m=r3.exec(l)){const mm=+m[2],y=hoy.getFullYear()-(mm>hoy.getMonth()+1?1:0);pon(+m[1],mm,y,.5)}}
+    if(c.fecha){const[y,mm,d]=c.fecha.split('-');pon(+d,+mm,+y,2)}}
+  return[...votos].sort((a,b)=>b[1]-a[1])[0]?.[0]||'';
+}
 async function leer(){
   paso(5);$('datos').classList.add('oculto');$('fin5').classList.add('oculto');['barra','barraT','l5'].forEach(i=>$(i).classList.remove('oculto'));$('t5').textContent='Leyendo la factura…';avance(0,'Preparando…');
   const[img,grande]=paraLeer();let w,data;
@@ -440,10 +471,15 @@ async function leer(){
     await w.setParameters({tessedit_pageseg_mode:img.height/img.width>1.5?'4':'3',preserve_interword_spaces:'1',user_defined_dpi:'300'});
     data=(await w.recognize(img,{},{text:true,blocks:true})).data;
     let c=repasar(Reglas.extraer(data.text),data.text);if(q)c=Reglas.conQR(c,q);
-    const nota=x=>CAMPOS.filter(([k])=>x[k]!=null&&x[k]!=='').length+(Reglas.cuadra(x)?4:0);
-    if(!q&&!Reglas.cuadra(c)){ // segunda lectura en blanco y negro puro si las cuentas no salen
-      avance(0,'Repasando con otro filtro…');const d2=(await w.recognize(aplicar(grande,'bn'),{},{text:true,blocks:true})).data,c2=repasar(Reglas.extraer(d2.text),d2.text);
-      if(nota(c2)>nota(c)&&(c.total==null||c2.total===c.total)){c=c2;data=d2}}
+    let opciones=[],lecs=[];
+    if(!q){ // el total es lo importante: segunda lectura con otro filtro y votación entre todas las pistas
+      avance(0,'Comprobando el total con otro filtro…');const d2=(await w.recognize(aplicar(grande,'bn'),{},{text:true,blocks:true})).data,c2=repasar(Reglas.extraer(d2.text),d2.text);
+      lecs=[[data.text,c],[d2.text,c2]];opciones=votoTotal(lecs);
+      if(opciones.length){const t=opciones[0].v;
+        if(c.total!==t&&c2.total===t){c=c2;data=d2}
+        c.total=t;if(c.base!=null&&c.iva!=null&&Math.abs(c.base+c.iva-t)>.06){c.base=null;c.iva=null;c.ivaPct=null}}}
+    c.opciones=opciones.slice(1,4).map(o=>o.v);
+    if(!q){const f=votoFecha(lecs);if(f)c.fecha=f}
     const lineas=(data.blocks||[]).flatMap(b=>b.paragraphs.flatMap(p=>p.lines));
     pintarDatos(img,c,cajas(lineas,c),data,!!q);
   }catch(e){$('t5').textContent='No se ha podido leer';$('barraT').textContent='Error: '+e.message;console.error(e)}
@@ -461,7 +497,9 @@ function pintarDatos(img,c,bx,data,hayQR){
   const v=k=>['base','iva','total'].includes(k)?eur(c[k]):k==='ivaPct'?(c[k]??''):(c[k]??'');
   const fila=([k,n,t])=>{const cf=conf(k),nota=c.fix?.includes(k)?'corregido con las cuentas':hayQR&&['nif','numero','fecha','total'].includes(k)&&c[k]?'del QR':c[k]==null||c[k]===''?'no encontrado':cf!=null?'seguro al '+cf+' %':'';
     return `<label class="${c[k]==null||c[k]===''?'vacio':''}" data-k="${k}"><span>${n}<small>${nota}</small></span><input id="f-${k}" ${t==='date'?'type="date"':t==='num'?'inputmode="decimal"':''}></label>`};
-  $('campos').innerHTML=fila(CAMPOS[0])+fila(CAMPOS[1])+fila(CAMPOS[2])+fila(CAMPOS[3])+`<div class="dos">${fila(CAMPOS[4])}${fila(CAMPOS[5])}</div><div class="dos">${fila(CAMPOS[6])}${fila(CAMPOS[7])}</div>`;
+  const alt=(c.opciones||[]).map(v=>`<button type="button" class="alt" data-v="${eur(v)}">${eur(v)} €</button>`).join('');
+  $('campos').innerHTML=`<div class="tot">${fila(CAMPOS[0])}${alt?`<div class="alts"><span>¿No es este? Toca el bueno:</span>${alt}</div>`:''}</div>`+fila(CAMPOS[1])+fila(CAMPOS[2])+`<details class="mas"><summary>Más datos (opcionales)</summary>`+fila(CAMPOS[3])+fila(CAMPOS[4])+`<div class="dos">${fila(CAMPOS[5])}${fila(CAMPOS[6])}</div>${fila(CAMPOS[7])}</details>`;
+  $('campos').querySelectorAll('.alt').forEach(b=>b.addEventListener('click',()=>{$('f-total').value=b.dataset.v;revisar()}));
   for(const[k]of CAMPOS){const i=$('f-'+k);i.value=v(k);
     const marca=on=>m.querySelectorAll('.caja').forEach(e=>e.classList.toggle('on',on&&e.dataset.k===k));
     i.addEventListener('focus',()=>marca(true));i.addEventListener('blur',()=>marca(false));i.addEventListener('input',revisar)}
@@ -470,7 +508,7 @@ function pintarDatos(img,c,bx,data,hayQR){
 function revisar(){
   const n=k=>{const s=$('f-'+k).value.trim();if(!s)return null;const x=parseFloat(s.replace(/\./g,'').replace(',','.'));return isNaN(x)?null:x};
   const b=n('base'),i=n('iva'),t=n('total'),el=$('cuadra');
-  if(b==null||t==null){el.innerHTML='Faltan la base o el total para comprobar las cuentas.';return}
+  if(b==null||t==null){el.innerHTML='';return}
   const ok=Math.abs(b+(i||0)-t)<.06;el.innerHTML=ok?'<span class="ok">✓ Las cuentas cuadran:</span> '+eur(b)+' + '+eur(i||0)+' = '+eur(t)+' €':'<span class="ko">Revisa los importes:</span> '+eur(b)+' + '+eur(i||0)+' no da '+eur(t)+' €';
 }
 const _p=paso;paso=n=>{_p(n);if(n===3)miniPaginas()};
