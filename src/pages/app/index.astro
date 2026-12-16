@@ -1576,6 +1576,7 @@ import { crearFactura, siguienteNumero, COLORES_FACTURA, colorClaro } from '../.
 import JSZip from 'jszip';
 import { iniciaModales, irACampo } from '../../lib/modal';
 import { iniciaFotos } from '../../lib/foto';
+import { claveComercio, recuerda, aprende, tipoProbable } from '../../lib/comercios';
 iniciaModales();
 iniciaFotos();
 import { urlAloj, urlRecomendar } from '../../lib/alojamientos';
@@ -2829,14 +2830,37 @@ async function autoRellena(fs: HTMLElement, f: File, libre: (k: string) => boole
       if (el instanceof HTMLSelectElement && ![...el.options].some(o => o.value === String(v))) return;
       el.value = String(v); el.classList.add('auto'); puestos.push(nombre);
     };
-    pon('concepto', c.emisor, 'qué has pagado'); pon('fecha', c.fecha, 'la fecha');
-    pon('total', c.total ?? (c.base != null ? Math.round((c.base + (c.iva ?? c.base * (c.ivaPct ?? 0) / 100) - (c.irpf ?? 0)) * 100) / 100 : null), 'el importe');
-    pon('ivaPct', c.ivaPct, 'el IVA'); if (c.irpfPct) pon('irpfPct', c.irpfPct, 'la retención');
+    // Lo aprendido de este comercio (si ya lo corregiste antes) manda sobre lo leído.
+    const claves = [claveComercio(c.nif, ''), claveComercio('', c.emisor)].filter(Boolean); (fs as any)._com = claves;
+    const rec = recuerda(claves);
+    const tipo = rec?.categoria || tipoProbable(c.emisor, r.texto);
+    if (tipo && libre('categoria')) { const cs = fs.querySelector('.gcat') as HTMLSelectElement; if (cs.value !== tipo && [...cs.options].some(o => o.value === tipo)) { cs.value = tipo; cs.dispatchEvent(new Event('change')); cs.classList.add('auto'); puestos.push('el tipo de gasto'); } }
+    pon('concepto', rec?.concepto || c.emisor, 'qué has pagado'); pon('fecha', c.fecha, 'la fecha');
+    let total = c.total ?? (c.base != null ? Math.round((c.base + (c.iva ?? c.base * (c.ivaPct ?? 0) / 100) - (c.irpf ?? 0)) * 100) / 100 : null), cambio = '';
+    if (total != null && c.moneda !== 'EUR') { // ticket en otra moneda: se pasa a euros con el cambio del Banco Central Europeo de ese día
+      try {
+        const j = await (await fetch(`https://api.frankfurter.dev/v1/${c.fecha || 'latest'}?base=${c.moneda}&symbols=EUR`)).json();
+        const k = +j?.rates?.EUR; if (!vigente()) return;
+        if (k > 0) { cambio = `Ticket en ${c.moneda}: ${total.toLocaleString('es-ES')} ${c.moneda}, cambio del BCE ${k.toLocaleString('es-ES', { maximumFractionDigits: 4 })} €.`; total = Math.round(total * k * 100) / 100; }
+        else total = null;
+      } catch { total = null; }
+      if (cambio) pon('notas', cambio, 'el cambio de moneda');
+    }
+    pon('total', total, cambio ? 'el importe en euros' : 'el importe');
+    // El IVA pagado fuera de España no se descuenta en tu modelo 303: todo el ticket cuenta como gasto.
+    pon('ivaPct', c.extranjero ? 0 : c.ivaPct ?? (rec ? +rec.ivaPct : null), 'el IVA'); if (c.irpfPct && !c.extranjero) pon('irpfPct', c.irpfPct, 'la retención');
     desglose(fs);
     const y = (a: string[]) => a.length > 1 ? a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1] : a[0];
+    const extra = [
+      c.qr ? `Datos sacados del código QR (${c.qr === 'verifactu' ? 'Verifactu' : 'TicketBAI'}), son exactos.` : '',
+      c.extranjero ? 'Ticket de fuera de España: su IVA no se descuenta aquí, así que va entero como gasto (Sin IVA).' : '',
+      c.moneda !== 'EUR' && !cambio ? `Está en ${c.moneda}: pon el importe en euros que te cobró el banco.` : '',
+      rec ? 'Hemos usado lo que corregiste la última vez en este comercio.' : '',
+      r.cuadra === false && !c.qr ? 'Ojo: las cuentas de la factura no cuadran, mira bien el importe.' : '',
+    ].filter(Boolean).join(' ');
     gfa.textContent = puestos.length
-      ? `Hemos leído ${y(puestos)} de la factura (marcado en amarillo). Revísalo antes de guardar.${r.cuadra === false ? ' Ojo: las cuentas de la factura no cuadran, mira bien el importe.' : ''}`
-      : 'No hemos podido leer los datos de esta factura. Rellénalos a mano.';
+      ? `Hemos leído ${y(puestos)} (marcado en amarillo). Revísalo antes de guardar. ${extra}`.trim()
+      : `No hemos podido leer los datos de esta factura. Rellénalos a mano. ${extra}`.trim();
   } catch { if (vigente()) gfa.textContent = 'No hemos podido leer esta factura. Rellena los datos a mano.'; }
 }
 function numera() {
@@ -2908,6 +2932,7 @@ FG.addEventListener('submit', async (e: Event) => {
     if (falta) { const el = l.querySelector(falta) as HTMLInputElement; irACampo(el, falta.includes('total') ? 'Pon lo que has pagado' : falta.includes('fecha') ? 'Elige el día de la factura' : 'Escribe qué has pagado'); return; }
     v.ivaPct = +v.ivaPct || 0; v.irpfPct = +v.irpfPct || 0; v.base = baseDeTotal(+v.total, v.ivaPct, v.irpfPct); delete v.total; v.deduciblePct = v.deduciblePct === '' ? 100 : +v.deduciblePct;
     v.contratoId = $('#gCon').value; v.id = gastoId || undefined;
+    const com = (l as any)._com as string[] | undefined; if (com?.length) aprende(com, { concepto: v.concepto.trim(), categoria: v.categoria, ivaPct: String(v.ivaPct) });
     items.push({ x: v, file: (l.querySelector('[data-k=factura]') as HTMLInputElement).files?.[0] });
   }
   const btn = $('#gGuardar'); btn.disabled = true;
