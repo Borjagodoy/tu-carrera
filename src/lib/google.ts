@@ -127,7 +127,7 @@ export const conectado = () => !!token;
 async function renovar(): Promise<string> {
   let j: any;
   try { j = await post('/api/auth/refresh'); marcaSesion(true); }
-  catch (e: any) { if (e.message !== 'SIN_SERVIDOR') marcaSesion(false); throw e; }
+  catch (e: any) { if (e.message !== 'SIN_SERVIDOR' && !sinRed(e)) marcaSesion(false); throw e; } // sin red no se pierde la sesión
   if (!tieneDrive(j.scope)) throw new Error('SIN_PERMISO_DRIVE');
   guarda(j.access_token, j.expires_in, j.scope); return token;
 }
@@ -168,7 +168,7 @@ export function salir() {
  *  o avisa con SESION_CADUCADA para que la pantalla pida un clic y repita la operación. */
 async function asegura() {
   if (token && Date.now() < caduca) return;
-  if (servidor) { try { await renovar(); return; } catch (e: any) { if (e.message === 'SIN_PERMISO_DRIVE') throw e; } }
+  if (servidor) { try { await renovar(); return; } catch (e: any) { if (e.message === 'SIN_PERMISO_DRIVE' || sinRed(e)) throw e; } }
   throw new Error('SESION_CADUCADA');
 }
 /** Renueva el permiso tras un clic de la persona (Google exige un gesto para abrir su ventana). */
@@ -187,6 +187,7 @@ async function g(url: string, init: RequestInit = {}, reintento = true): Promise
   if (!r.ok) { const t = await r.text(); throw new Error(`Google ${r.status}: ${t.slice(0, 160)}`); }
   return r.status === 204 ? null : r.json();
 }
+const sinRed = (e: any) => !navigator.onLine || e instanceof TypeError;
 const DRIVE = 'https://www.googleapis.com/drive/v3/files';
 const SHEETS = 'https://sheets.googleapis.com/v4/spreadsheets';
 const q = (s: string) => encodeURIComponent(s);
@@ -282,6 +283,26 @@ const aObj = (filas: any[][], cab: string[], num: string[] = []) => filas.filter
 });
 /** Los últimos datos leídos de esta cuenta, para enseñar la app al instante mientras llegan los nuevos. */
 export function datosGuardados() { const c = leeCache('tc-datos'); return c?.datos || null; }
+/** Cuándo se leyeron de Google los datos guardados (ms). */
+export function fechaDatos(): number { return leeCache('tc-datos')?.t || 0; }
+/** Guarda en este dispositivo los datos con los cambios hechos sin conexión (sin tocar la fecha de lectura). */
+export function guardaLocal(datos: any) { ponCache('tc-datos', { datos, t: fechaDatos() }); }
+
+/** Aplica a los datos de este dispositivo un cambio que aún no ha llegado a Google. Mismo resultado que tendrá la hoja. */
+export function aplicaLocal(d0: any, action: string, p: any) {
+  const d = { contratos: [], viajes: [], gastos: [], clientes: [], ...d0, ajustes: { ...AJUSTES_DEF, ...(d0?.ajustes || {}) } };
+  const pon = (lista: any[], o: any, k = 'id') => { const i = lista.findIndex(x => x[k] === o[k]); if (i < 0) return [...lista, o]; const n = [...lista]; n[i] = { ...lista[i], ...o }; return n; };
+  if (action === 'saveContract') d.contratos = pon(d.contratos, p.contrato);
+  else if (action === 'guardaFactura') d.contratos = pon(d.contratos, { ...p.c, facNum: p.num });
+  else if (action === 'deleteContract') d.contratos = d.contratos.filter((x: any) => x.id !== p.id);
+  else if (action === 'saveSettings') d.ajustes = { ...d.ajustes, ...p.ajustes };
+  else if (action === 'saveViaje') d.viajes = pon(d.viajes, p.viaje, 'contratoId');
+  else if (action === 'saveGasto') d.gastos = pon(d.gastos, p.gasto);
+  else if (action === 'deleteGasto') d.gastos = d.gastos.filter((x: any) => x.id !== p.id);
+  else if (action === 'saveCliente') d.clientes = pon(d.clientes, p.cliente);
+  else if (action === 'deleteCliente') d.clientes = d.clientes.filter((x: any) => x.id !== p.id);
+  return d;
+}
 
 export async function getData(reintento = true): Promise<any> {
   const { folder, sheet } = await preparar();
@@ -311,7 +332,7 @@ export async function getData(reintento = true): Promise<any> {
   });
   const clientes = aObj(v(4), CAB_CLIENTE).map((x: any) => ({ ...x, nombre: String(x.nombre), nif: String(x.nif), tel: String(x.tel) }));
   const datos = { contratos, viajes, gastos, clientes, ajustes, hojaUrl: `https://docs.google.com/spreadsheets/d/${sheet}`, carpetaUrl: `https://drive.google.com/drive/folders/${folder}` };
-  ponCache('tc-datos', { datos });
+  ponCache('tc-datos', { datos, t: Date.now() });
   return datos;
 }
 
