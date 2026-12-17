@@ -729,6 +729,15 @@ dialog.m2 legend{font-size:17px}
 .mprog [aria-current=step]{color:var(--ink)}
 .mprog [aria-current=step] i{background:var(--mark);outline:1px solid #E8D36A}
 #dlgBien[data-ultimo=si] .msig{display:none}
+.sinred{position:sticky;top:0;z-index:30;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--ink);color:#fff;padding:10px max(5vw,16px);font-size:15px;line-height:1.35}
+.sinred .pt{width:10px;height:10px;border-radius:50%;background:var(--mark);flex:none}
+.sinred #sinRedT{flex:1 1 220px}
+.sinred .lnk{min-height:36px;padding:0 14px;color:var(--ink);font-size:14px;cursor:pointer}
+.sinred.sube{background:var(--mark2);color:var(--ink);border-bottom:1px solid var(--line)}
+.colaL{list-style:none;padding:0;margin:0 0 8px}.colaL li{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
+.colaL li span{flex:1 1 200px}.colaL small{color:var(--soft)}
+.tg:has(input:disabled){opacity:.45;cursor:default}
+
 #dlgBien:not([data-ultimo=si]) #bienOk{display:none}
 .dlgBien .bq{font-size:22px;line-height:1.25;font-weight:600;margin:4px 0 14px}
 .bopc{display:grid;gap:10px}
@@ -843,6 +852,7 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
 </div>
 
 <div id="app">
+<div class="sinred" id="sinRed" role="status" hidden><span class="pt" aria-hidden="true"></span><span id="sinRedT"></span><button type="button" class="lnk" id="sinRedB" hidden></button></div>
 <header>
   <div class="top">
     <div><h1 id="saludo">Hola</h1><p id="hoyTxt"></p></div>
@@ -1000,6 +1010,7 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
         <button type="button" role="tab" data-tab="con">Contratos e impuestos</button>
         <button type="button" role="tab" data-tab="obj">Objetivos</button>
         <button type="button" role="tab" data-tab="inv">Invita y gana</button>
+        <button type="button" role="tab" data-tab="off">Sin conexión</button>
         <button type="button" role="tab" data-tab="cta">Cuenta</button>
       </nav>
       <div class="pcont">
@@ -1084,6 +1095,14 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
           <p class="gnote" style="margin:0" id="invUso">Todavía no cobramos: cuando empiecen los planes de pago, empezarás con tus meses de Artista gratis. No caducan.</p>
         </div>
         <p class="sub" id="invOff" hidden>Las invitaciones se activan en unos días. Vuelve pronto.</p>
+      </section>
+      <section class="panel psec" data-sec="off"><div class="ph"><span class="hci"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8.5a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 15.5a5 5 0 0 1 6 0"/><circle cx="12" cy="19" r="1"/></svg></span><div><h3 class="h3">Usar la app sin conexión</h3><p class="sub">Tus contratos, viajes y gastos se ven siempre sin internet, y lo que apuntes se sube solo al volver la red.</p></div></div>
+        <div class="toggles">
+          <label class="tg"><input type="checkbox" id="offDocs" /><span class="sw"></span><span><b>Guardar documentos en este <span class="dispo">móvil</span></b><small>Contratos, facturas, nóminas y tickets. También deja listo el lector de tickets</small></span></label>
+          <label class="tg"><input type="checkbox" id="offWifi" /><span class="sw"></span><span><b>Bajarlos solo con wifi</b><small>Para no gastar tus datos móviles</small></span></label>
+        </div>
+        <p class="sub" id="offUso" style="margin-top:12px"></p>
+        <p class="sub" style="margin-top:8px">Sin conexión no se puede: entrar por primera vez con Google, subir PDF a Drive, crear eventos en tu calendario ni cambiar la moneda de tickets extranjeros. Se hace solo al volver la red.</p>
       </section>
       <section class="panel psec" data-sec="cta"><div class="ph"><span class="hci"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l3-4h12l3 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 7h18"/></svg></span><div><h3 class="h3">Tu cuenta y tus datos</h3><p class="sub" id="pCuenta">Todo se guarda en tu Google Drive. Solo tú tienes acceso.</p></div></div>
         <div class="acts2"><a class="btn3" id="driveBtn" target="_blank" rel="noopener" hidden>Abrir mi carpeta de Drive</a><a class="btn3" id="hojaBtn" target="_blank" rel="noopener" hidden>Abrir la hoja de cálculo</a><button type="button" class="btn3" id="salir" hidden>Cerrar sesión</button></div>
@@ -1453,7 +1472,7 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
   <form class="dlg" id="formBien" method="dialog" novalidate>
     <button type="button" class="x" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button>
     <h2 id="bienTit">Vamos a dejar lista tu primera factura</h2>
-    <p class="sub">Tres preguntas, menos de un minuto. Solo lo que tiene que llevar una factura.</p>
+    <p class="sub">Cuatro preguntas, menos de un minuto. Casi todo es lo que tiene que llevar una factura.</p>
     <div class="pasos">
       <section class="paso">
         <h4 class="step"><span>1</span>Tu nombre</h4>
@@ -1479,6 +1498,15 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
           <label><input type="radio" name="bRet" value="7" /><span><b>Empecé hace menos de 3 años</b><small>Te retienen el 7 %</small></span></label>
           <label><input type="radio" name="bRet" value="15" checked /><span><b>Más de 3 años</b><small>Te retienen el 15 %, lo normal</small></span></label>
           <label><input type="radio" name="bRet" value="15" /><span><b>No lo sé</b><small>Ponemos el 15 % y lo cambias cuando quieras</small></span></label>
+        </div>
+      </section>
+      <section class="paso">
+        <h4 class="step"><span>4</span>Sin conexión</h4>
+        <p class="bq">¿Guardar tus documentos en este <span class="dispo">móvil</span>?</p>
+        <p class="sub" style="margin:-4px 0 12px">Así ves tus contratos, facturas y tickets aunque no tengas cobertura: en un teatro, en el tren o en el avión.</p>
+        <div class="bopc" role="radiogroup">
+          <label><input type="radio" name="bOff" value="1" checked /><span><b>Sí, guárdalos aquí</b><small>Ocupan poco y se bajan solo con wifi</small></span></label>
+          <label><input type="radio" name="bOff" value="0" /><span><b>No, solo con internet</b><small>Tus datos se verán igual sin conexión; los documentos, no</small></span></label>
         </div>
         <p class="sub bfin">Después apuntamos tu primer contrato. Lo puedes cambiar todo en Perfil. No es asesoría fiscal: si dudas, pregunta a tu gestoría.</p>
       </section>
@@ -1603,6 +1631,16 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
 
 
 <div class="toast" id="toast" role="status" popover="manual"></div>
+<dialog data-m="centro" id="dlgCola">
+  <form class="dlg" method="dialog">
+    <button type="button" class="x" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button>
+    <h2>Cambios por subir</h2>
+    <p class="sub" style="margin:-6px 0 14px">Los hiciste sin conexión. Ya se ven en la app y se suben solos a tu Drive al volver la red, en este orden.</p>
+    <ul class="colaL" id="colaL"></ul>
+    <p class="sub" id="colaVacia" hidden>Todo subido.</p>
+    <div class="foot"><span style="flex:1"></span><button type="button" class="btn3" id="colaR" hidden>Reintentar ahora</button><button type="submit" class="btn2">Entendido</button></div>
+  </form>
+</dialog>
 <dialog id="dlgS" class="dlgS" aria-labelledby="sTit">
   <h2 id="sTit" class="h3">Renueva tu acceso a Google</h2>
   <p class="sub">Por seguridad, Google pide confirmarlo cada cierto tiempo. Lo que estabas guardando no se pierde: se guarda al pulsar.</p>
@@ -1634,6 +1672,7 @@ iniciaModales();
 iniciaFotos({ miNif: () => state.ajustes?.fNif || '' });
 import { urlAloj, urlRecomendar } from '../../lib/alojamientos';
 import * as I from '../../lib/invita';
+import * as SR from '../../lib/sinred';
 I.capturaRef();
 const CLIENT = document.body.dataset.client || '';
 const DEMO = !CLIENT;
@@ -1772,9 +1811,109 @@ function demoLoad() { try { const s = JSON.parse(localStorage.getItem('mar-demo5
 ], clientes: [{ id: 'k1', nombre: 'Teatro de ejemplo', nif: 'B00000000', dir: 'Calle Mayor 1\n06001 Badajoz', email: 'administracion@teatro.example', tel: '', contacto: '', notas: 'Pagan a 30 días' }], ajustes: { ...AJ_DEF, metaConciertos: 8, metaIngresos: 20000, metaDebuts: 2 } }; }
 function demoSave() { try { localStorage.setItem('mar-demo5', JSON.stringify({ contratos: todosC(), viajes: state.viajes, gastos: state.gastos, clientes: state.clientes, ajustes: state.ajustes })); } catch {} }
 
+let subiendo = false, modoSinRed = false;
+/** Sube en orden lo apuntado sin conexión. Se para al primer fallo de red; un error de Google se queda marcado para reintentar o descartar. */
+async function subePendientes(forzar = false): Promise<any> {
+  if (subiendo || DEMO || !navigator.onLine || !G.conectado()) return null;
+  const lista = await SR.cola(); if (!lista.length) return null;
+  subiendo = true; avisoCola();
+  let d: any = null, n = 0;
+  try {
+    for (const x of lista) {
+      if (x.err && !forzar) continue; // lo que falló espera a «Reintentar» o «Descartar»
+      try {
+        const c = x.payload?.contrato;
+        if (x.action === 'saveContract' && c?.calendario === 'si' && !c.calIds && G.calListo()) { try { c.calIds = await G.sincronizaCalendario(c); } catch {} }
+        d = await api0(x.action, x.payload); await SR.quita(x.k!); n++;
+      } catch (e: any) {
+        if (SR.esRed(e) || e?.message === 'SESION_CADUCADA') break;
+        console.error(e); x.err = String(e?.message || e).slice(0, 160); await SR.marca(x);
+      }
+    }
+  } finally { subiendo = false; }
+  if (d) { for (const x of await SR.cola()) d = G.aplicaLocal(d, x.action, x.payload); G.guardaLocal(d); setData(d); render(); }
+  if (n) toast(SR.pendientes() ? `Subidos ${n} cambios. Quedan algunos por subir` : n === 1 ? 'Subido lo que apuntaste sin conexión' : `Subidos los ${n} cambios que hiciste sin conexión`);
+  avisoCola();
+  return d;
+}
+/** Aviso arriba: sin conexión, o cambios esperando a subir. */
+function avisoCola() {
+  const el = $('#sinRed'); if (!el || DEMO) return;
+  const n = SR.pendientes(), off = !navigator.onLine;
+  el.hidden = !off && !n;
+  el.classList.toggle('sube', !off);
+  const t = G.fechaDatos(), h = t ? new Date(t) : null;
+  const cuando = h ? (h.toDateString() === new Date().toDateString() ? `de hoy a las ${h.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}` : `del ${h.toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}`) : '';
+  $('#sinRedT').innerHTML = off
+    ? `<b>Sin conexión.</b> ${cuando ? 'Ves tus datos ' + cuando + '. ' : ''}Lo que apuntes se sube solo al volver.`
+    : subiendo ? '<b>Conexión de nuevo.</b> Subiendo tus cambios…' : '<b>Hay cambios sin subir.</b>';
+  const b = $('#sinRedB') as HTMLButtonElement; b.hidden = !n; b.textContent = n === 1 ? '1 cambio por subir' : `${n} cambios por subir`;
+}
+SR.alCambiar(avisoCola);
+addEventListener('online', () => { avisoCola(); if (!DEMO && G.conectado()) subePendientes().then(() => refresca()); else if (!DEMO && modoSinRed) arrancaGoogle(); });
+addEventListener('offline', avisoCola);
+/** Lista de cambios pendientes, con reintentar y descartar. */
+async function abreCola() {
+  const ul = $('#colaL'), lista = await SR.cola();
+  ul.innerHTML = '';
+  lista.forEach(x => {
+    const li = document.createElement('li'), t = document.createElement('span'), s = document.createElement('small');
+    t.textContent = SR.describe(x);
+    s.textContent = x.err ? 'No se pudo subir' : 'Se sube al volver la red';
+    li.append(t, s);
+    if (x.err) { const b = document.createElement('button'); b.type = 'button'; b.className = 'lnk'; b.textContent = 'Descartar'; b.onclick = async () => { await SR.quita(x.k!); const d = G.datosGuardados(); abreCola(); if (navigator.onLine) refresca(); else if (d) setData(d); }; li.append(b); }
+    ul.append(li);
+  });
+  $('#colaVacia').hidden = !!lista.length;
+  ($('#colaR') as HTMLButtonElement).hidden = !navigator.onLine || !lista.length;
+  const d = $('#dlgCola') as HTMLDialogElement; if (!d.open) d.showModal();
+}
+/** Vuelve a leer de Google y, si se puede, guarda los documentos en este dispositivo. */
+async function refresca() {
+  if (DEMO || !navigator.onLine || !G.conectado()) return;
+  try { let d = await api('getData'); modoSinRed = false; for (const x of await SR.cola()) d = G.aplicaLocal(d, x.action, x.payload); if (SR.pendientes()) G.guardaLocal(d); setData(d); render(); } catch {}
+  avisoCola(); guardaDocs();
+}
+function guardaDocs() {
+  if (DEMO || SR.docsActivo() !== true) return;
+  const go = () => { SR.sincronizaDocs({ contratos: todosC(), gastos: state.gastos }, id => G.descargar(id), () => pintaSinRed()).then(pintaSinRed); SR.preparaLector(); };
+  'requestIdleCallback' in window ? (window as any).requestIdleCallback(go, { timeout: 4000 }) : setTimeout(go, 1500);
+}
+/* Sin conexión, los enlaces a Drive abren la copia guardada en este dispositivo. */
+document.addEventListener('click', async (e: MouseEvent) => {
+  const a = (e.target as HTMLElement)?.closest?.('a[href^="https://"]') as HTMLAnchorElement | null;
+  if (!a || navigator.onLine || DEMO) return;
+  const id = [...SR.mapaDocs({ contratos: todosC(), gastos: state.gastos })].find(([, u]) => u === a.href)?.[0];
+  if (!id) return;
+  e.preventDefault();
+  const w = window.open('', '_blank');
+  const b = await SR.doc(id);
+  if (!b) { w?.close(); toast(SR.docsActivo() ? 'Este documento aún no está en este dispositivo' : 'Sin conexión. Activa «Guardar documentos» en Perfil › Sin conexión'); return; }
+  const u = URL.createObjectURL(b);
+  if (w) w.location.href = u; else location.href = u;
+  setTimeout(() => URL.revokeObjectURL(u), 60000);
+}, true);
+/** Sin conexión, lo que se guarda va a la cola (con sus archivos) y se ve al momento; se sube al volver la red. */
+async function enCola(action: string, payload: any) {
+  const uid = () => crypto.randomUUID();
+  if (action === 'saveContract' && !payload.contrato.id) payload.contrato.id = uid();
+  if (action === 'saveGasto' && !payload.gasto.id) payload.gasto.id = uid();
+  if (action === 'saveCliente' && !payload.cliente.id) payload.cliente.id = uid();
+  await SR.encola(action, payload);
+  const base = G.datosGuardados() || { contratos: todosC(), viajes: state.viajes, gastos: state.gastos, clientes: state.clientes, ajustes: state.ajustes };
+  const d = G.aplicaLocal(base, action, payload);
+  G.guardaLocal(d);
+  avisoCola();
+  return d;
+}
 async function api(action: string, payload: any = {}): Promise<any> {
+  const escribe = action !== 'getData';
+  // Si hay cambios esperando, los nuevos van detrás para que lleguen en orden.
+  if (escribe && !navigator.onLine) return enCola(action, payload);
+  if (escribe && SR.pendientes() > 0 && !subiendo) await subePendientes(); // lo de antes, primero
   try { return await api0(action, payload); }
   catch (e: any) {
+    if (escribe && SR.esRed(e)) return enCola(action, payload);
     if (e?.message !== 'SESION_CADUCADA') throw e;
     await pideRenovar();
     return api0(action, payload);
@@ -1810,6 +1949,7 @@ async function api0(action: string, payload: any = {}) {
   if (action === 'deleteGasto') return G.deleteGasto(payload.id);
   if (action === 'saveCliente') return G.saveCliente(payload.cliente);
   if (action === 'deleteCliente') return G.deleteCliente(payload.id);
+  if (action === 'guardaFactura') return G.guardaFactura(payload.c, payload.bytes, payload.num);
   throw new Error('Acción desconocida');
 }
 let genDatos = 0;
@@ -3322,6 +3462,7 @@ function abreBienvenida() {
   FB.reset();
   FB.elements.fNombre.value = a.fNombre || a.pNombre || ''; FB.elements.fNif.value = a.fNif || ''; FB.elements.fDir.value = a.fDir || ''; FB.elements.fIban.value = a.fIban || '';
   const r = String(+a.retencionPct === 7 ? 7 : 15); (FB.querySelector(`input[name=bRet][value="${r}"]`) as HTMLInputElement).checked = true;
+  (FB.querySelector(`input[name=bOff][value="${SR.docsActivo() === false ? 0 : 1}"]`) as HTMLInputElement).checked = true;
   $('#bienTit').textContent = nombre ? `Hola, ${nombre}. Dejemos lista tu primera factura` : 'Vamos a dejar lista tu primera factura';
   ($('#dlgBien') as HTMLDialogElement).showModal();
 }
@@ -3337,6 +3478,7 @@ FB.addEventListener('submit', async (e: Event) => {
   try {
     if (DEMO) { state.ajustes = { ...state.ajustes, ...d }; demoSave(); render(); } else setData(await api('saveSettings', { ajustes: { ...state.ajustes, ...d } }));
     try { localStorage.setItem('tc-bien', '1'); } catch {}
+    await SR.ponDocs((FB.querySelector('input[name=bOff]:checked') as HTMLInputElement)?.value !== '0'); pintaSinRed(); guardaDocs();
     ($('#dlgBien') as HTMLDialogElement).close();
     toast('Listo: tus facturas ya salen con tus datos');
     setTimeout(() => abrir(), 250);
@@ -3525,7 +3667,7 @@ FF.addEventListener('submit', async (e: Event) => {
     const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
     facLocal[c.id] = url;
     if (DEMO) { state.ajustes = { ...state.ajustes, ...emisor }; state.contratos = state.contratos.map((x: any) => x.id === c.id ? { ...c, facNum: d.num } : x); demoSave(); render(); }
-    else { await conSesion(() => G.saveSettings({ ...state.ajustes, ...emisor })); setData(await conSesion(() => G.guardaFactura(c, bytes, d.num))); }
+    else { await api('saveSettings', { ajustes: { ...state.ajustes, ...emisor } }); setData(await api('guardaFactura', { c, bytes, num: d.num })); }
     $('#dlgF').close(); toast(DEMO ? `Factura ${d.num} creada` : `Factura ${d.num} guardada en tu Drive`); pideInvitar('factura');
     window.open(url, '_blank');
   } catch (err: any) { $('#fRes').textContent = 'No se pudo crear: ' + err.message; }
@@ -3661,12 +3803,32 @@ function verApartado(k: string) {
   PTABS.forEach(b => { const on = b.dataset.tab === k; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; if (on && matchMedia('(max-width:780px)').matches) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
   document.querySelectorAll('#formP [data-sec]').forEach((el: any) => (el.hidden = el.dataset.sec !== k));
   try { sessionStorage.setItem('pTab', k); } catch {}
+  if (k === 'off') pintaSinRed();
 }
 PTABS.forEach((b, i) => {
   b.onclick = () => verApartado(b.dataset.tab!);
   b.onkeydown = (e: KeyboardEvent) => { const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0; if (!d) return; e.preventDefault(); const n = PTABS[(i + d + PTABS.length) % PTABS.length]; verApartado(n.dataset.tab!); n.focus(); };
 });
 verApartado((() => { try { return sessionStorage.getItem('pTab') || 'tu'; } catch { return 'tu'; } })());
+
+/* Sin conexión: documentos en este dispositivo. Es una preferencia de cada dispositivo, no va a la hoja. */
+document.querySelectorAll('.dispo').forEach(el => (el.textContent = matchMedia('(pointer:coarse)').matches ? 'móvil' : 'ordenador'));
+async function pintaSinRed() {
+  const on = SR.docsActivo() === true;
+  ($('#offDocs') as HTMLInputElement).checked = on;
+  const w = $('#offWifi') as HTMLInputElement; w.checked = SR.soloWifi(); w.disabled = !on;
+  const u = await SR.uso(), total = SR.mapaDocs({ contratos: todosC(), gastos: state.gastos }).size;
+  $('#offUso').textContent = on
+    ? `${u.n} de ${total} documentos guardados en este dispositivo.${u.usado ? ` La app ocupa ${SR.mb(u.usado)}${u.libre ? ` y quedan ${SR.mb(u.libre)} libres` : ''}.` : ''}${u.n < total && navigator.onLine ? ' Se bajan poco a poco mientras usas la app.' : ''}`
+    : 'Los documentos solo se abren con internet. Tus datos se ven igual sin conexión.';
+}
+// No forman parte del formulario del perfil: se guardan al tocarlos.
+for (const id of ['offDocs', 'offWifi']) $('#' + id).addEventListener('input', (e: Event) => e.stopPropagation());
+$('#offDocs').addEventListener('change', async (e: any) => { await SR.ponDocs(e.target.checked); pintaSinRed(); if (e.target.checked) { guardaDocs(); toast('Guardando tus documentos en este dispositivo'); } else toast('Documentos borrados de este dispositivo. Siguen en tu Drive'); });
+$('#offWifi').addEventListener('change', (e: any) => { SR.ponSoloWifi(e.target.checked); guardaDocs(); });
+$('#sinRedB').onclick = () => abreCola();
+$('#colaR').onclick = async () => { ($('#colaR') as HTMLButtonElement).disabled = true; await subePendientes(true); ($('#colaR') as HTMLButtonElement).disabled = false; abreCola(); };
+pintaSinRed();
 
 /* Diseño de la factura: logo, color y vista previa. */
 const fCols = $('#fCols');
@@ -4017,7 +4179,7 @@ F.addEventListener('submit', async (e: Event) => {
       if (primero) trasPrimerContrato(!otro);
     } else {
       let avisoCal = '';
-      if (pCal) {
+      if (pCal && navigator.onLine) { // sin red, el calendario se crea al subir el contrato
         try { await pCal; v.calIds = await G.sincronizaCalendario({ ...(prevC || {}), ...v }); }
         catch (ec: any) { v.calIds = prevC?.calIds || ''; avisoCal = calError(ec.message); }
       }
@@ -4298,9 +4460,13 @@ async function cargar() {
   let i = 0; lis.forEach(l => l.className = ''); lis[0].className = 'on';
   const tick = setInterval(() => { if (i < lis.length - 1) { lis[i].className = 'ok'; i++; lis[i].className = 'on'; } }, 1400);
   try {
-    const nuevos = await api('getData');
+    await subePendientes(); // lo apuntado sin conexión, antes de leer
+    let nuevos = await api('getData');
+    for (const x of await SR.cola()) nuevos = G.aplicaLocal(nuevos, x.action, x.payload);
+    if (SR.pendientes()) G.guardaLocal(nuevos);
     // Si mientras tanto se guardó algo, esos datos ya son los buenos: no se pisan.
     if (!previos || genDatos === gen) setData(nuevos);
+    modoSinRed = false; avisoCola(); guardaDocs();
     clearInterval(tick); lis.forEach(l => l.className = 'ok');
     document.body.classList.remove('cargando');
     if (!yaListo) { $('#prepT').textContent = '¡Todo listo!'; await new Promise(r => setTimeout(r, 600)); }
@@ -4309,7 +4475,10 @@ async function cargar() {
     try { localStorage.setItem(clave, '1'); } catch {}
     if (necesitaBienvenida() && !document.querySelector('dialog[open]')) abreBienvenida();
   } catch (err: any) {
-    clearInterval(tick); console.error(err); prep.hidden = true; document.body.classList.remove('cargando'); G.salir();
+    clearInterval(tick); console.error(err); prep.hidden = true; document.body.classList.remove('cargando');
+    // Sin red pero con datos guardados: se sigue trabajando sin conexión, sin cerrar la sesión.
+    if (previos && SR.esRed(err)) { modoSinRed = true; avisoCola(); return; }
+    G.salir();
     $('#app').style.display = 'none'; $('#login').style.display = 'block';
     $('#loginErr').textContent = errorAmable(String(err?.message || ''));
   }
@@ -4319,16 +4488,29 @@ $('#entrar').onclick = async () => {
   catch (e: any) { $('#loginErr').textContent = /SIN_PERMISO_DRIVE/.test(e?.message) ? errorAmable('SIN_PERMISO_DRIVE') : 'No se completó el inicio de sesión.'; }
 };
 try { if (localStorage.getItem('mar-vista') === 'cal') setVista('cal'); } catch {}
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('/sw.js').catch(() => {});
 if (!location.hash) history.replaceState(null, '', '#inicio');
 if (DEMO) { $('#demo').hidden = false; setData(demoLoad()); if (new URLSearchParams(location.search).has('bienvenida')) setTimeout(abreBienvenida, 300); }
 else {
   $('#app').style.display = 'none'; $('#login').style.display = 'block';
+  if (!navigator.onLine && abreSinRed()) {} else arrancaGoogle();
+}
+/** Sin conexión y con sesión de antes: se abre la app con los datos guardados en este dispositivo. */
+function abreSinRed() {
+  let listo = false; try { listo = localStorage.getItem('tc-listo') === '1' && !!localStorage.getItem('mar-email'); } catch {}
+  const d = listo ? G.datosGuardados() : null;
+  if (!d) return false;
+  modoSinRed = true;
+  $('#login').style.display = 'none'; $('#app').style.display = '';
+  setData(d); avisoCola();
+  return true;
+}
+function arrancaGoogle() {
   G.iniciar(CLIENT).then(async () => {
     if (G.conectado()) return cargar();
     let email = ''; try { email = localStorage.getItem('mar-email') || ''; } catch {}
-    if (email) { $('#loginErr').textContent = 'Entrando…'; try { await G.loginSilencioso(); cargar(); } catch { $('#loginErr').textContent = ''; } }
-  }).catch(() => { $('#loginErr').textContent = 'No se pudo cargar el inicio de sesión de Google.'; });
+    if (email) { $('#loginErr').textContent = 'Entrando…'; try { await G.loginSilencioso(); cargar(); } catch (e) { $('#loginErr').textContent = ''; if (SR.esRed(e)) abreSinRed(); } }
+  }).catch(e => { if (SR.esRed(e) && (modoSinRed || abreSinRed())) return; $('#loginErr').textContent = 'No se pudo cargar el inicio de sesión de Google.'; });
 }
 /* Móvil: los filtros se recogen tras un botón para que lo primero sea la lista */
 document.querySelectorAll<HTMLElement>('.gbar').forEach(bar => {
