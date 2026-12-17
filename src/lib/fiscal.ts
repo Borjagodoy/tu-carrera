@@ -59,6 +59,33 @@ function candidatos(l: string) {
   return out;
 }
 
+// Rescate: en la línea «CIF/NIF» el lector suele romper el número (B→8, G→6, letras de más, espacios).
+// Se prueban arreglos seguros y solo vale si sale un único NIF con la letra de control correcta.
+const CLAVE_NIF = /(?<![a-z])(?:[cn][\s.]?[i1l|íj!][\s.]?[fferp]|d[\s.]?n[\s.]?[i1l|í]|nif|cif|vat|n\.?\s?i\.?\s?f)(?![a-z])/i;
+const PRIMERA: Record<string, string> = { '8': 'B', '6': 'G', '4': 'A', '0': 'Q', '5': 'S', '3': 'B', '1': 'J', '7': 'F', '2': 'Z' };
+function rescata(l: string): string {
+  const k = l.search(CLAVE_NIF); if (k < 0) return '';
+  const tras = l.slice(k).replace(CLAVE_NIF, '').toUpperCase().replace(/[^A-Z0-9|!(]/g, '').replace(/[|!]/g, '1').replace(/\(/g, '6').slice(0, 12);
+  if (tras.length < 8) return '';
+  const base = new Set<string>();
+  const trozos = [tras.slice(0, 9), tras.slice(0, 10), tras.slice(0, 11)].filter(t => t.length >= 9);
+  for (const t of trozos) for (let q = 0; q <= t.length - 9; q++) {
+    // quitar caracteres sueltos hasta quedarse en 9
+    const quita = (s: string): string[] => s.length === 9 ? [s] : [...s].flatMap((_, i) => quita(s.slice(0, i) + s.slice(i + 1)));
+    for (const v of quita(t)) base.add(v);
+    if (t.length > 9) break;
+  }
+  if (tras.length === 8) base.add(tras); // falta un carácter: no se inventa
+  const ok = new Set<string>();
+  for (const b of base) {
+    if (b.length !== 9) continue;
+    const dig = aDigito(b.slice(1, 8));
+    for (const p of new Set([b[0], PRIMERA[b[0]] || b[0], aDigito(b[0])])) for (const u of new Set([b[8], aDigito(b[8])]))
+      { const n = p + dig + u; if (validaNif(n)) ok.add(n); }
+  }
+  return ok.size === 1 ? [...ok][0] : '';
+}
+
 /* ---------- Dirección y territorio ---------- */
 const PROV = ['', 'Álava', 'Albacete', 'Alicante', 'Almería', 'Ávila', 'Badajoz', 'Baleares', 'Barcelona', 'Burgos', 'Cáceres', 'Cádiz', 'Castellón', 'Ciudad Real', 'Córdoba', 'A Coruña', 'Cuenca', 'Girona', 'Granada', 'Guadalajara', 'Gipuzkoa', 'Huelva', 'Huesca', 'Jaén', 'León', 'Lleida', 'La Rioja', 'Lugo', 'Madrid', 'Málaga', 'Murcia', 'Navarra', 'Ourense', 'Asturias', 'Palencia', 'Las Palmas', 'Pontevedra', 'Salamanca', 'Santa Cruz de Tenerife', 'Cantabria', 'Segovia', 'Sevilla', 'Soria', 'Tarragona', 'Teruel', 'Toledo', 'Valencia', 'Valladolid', 'Bizkaia', 'Zamora', 'Zaragoza', 'Ceuta', 'Melilla'];
 const VIA = /(?<!\p{L})(c\/|cl\.?|calle|carrer|avda\.?|avenida|av\.|avinguda|plaza|pza\.?|pl\.|pla[çc]a|paseo|p[ºo°]\.?|passeig|ctra\.?|carretera|camino|cam[ií]|ronda|traves[ií]a|gran v[ií]a|pol[ií]gono|pol\.|rambla|glorieta|urbanizaci[oó]n|urb\.|r[uú]a|kalea|local)(?!\p{L})/iu;
@@ -83,6 +110,7 @@ const SECTOR: [RegExp, number, string][] = [
   [/peluquer[ií]a|maquillaje|est[eé]tica|cosm[eé]tic/i, 21, 'peluquería y estética (21 %)'],
   [/instrumento|m[uú]sica|cuerdas|luthier|afinaci[oó]n|electr[oó]nica|inform[aá]tica|ordenador|software|suscripci[oó]n|telefon[ií]a|m[oó]vil|imprenta|copister[ií]a|ropa|vestuario|zapater[ií]a/i, 21, 'tipo general (21 %)'],
 ];
+const HOSTELERIA = /caf[eéè]\b|cappucc?in|capuch|espresso|cortado|caña|cerveza|cervesa|refresco|bocadillo|bocata|entrepà|croque|sandwich|bikini|tostada|croissant|men[uú]|tapa|raci[oó]n|camarer|cambrer|\bmesa\b|comensal/i;
 const entre = (f: string, a: string, b: string) => !!f && f >= a && f <= b;
 function ivaPorSector(texto: string, fecha: string): [number, string] | null {
   for (const [re, p, motivo] of SECTOR) if (re.test(texto)) {
@@ -96,6 +124,7 @@ function ivaPorSector(texto: string, fecha: string): [number, string] | null {
 }
 const TIPOS = { IVA: [0, 4, 5, 10, 21], IGIC: [0, 3, 5, 7, 9.5, 15, 20], IPSI: [0.5, 1, 2, 3, 4, 8, 10] } as const;
 const IRPF = [1, 2, 7, 15, 19, 24];
+const IMPUESTO_L = /\bi\.?\s?v\.?\s?a\b|\bigic\b|\bipsi\b|impuesto|cuota|\b1va\b|\biv[.\\]/i;
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const cerca = (x: number, y: number, t = 0.06) => Math.abs(x - y) < t;
 const snap = (v: number, lista: readonly number[], t = 0.6) => { const p = lista.reduce((a, b) => Math.abs(b - v) < Math.abs(a - v) ? b : a); return Math.abs(p - v) < t ? p : null; };
@@ -116,6 +145,9 @@ export function analizaFiscal(texto: string, c: CamposFactura, miNif = ''): Fisc
 
   // 2. NIF del emisor: el primero válido fuera de la zona del cliente y que no sea el tuyo.
   const todos = ls.flatMap((l, i) => candidatos(l).map(x => ({ ...x, i })));
+  if (!todos.some(x => x.ok && !zonaCliente.has(x.i) && x.nif !== yo))
+    ls.forEach((l, i) => { if (zonaCliente.has(i)) return; const sinClave = i < 14 && !CLAVE_NIF.test(l) && (l.match(/\d/g) || []).length >= 7 && !/[.,]\d{2}\b|\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}|\d{1,2}:\d{2}|tel|tlf|fax|\+34|\d{9}\b(?!\s*$)/i.test(l);
+      const n = rescata(l) || rescata(l + ' ' + (ls[i + 1] || '')) || (sinClave ? rescata('CIF ' + l) : ''); if (n && n !== yo) todos.unshift({ nif: n, ok: validaNif(n), i }); });
   const tuyo = todos.find(x => x.nif === yo || zonaCliente.has(x.i));
   if (tuyo) f.receptorNif = tuyo.nif;
   const emi = todos.filter(x => x.nif !== yo && !(zonaCliente.has(x.i) && todos.some(y => !zonaCliente.has(y.i))));
@@ -143,17 +175,34 @@ export function analizaFiscal(texto: string, c: CamposFactura, miNif = ''): Fisc
   else if (/\bigic\b/i.test(texto) || ['35', '38'].includes(f.cp.slice(0, 2))) f.territorio = 'canarias';
   else if (/\bipsi\b/i.test(texto) ? /melilla/i.test(texto) || f.cp.startsWith('52') : f.cp.startsWith('52')) f.territorio = 'melilla';
   else if (/\bipsi\b/i.test(texto) || f.cp.startsWith('51')) f.territorio = 'ceuta';
-  else if (c.pais === 'ES' || f.tipoNif || f.cp) f.territorio = 'peninsula';
+  else if (c.pais === 'ES' || f.tipoNif || f.cp || (c.moneda === 'EUR' && /\d\s?%|\biva\b|\bi\.v\.a/i.test(texto))) f.territorio = 'peninsula';
   f.impuesto = f.territorio === 'peninsula' ? 'IVA' : f.territorio === 'canarias' ? 'IGIC' : f.territorio === 'ceuta' || f.territorio === 'melilla' ? 'IPSI' : '';
   f.deducible = f.impuesto === 'IVA';
 
   // 6. IVA: primero lo que dice el ticket (si es un tipo que existe), corregido con las cuentas; si no, el del sector.
   const lista = f.impuesto ? TIPOS[f.impuesto] : null, total = c.total;
+  // Base y cuota en líneas distintas o sin la palabra «IVA» (pasa mucho con el lector y en catalán, «IVA 10% 1,45»):
+  // se busca un importe a que con otro b del ticket cumpla b + a = total y b × tipo = a.
+  if (lista && total != null && (f.base == null || f.iva == null || !cerca(f.base + f.iva - (f.irpf || 0), total))) {
+    const nums = ls.map(l => (l.replace(/\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}/g, ' ').match(/\d{1,3}(?:[.\s]\d{3})*\s?[.,]\s?\d{2}(?!\d)/g) || [])
+      .map(x => parseFloat(x.replace(/\s/g, '').replace(/[.,](?=\d{3})/g, '').replace(',', '.'))));
+    const todosN = nums.flat(), hay = (v: number) => todosN.some(n => cerca(n, v, 0.015));
+    let mejor: { a: number; p: number; pt: number } | null = null;
+    nums.forEach((ns, i) => ns.forEach(a => {
+      if (a <= 0 || a >= total) return;
+      for (const p of lista) { if (!p) continue; const b = r2(total - a);
+        if (!cerca(b * p / 100, a, 0.02)) continue;
+        const pt = (hay(b) ? 2 : 0) + (new RegExp('\\b' + String(p).replace('.', '[.,]') + '\\s?[%x×]', 'i').test(ls[i]) ? 2 : 0) + (IMPUESTO_L.test(ls[i]) ? 1 : 0);
+        if (pt >= 2 && (!mejor || pt > mejor.pt)) mejor = { a, p, pt }; }
+    }));
+    if (mejor) { const m = mejor as { a: number; p: number }; f.iva = m.a; f.ivaPct = m.p; f.base = r2(total - m.a); }
+  }
   if (lista) {
     if (f.ivaPct != null && !lista.includes(f.ivaPct as never)) f.ivaPct = snap(f.ivaPct, lista, 0.3);
     if (f.base && f.iva != null) { const real = f.iva / f.base * 100, p = snap(real, lista); if (p != null) f.ivaPct = p; }
   }
-  const sector = f.territorio === 'peninsula' ? ivaPorSector(ls.slice(0, 15).join('\n') + '\n' + (c.emisor || ''), c.fecha) : null;
+  const sector = f.territorio === 'peninsula' ? ivaPorSector(ls.slice(0, 15).join('\n') + '\n' + (c.emisor || ''), c.fecha)
+    || (HOSTELERIA.test(texto) ? [10, 'hostelería: comidas y bebidas (10 %)'] as [number, string] : null) : null;
   if (sector) { f.ivaSugerido = sector[0]; f.ivaMotivo = sector[1]; }
   if (f.territorio === 'peninsula' && f.ivaPct == null && total != null && f.base == null && sector && !/cada producto/.test(sector[1])) {
     f.ivaPct = sector[0]; f.base = r2(total / (1 + sector[0] / 100)); f.iva = r2(total - f.base); f.ivaMotivo += ' · calculado, el ticket no lo desglosa';
