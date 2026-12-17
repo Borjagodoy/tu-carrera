@@ -189,6 +189,7 @@ button.hc{cursor:pointer}button.hc:hover{transform:translateY(-2px)}button.hc:fo
 .drop.on{border-color:var(--wine2);background:var(--rose)}
 .glin .fields [data-k].auto,#form .auto{background-color:#FFF4B0!important}
 .drop b{color:var(--wine2)}
+.gAlt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;font-size:13px;color:var(--soft);font-weight:400}.gAlt button{font:inherit;font-size:15px;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid #D9DBD5;background:#fff;color:var(--ink);cursor:pointer}.gAlt button:hover{border-color:var(--ink)}
 .cam{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
 .cam .camB{min-height:48px;gap:8px}
 .cam .camE:empty{display:none}
@@ -1377,7 +1378,7 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
     <fieldset class="glin">
       <legend><span class="gnum"></span><button type="button" class="gquita" aria-label="Quitar este gasto">Quitar</button></legend>
       <div class="fields">
-        <label class="drop full gdrop"><input data-k="factura" type="file" accept="application/pdf,image/jpeg,image/png" class="sr" /><b class="gdt">Primero, sube el ticket o la factura (PDF o foto)</b><span class="lbl gfa">Leemos los datos y rellenamos el gasto por ti. Sin factura no se puede deducir.</span></label><div class="cam full"><button type="button" class="btn3 camB"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Hacer foto</button><button type="button" class="btn3 camQ" hidden>Quitar fotos</button><span class="camE lbl"></span></div>
+        <label class="drop full gdrop" data-escanear><input data-k="factura" type="file" accept="application/pdf,image/jpeg,image/png" class="sr" /><b class="gdt">Primero, sube el ticket o la factura (PDF o foto)</b><span class="lbl gfa">Leemos los datos y rellenamos el gasto por ti. Sin factura no se puede deducir.</span></label><div class="cam full"><button type="button" class="btn3 camB"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Hacer foto</button><button type="button" class="btn3 camQ" hidden>Quitar fotos</button><span class="camE lbl"></span></div>
         <p class="full sub gpaso">Revisa los datos. Si algo no se ha leído bien, cámbialo a mano.</p>
         <label class="full">¿Qué has pagado?<input data-k="concepto" placeholder="Ej.: Tren Madrid–Segovia" /></label>
         <label>Tipo de gasto<select data-k="categoria" class="gcat"></select><small class="sub gcp" hidden></small></label>
@@ -2825,7 +2826,7 @@ function nuevaLinea(d: any = {}) {
   inp.addEventListener('change', pinta);
   ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, (e: Event) => { e.preventDefault(); dz.classList.add('on'); }));
   ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, () => dz.classList.remove('on')));
-  dz.addEventListener('drop', (e: DragEvent) => { e.preventDefault(); const f = e.dataTransfer?.files; if (f?.length) { const t = new DataTransfer(); t.items.add(f[0]); inp.files = t.files; pinta(); } });
+  dz.addEventListener('drop', (e: DragEvent) => { e.preventDefault(); const f = e.dataTransfer?.files; if (f?.length) { const t = new DataTransfer(); t.items.add(f[0]); inp.files = t.files; inp.dispatchEvent(new Event('change', { bubbles: true })); } });
   (fs.querySelector('.gfa') as HTMLElement).textContent = d.facturaUrl ? 'Sube otra solo si quieres cambiarla.' : 'Leemos los datos y rellenamos el gasto por ti. Sin factura no se puede deducir.';
   adjunto(dz, d.facturaUrl, `Factura guardada${d.concepto ? ': ' + d.concepto : ''}${d.fecha ? ', ' + fCorta(d.fecha) : ''}`);
   (fs.querySelector('.gquita') as HTMLElement).onclick = () => { fs.remove(); numera(); };
@@ -2874,6 +2875,14 @@ async function autoRellena(fs: HTMLElement, f: File, libre: (k: string) => boole
       if (cambio) pon('notas', cambio, 'el cambio de moneda');
     }
     pon('total', total, cambio ? 'el importe en euros' : 'el importe');
+    // Otras cifras que podrían ser el total: se tocan para ponerlas.
+    fs.querySelector('.gAlt')?.remove();
+    if (!cambio && libre('total') && r.otrosTotales?.length) {
+      const ti = fs.querySelector('[data-k=total]') as HTMLInputElement, al = document.createElement('div'); al.className = 'gAlt';
+      al.innerHTML = '<span>¿No es este? Toca el bueno:</span>' + r.otrosTotales.map(v => `<button type="button" data-v="${v}">${eur(v)}</button>`).join('');
+      al.addEventListener('click', e => { const b = (e.target as HTMLElement).closest('button'); if (!b) return; ti.value = b.dataset.v!; ti.dispatchEvent(new Event('input', { bubbles: true })); al.remove(); });
+      ti.closest('label')!.append(al);
+    }
     // El IVA pagado fuera de España no se descuenta en tu modelo 303: todo el ticket cuenta como gasto.
     pon('ivaPct', c.extranjero ? 0 : c.ivaPct ?? (rec ? +rec.ivaPct : null), 'el IVA'); if (c.irpfPct && !c.extranjero) pon('irpfPct', c.irpfPct, 'la retención');
     desglose(fs);
