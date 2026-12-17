@@ -39,6 +39,9 @@ async function getOcr() {
   return ocr;
 }
 
+/** El lector de texto (se descarga la primera vez). progreso recibe el avance de la descarga y la lectura. */
+export async function lector(progreso?: (p: number, t: string) => void) { avisa = progreso || null; return getOcr(); }
+
 async function textoPdf(buf: ArrayBuffer) {
   const doc = await (await getPdf()).getDocument({ data: buf }).promise;
   let txt = '';
@@ -466,7 +469,7 @@ export function votaTotal(lecturas: [string, CamposFactura][]) {
 }
 /** Fecha por votos: solo fechas de los dos últimos años y no futuras. Entiende 16.12.2026, 16/12/26, 2026-12-16 y 20261216T170747. */
 export function votaFecha(lecturas: [string, CamposFactura][]) {
-  const hoy = new Date(), max = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + 1), min = new Date(hoy.getFullYear() - 2, hoy.getMonth(), hoy.getDate());
+  const hoy = new Date(), max = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate(), 23, 59), min = new Date(hoy.getFullYear() - 2, hoy.getMonth(), hoy.getDate());
   const votos = new Map<string, number>();
   const pon = (d: number, m: number, y: number, p: number) => {
     if (y < 100) y += 2000; const f = new Date(y, m - 1, d); if (f.getMonth() !== m - 1 || f < min || f > max) return;
@@ -476,8 +479,8 @@ export function votaFecha(lecturas: [string, CamposFactura][]) {
     for (const l of texto.split('\n')) {
       const p = /fecha|datum|date|data/i.test(l) ? 3 : 1; let m: RegExpExecArray | null;
       const r1 = /\b(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4}|\d{2})\b/g; while ((m = r1.exec(l))) pon(+m[1], +m[2], +m[3], p);
-      const r2 = /\b(20\d{2})[\-\/.]?(\d{2})[\-\/.]?(\d{2})(?:T\d{4,6}|\b)/g; while ((m = r2.exec(l))) pon(+m[3], +m[2], +m[1], p);
-      const r3 = /\b(\d{1,2})[.\/](\d{2})(?=[\s.\/\-]+\d{2,4}\b|\s|$)/g; // «16.12 7026»: el año mal leído, se supone el actual
+      const r2 = /\b(20\d{2})[\-\/.\s]?(\d{2})[\-\/.]?(\d{2})(?:T?\d{4,6}|\b)/g; while ((m = r2.exec(l))) pon(+m[3], +m[2], +m[1], p);
+      const r3 = /(?<![:\d]\s?)\b(\d{1,2})[.\/]\s?(\d{2})(?=[\s.\/\-]+\d{2,4}\b|\s|$)/g; // «16.12 7026»: el año mal leído, se supone el actual
       while ((m = r3.exec(l))) { const mm = +m[2]; pon(+m[1], mm, hoy.getFullYear() - (mm > hoy.getMonth() + 1 ? 1 : 0), .5); }
     }
     if (c.fecha) { const [y, mm, d] = c.fecha.split('-'); pon(+d, +mm, +y, 2); }

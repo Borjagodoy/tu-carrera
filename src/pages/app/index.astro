@@ -1592,7 +1592,7 @@ import { iniciaModales, irACampo } from '../../lib/modal';
 import { iniciaFotos } from '../../lib/foto';
 import { claveComercio, recuerda, aprende, tipoProbable } from '../../lib/comercios';
 iniciaModales();
-iniciaFotos();
+iniciaFotos({ miNif: () => state.ajustes?.fNif || '' });
 import { urlAloj, urlRecomendar } from '../../lib/alojamientos';
 import * as I from '../../lib/invita';
 I.capturaRef();
@@ -2848,8 +2848,11 @@ async function autoRellena(fs: HTMLElement, f: File, libre: (k: string) => boole
   const vigente = () => (fs as any)._ocr === tok && fs.isConnected;
   gfa.textContent = 'Leyendo la factura…';
   try {
-    const { leerFactura } = await import('../../lib/ocr');
-    const r = await leerFactura(f, (p, t) => { if (vigente()) gfa.textContent = p > 0 && p < 1 ? `${t} ${Math.round(p * 100)} %` : t; });
+    const { leerFactura, cuadra } = await import('../../lib/ocr');
+    // Si viene del escáner, los datos ya están leídos y revisados: no se vuelve a leer.
+    const pre = (fs.querySelector('[data-k=factura]') as any)?._lectura;
+    const r = pre ? { metodo: 'ocr', texto: pre.texto, campos: pre.campos, cuadra: cuadra(pre.campos), otrosTotales: [] as number[], ms: 0 }
+      : await leerFactura(f, (p, t) => { if (vigente()) gfa.textContent = p > 0 && p < 1 ? `${t} ${Math.round(p * 100)} %` : t; });
     if (!vigente()) return;
     const c = r.campos, puestos: string[] = [];
     const pon = (k: string, v: any, nombre: string) => {
