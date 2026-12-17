@@ -72,6 +72,7 @@ p.l{color:var(--sub);margin:0 0 16px;max-width:60ch}
 .alts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:13px;color:var(--sub)}
 .alt{font:inherit;font-size:15px;min-height:40px;padding:0 12px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
 .mas summary{cursor:pointer;font-size:14px;font-weight:500;padding:10px 0}.mas{display:grid;gap:10px}
+.fiscal{border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45;display:grid;gap:4px}.fiscal b{font-weight:700}.fiscal .iva{background:var(--hi);color:#111;padding:0 4px;border-radius:4px}.fiscal ul{margin:4px 0 0;padding-left:18px;color:var(--sub)}
 .campos .dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .ok{color:#1d7a3a;font-weight:500}.ko{color:#b3261e;font-weight:500}
 pre{white-space:pre-wrap;font-size:13px;background:var(--soft);padding:10px;border-radius:8px;max-height:240px;overflow:auto}
@@ -159,6 +160,7 @@ small.demo{display:block;color:var(--sub);font-size:13px;margin-top:24px}
       <div id="qrOk" class="aviso oculto">Datos del código QR de Hacienda: son exactos.</div>
       <form id="campos" class="campos"></form>
       <div id="cuadra" class="nota"></div>
+      <div id="fiscal" class="fiscal oculto"></div>
       <details class="nota"><summary>Ver el texto leído</summary><pre id="texto"></pre></details>
     </div>
   </div>
@@ -384,7 +386,7 @@ $('nueva').addEventListener('click',()=>paso(1));
 $('cerrar').addEventListener('click',()=>{paginas=[];miniPaginas();paso(1)});
 /* ---------- Paso 4: leer los campos (OCR neuronal + QR + reglas) ---------- */
 const abs=p=>new URL(p,location.href).href;let lector=null;
-const CAMPOS=[['total','Total pagado','num'],['emisor','Comercio','text'],['fecha','Fecha','date'],['nif','NIF','text'],['numero','Nº de factura','text'],['base','Base imponible','num'],['ivaPct','IVA %','num'],['iva','Cuota de IVA','num']];
+const CAMPOS=[['total','Total pagado','num'],['emisor','Comercio','text'],['fecha','Fecha','date'],['nif','NIF','text'],['numero','Nº de factura','text'],['base','Base imponible','num'],['ivaPct','IVA %','num'],['iva','Cuota de IVA','num'],['razon','Razón social','text'],['direccion','Dirección','text'],['irpfPct','IRPF %','num'],['irpf','Retención IRPF','num']];
 const eur=n=>n==null?'':n.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2});
 function avance(p,t){$('barraI').style.width=Math.round(p*100)+'%';$('barraT').textContent=t+' '+Math.round(p*100)+' %'}
 async function getLector(){
@@ -407,11 +409,11 @@ async function qr(c){
   return null;
 }
 // Busca en qué palabras de la foto está cada dato, para marcarlo encima.
-const CLAVE={total:/total|pagar/i,base:/base|subtotal/i,iva:/iva|cuota/i,ivaPct:/iva/i,nif:/nif|cif/i,numero:/n[º°o.]|factura|ticket/i};
+const CLAVE={total:/total|pagar/i,base:/base|subtotal/i,iva:/iva|cuota/i,ivaPct:/iva/i,nif:/nif|cif/i,numero:/n[º°o.]|factura|ticket/i,irpf:/irpf|retenci/i,irpfPct:/irpf|retenci/i};
 function cajas(lineas,c){
   const norm=s=>s.toLowerCase().replace(/[\s.\-\/]/g,''),out={};
   const fval=(k,v)=>{if(v==null||v==='')return null;if(k==='fecha'){const[a,m,d]=v.split('-');return[d+'/'+m+'/'+a,d+'-'+m+'-'+a,d+'/'+m+'/'+a.slice(2)]}
-    if(['base','iva','total'].includes(k))return[eur(v).replace(/\./g,''),eur(v)];if(k==='ivaPct')return[String(v).replace('.',',')+'%'];return[String(v)]};
+    if(['base','iva','total','irpf'].includes(k))return[eur(v).replace(/\./g,''),eur(v)];if(k==='ivaPct')return[String(v).replace('.',',')+'%'];return[String(v)]};
   for(const[k]of CAMPOS){const vs=fval(k,c[k]);if(!vs)continue;let mejor=null;
     for(const l of lineas){const lt=norm(l.text);if(!vs.some(v=>lt.includes(norm(v))))continue;
       let ws=l.words.filter(w=>vs.some(v=>norm(v).includes(norm(w.text))&&norm(w.text).length>1));
@@ -424,15 +426,16 @@ function cajas(lineas,c){
 // Segunda pasada: corrige lo que no cuadra con las cuentas o con los tipos de IVA españoles.
 function repasar(c,texto){
   const TIPOS=[0,4,5,10,21],r2=n=>Math.round(n*100)/100,cerca=(x,y)=>Math.abs(x-y)<.06;c.fix=[];
-  if(c.base!=null&&c.iva!=null&&c.total!=null&&!cerca(c.base+c.iva,c.total)){ // un número mal leído: lo deducen los otros dos
+  const ret=c.irpf||0;
+  if(c.base!=null&&c.iva!=null&&c.total!=null&&!cerca(c.base+c.iva-ret,c.total)){ // un número mal leído: lo deducen los otros dos
     for(const p of TIPOS.includes(c.ivaPct)?[c.ivaPct]:TIPOS.slice(1)){
-      if(cerca((c.total-c.iva)*p/100,c.iva)){c.base=r2(c.total-c.iva);c.ivaPct=p;c.fix.push('base');break}
-      if(cerca(c.base*p/100,c.total-c.base)){c.iva=r2(c.total-c.base);c.ivaPct=p;c.fix.push('iva');break}
+      if(!ret&&cerca((c.total-c.iva)*p/100,c.iva)){c.base=r2(c.total-c.iva);c.ivaPct=p;c.fix.push('base');break}
+      if(cerca(c.base*p/100,c.total+ret-c.base)){c.iva=r2(c.total+ret-c.base);c.ivaPct=p;c.fix.push('iva');break}
 }}
   if(c.base&&c.iva!=null){const real=c.iva/c.base*100,cerca=TIPOS.reduce((a,t)=>Math.abs(t-real)<Math.abs(a-real)?t:a);
     if(Math.abs(cerca-real)<.6&&c.ivaPct!==cerca)c.ivaPct=cerca}
   if(c.ivaPct!=null&&!TIPOS.includes(c.ivaPct)&&!c.extranjero)c.ivaPct=null;
-  if(c.total!=null&&c.base!=null&&c.iva==null)c.iva=Math.round((c.total-c.base)*100)/100;
+  if(c.total!=null&&c.base!=null&&c.iva==null&&!ret)c.iva=Math.round((c.total-c.base)*100)/100;
   if(!c.numero){const m=texto.match(/^\s*n[º°*o]\.?\s*:?\s*((?=[A-Z0-9\-\/]*\d)[A-Z0-9][A-Z0-9\-\/.]{2,20})/im);if(m)c.numero=m[1]}
   return c;
 }
@@ -448,7 +451,7 @@ function votoTotal(lecturas){
       if(TOT.test(l)&&!NO.test(l)){const a=nums(l),b=a.length?a:nums(ls[i+1]||'');if(b.length)suma(b[b.length-1],3)}
       else if(PAG.test(l)&&!NO_PAG.test(l)&&!NO.test(l))nums(l).forEach(v=>suma(v,1));});
     if(c.total!=null)suma(c.total,2);
-    if(c.base!=null&&c.iva!=null)suma(c.base+c.iva,1);}
+    if(c.base!=null&&c.iva!=null)suma(c.base+c.iva-(c.irpf||0),1);}
   return[...votos].map(([v,p])=>({v,p})).sort((a,b)=>b.p-a.p||b.v-a.v);
 }
 // Fecha: igual, por votos. Solo vale si es de los últimos 2 años y no es futura; entiende 16.12.2026, 16/12/26, 2026-12-16 y 20261216T170747.
@@ -477,12 +480,36 @@ async function leer(){
       lecs=[[data.text,c],[d2.text,c2]];opciones=votoTotal(lecs);
       if(opciones.length){const t=opciones[0].v;
         if(c.total!==t&&c2.total===t){c=c2;data=d2}
-        c.total=t;if(c.base!=null&&c.iva!=null&&Math.abs(c.base+c.iva-t)>.06){c.base=null;c.iva=null;c.ivaPct=null}}}
+        c.total=t;if(c.base!=null&&c.iva!=null&&Math.abs(c.base+c.iva-(c.irpf||0)-t)>.06&&!(c.irpf==null&&c.base+c.iva>t)){c.base=null;c.iva=null;c.ivaPct=null}}}
     c.opciones=opciones.slice(1,4).map(o=>o.v);
     if(!q){const f=votoFecha(lecs);if(f)c.fecha=f}
+    c=datosFiscales(c,data.text);
     const lineas=(data.blocks||[]).flatMap(b=>b.paragraphs.flatMap(p=>p.lines));
     pintarDatos(img,c,cajas(lineas,c),data,!!q);
   }catch(e){$('t5').textContent='No se ha podido leer';$('barraT').textContent='Error: '+e.message;console.error(e)}
+}
+// Datos fiscales: NIF con su letra de control, razón social, dirección, territorio (IVA, IGIC o IPSI), IVA del sector y retención.
+function datosFiscales(c,texto){
+  const yo=localStorage.getItem('tc-minif')||'';let fz=Reglas.fiscal(texto,c,yo);
+  if(fz.base!=null&&fz.iva!=null&&c.total!=null&&Math.abs(fz.base+fz.iva-(fz.irpf||0)-c.total)>.06){c.base=c.iva=c.ivaPct=null;fz=Reglas.fiscal(texto,c,yo)} // no cuadran: mejor vacíos
+  c.fz=fz;c.calc=[];
+  if(fz.nif)c.nif=fz.nif;c.razon=fz.razonSocial;c.direccion=fz.direccion;
+  for(const k of['base','iva','ivaPct','irpf','irpfPct'])if(fz[k]!=null&&c[k]!==fz[k]){if(c[k]==null)c.calc.push(k);c[k]=fz[k]}
+  return c;
+}
+function pintarFiscal(fz){
+  const el=$('fiscal');if(!fz||(!fz.nif&&!fz.territorio)){el.classList.add('oculto');return}
+  const h=s=>String(s).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[x]),pc=n=>String(n).replace('.',',')+' %';
+  const donde=fz.territorio==='extranjero'?'Comercio de fuera de España':fz.territorio==='canarias'?'Comercio de Canarias':fz.territorio==='ceuta'?'Comercio de Ceuta':fz.territorio==='melilla'?'Comercio de Melilla':'Comercio español';
+  let t=`<div><b>${donde}</b>${fz.entidad?' · '+h(fz.entidad):''}${fz.provincia?' · '+h(fz.provincia):''}</div>`;
+  if(fz.nif)t+=`<div>${fz.tipoNif==='cif'?'CIF':fz.tipoNif==='nie'?'NIE':'NIF'} ${h(fz.nif)} ${fz.nifValido?'✓ válido':'· revísalo'}</div>`;
+  if(fz.impuesto){const p=fz.ivaPct??fz.ivaSugerido;
+    t+=`<div>${fz.impuesto}${p!=null?' <span class="iva">'+pc(p)+'</span>':''}${fz.ivaMotivo?' · '+h(fz.ivaMotivo):''}${fz.deducible?'':' · no se resta en el 303'}</div>`}
+  else if(fz.territorio==='extranjero')t+='<div>Su IVA no se resta en el 303: cuenta como parte del gasto.</div>';
+  if(fz.irpf!=null)t+=`<div>Retención IRPF <span class="iva">${pc(fz.irpfPct)}</span> = ${eur(fz.irpf)} € · ${h(fz.irpfMotivo)}</div>`;
+  else if(fz.irpfMotivo)t+=`<div>Sin retención en el ticket: ${h(fz.irpfMotivo)}.</div>`;
+  if(fz.avisos.length)t+='<ul>'+fz.avisos.map(a=>'<li>'+h(a)+'</li>').join('')+'</ul>';
+  el.innerHTML=t+'<small style="color:var(--sub)">Orientativo, no es asesoría fiscal.</small>';el.classList.remove('oculto');
 }
 let campos=null;
 function pintarDatos(img,c,bx,data,hayQR){
@@ -494,22 +521,22 @@ function pintarDatos(img,c,bx,data,hayQR){
   for(const[k,n]of CAMPOS){const b=bx[k];if(!b)continue;const d=document.createElement('div');d.className='caja';d.dataset.k=k;
     Object.assign(d.style,{left:b.x0/img.width*100+'%',top:b.y0/img.height*100+'%',width:(b.x1-b.x0)/img.width*100+'%',height:(b.y1-b.y0)/img.height*100+'%'});
     d.innerHTML='<b></b>';d.firstChild.textContent=n;m.appendChild(d)}
-  const v=k=>['base','iva','total'].includes(k)?eur(c[k]):k==='ivaPct'?(c[k]??''):(c[k]??'');
-  const fila=([k,n,t])=>{const cf=conf(k),nota=c.fix?.includes(k)?'corregido con las cuentas':hayQR&&['nif','numero','fecha','total'].includes(k)&&c[k]?'del QR':c[k]==null||c[k]===''?'no encontrado':cf!=null?'seguro al '+cf+' %':'';
+  const v=k=>['base','iva','total','irpf'].includes(k)?eur(c[k]):k==='ivaPct'?(c[k]??''):(c[k]??'');
+  const fila=([k,n,t])=>{const cf=conf(k),nota=c.fix?.includes(k)?'corregido con las cuentas':c.calc?.includes(k)?'calculado':hayQR&&['nif','numero','fecha','total'].includes(k)&&c[k]?'del QR':c[k]==null||c[k]===''?'no encontrado':cf!=null?'seguro al '+cf+' %':'';
     return `<label class="${c[k]==null||c[k]===''?'vacio':''}" data-k="${k}"><span>${n}<small>${nota}</small></span><input id="f-${k}" ${t==='date'?'type="date"':t==='num'?'inputmode="decimal"':''}></label>`};
   const alt=(c.opciones||[]).map(v=>`<button type="button" class="alt" data-v="${eur(v)}">${eur(v)} €</button>`).join('');
-  $('campos').innerHTML=`<div class="tot">${fila(CAMPOS[0])}${alt?`<div class="alts"><span>¿No es este? Toca el bueno:</span>${alt}</div>`:''}</div>`+fila(CAMPOS[1])+fila(CAMPOS[2])+`<details class="mas"><summary>Más datos (opcionales)</summary>`+fila(CAMPOS[3])+fila(CAMPOS[4])+`<div class="dos">${fila(CAMPOS[5])}${fila(CAMPOS[6])}</div>${fila(CAMPOS[7])}</details>`;
+  $('campos').innerHTML=`<div class="tot">${fila(CAMPOS[0])}${alt?`<div class="alts"><span>¿No es este? Toca el bueno:</span>${alt}</div>`:''}</div>`+fila(CAMPOS[1])+fila(CAMPOS[2])+`<details class="mas"><summary>Más datos (opcionales)</summary>`+fila(CAMPOS[8])+fila(CAMPOS[3])+fila(CAMPOS[9])+fila(CAMPOS[4])+`<div class="dos">${fila(CAMPOS[5])}${fila(CAMPOS[6])}</div>${fila(CAMPOS[7])}<div class="dos">${fila(CAMPOS[10])}${fila(CAMPOS[11])}</div></details>`;
   $('campos').querySelectorAll('.alt').forEach(b=>b.addEventListener('click',()=>{$('f-total').value=b.dataset.v;revisar()}));
   for(const[k]of CAMPOS){const i=$('f-'+k);i.value=v(k);
     const marca=on=>m.querySelectorAll('.caja').forEach(e=>e.classList.toggle('on',on&&e.dataset.k===k));
     i.addEventListener('focus',()=>marca(true));i.addEventListener('blur',()=>marca(false));i.addEventListener('input',revisar)}
-  $('texto').textContent=data.text;revisar();
+  $('texto').textContent=data.text;pintarFiscal(c.fz);revisar();
 }
 function revisar(){
   const n=k=>{const s=$('f-'+k).value.trim();if(!s)return null;const x=parseFloat(s.replace(/\./g,'').replace(',','.'));return isNaN(x)?null:x};
-  const b=n('base'),i=n('iva'),t=n('total'),el=$('cuadra');
+  const b=n('base'),i=n('iva'),r=n('irpf'),t=n('total'),el=$('cuadra');
   if(b==null||t==null){el.innerHTML='';return}
-  const ok=Math.abs(b+(i||0)-t)<.06;el.innerHTML=ok?'<span class="ok">✓ Las cuentas cuadran:</span> '+eur(b)+' + '+eur(i||0)+' = '+eur(t)+' €':'<span class="ko">Revisa los importes:</span> '+eur(b)+' + '+eur(i||0)+' no da '+eur(t)+' €';
+  const ok=Math.abs(b+(i||0)-(r||0)-t)<.06,cta=eur(b)+' + '+eur(i||0)+(r?' − '+eur(r):'');el.innerHTML=ok?'<span class="ok">✓ Las cuentas cuadran:</span> '+cta+' = '+eur(t)+' €':'<span class="ko">Revisa los importes:</span> '+cta+' no da '+eur(t)+' €';
 }
 const _p=paso;paso=n=>{_p(n);if(n===3)miniPaginas()};
 }
