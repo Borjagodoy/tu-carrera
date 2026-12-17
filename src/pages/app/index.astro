@@ -771,6 +771,26 @@ dialog.m2 legend{font-size:17px}
 dialog.m2 input[type=number]{-moz-appearance:textfield;appearance:textfield}
 dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 /* Próximo concierto: tarjeta sencilla, fecha en amarillo, una acción principal */
+.gdieta{display:grid;gap:10px;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.gdq{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:15px}
+.dseg{display:inline-flex;gap:4px}.dseg button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #D9DBD5;background:#fff;color:var(--ink);font:inherit;font-size:15px}
+.dseg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.dmet{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:10px}
+.dmet .dk,.dmet .dl{margin:0;font-size:13px;color:var(--soft)}.dmet .dq{margin:0;font-size:22px;font-weight:800;line-height:1.15;letter-spacing:-.01em}
+.dmet mark,.dhoy mark,.ddia mark{background:var(--mark);color:var(--ink);padding:0 4px;border-radius:3px}
+.dbar{display:flex;height:12px;border-radius:999px;background:#EEEFEC;overflow:hidden}.dbar i{display:block;height:100%;background:var(--ink)}.dbar i+i{background:var(--mark)}
+.dbar.mas i+i{background:#C9372C}
+.dver{all:unset;cursor:pointer;justify-self:start;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:8px 0}
+.dhoy{display:grid;gap:10px;background:var(--ink);color:#fff;border-radius:20px;padding:20px 24px;margin-bottom:18px}
+.dhoy .dk{margin:0;font-size:14px;color:#D6D8D3}.dhoy .dq{margin:0;font-size:clamp(24px,3vw,30px);font-weight:800;line-height:1.1}
+.dhoy .dbar{background:#3A3F45}.dhoy .dbar i{background:var(--mark)}.dhoy .dbar i+i{display:none}
+.dhoy .dac{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.dhoy .dbtn{background:#fff;color:var(--ink);border:0;min-height:48px;padding:0 20px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer}
+.dhoy .dver{color:#fff}
+.ddias{display:grid;gap:10px;margin:0 0 14px}
+.ddia{display:grid;gap:8px;border:1px solid var(--line);border-radius:16px;padding:14px 16px}.ddia.hoy{border:2px solid var(--ink)}
+.ddia .dt1{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.ddia .dt1 small{color:var(--soft);font-size:13px}
+.ddia .dt2{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px}
+.dtot{display:flex;justify-content:space-between;font-size:16px;margin:0 2px 14px}
 .hero3{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"dt ht ha";gap:20px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px 24px;margin-bottom:18px}
 .hero3 .dt.big{grid-area:dt;width:84px;height:88px;border-radius:16px;background:var(--mark);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
 .hero3 .dt.big b{font-family:Onest,system-ui,sans-serif;font-size:40px;font-weight:700;letter-spacing:-.04em}
@@ -849,6 +869,7 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
       <ol class="steps" id="onbSteps"></ol>
     </section>
     <section class="hero3" id="hero" aria-labelledby="heroT"></section>
+    <section class="dhoy" id="dHoy" hidden aria-label="Dietas de hoy"></section>
 
     <div class="home2">
       <section class="panel" aria-labelledby="pendT">
@@ -1384,6 +1405,12 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
         <label>Tipo de gasto<select data-k="categoria" class="gcat"></select><small class="sub gcp" hidden></small></label>
         <label>Fecha de la factura<input data-k="fecha" type="date" /></label>
         <label>Importe total (con IVA)<span class="eur"><input data-k="total" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" /></span><small class="sub gdes">Lo que has pagado, con impuestos incluidos.</small></label>
+        <div class="full gdieta" hidden><input type="hidden" data-k="dieta" />
+          <div class="gdq"><span>¿Duermes fuera esa noche?</span><span class="dseg"><button type="button" data-n="noche">Sí</button><button type="button" data-n="dia">No</button></span></div>
+          <div class="gdq"><span>¿Dónde?</span><span class="dseg"><button type="button" data-p="es">España</button><button type="button" data-p="ext">Otro país</button></span></div>
+          <small class="sub gdo"></small>
+          <div class="dmet" aria-live="polite"><p class="dk"></p><p class="dq"></p><div class="dbar" aria-hidden="true"><i></i><i></i></div><p class="dl"></p><button type="button" class="dver">Ver todos los días del viaje</button></div>
+        </div>
         <label>IVA de la factura<select data-k="ivaPct"><option value="21">21 %</option><option value="10">10 %</option><option value="4">4 %</option><option value="0">Sin IVA</option></select></label>
         <label>¿Lleva retención de IRPF?<select data-k="irpfPct"><option value="0">No</option><option value="15">Sí, 15 %</option><option value="7">Sí, 7 %</option><option value="19">Sí, 19 % (alquiler)</option></select><small class="sub">Si te factura un profesional con IRPF, tú ingresas esa retención a Hacienda.</small></label>
         <label>Parte que es de trabajo<span class="pct"><input data-k="deduciblePct" type="number" min="0" max="100" step="5" /></span><small class="sub">100 si es solo para tu trabajo.</small></label>
@@ -1393,6 +1420,18 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
   </template>
 </dialog>
 
+<dialog data-m="centro" id="dlgDiet" aria-labelledby="dDietT">
+  <div class="dlg">
+    <button type="button" class="x" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button>
+    <h2 id="dDietT">Dietas del viaje</h2>
+    <p class="sub" id="dDietS" style="margin:-6px 0 6px"></p>
+    <p class="sub" style="margin:0 0 14px">Lo máximo que puedes deducir en comidas cada día. Sale de tus fechas y de si tienes alojamiento esa noche.</p>
+    <div class="ddias" id="dDias"></div>
+    <p class="dtot"><span>Total deducible en comidas</span><b id="dDietTot"></b></p>
+    <div class="acts2" style="justify-content:flex-start"><button type="button" class="btn2" id="dDietAdd">+ Añadir comida</button></div>
+    <p class="sub" style="margin:14px 0 0;font-size:13px">España: 26,67 € sin noche fuera, 53,34 € con noche. Extranjero: 48,08 € y 91,35 €. Solo si pagas con tarjeta o Bizum en un bar o restaurante. No es asesoría fiscal.</p>
+  </div>
+</dialog>
 <dialog data-m="centro" id="dlgInv" aria-labelledby="dInvT">
   <div class="dlg">
     <button type="button" class="x" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button>
@@ -2378,6 +2417,8 @@ function inicio() {
     (H.querySelector('.ha button') as HTMLElement).onclick = () => abrir();
   }
 
+  pintaDHoy();
+
   /* --- Para tenerlo todo listo --- */
   type T = { ic: string; txt: string; sub: string; urg: number; cls: string; acc: string; fn: () => void };
   const tareas: T[] = [];
@@ -2817,6 +2858,7 @@ function nuevaLinea(d: any = {}) {
   if (d.base !== undefined && d.base !== '') d = { ...d, total: def.total = Math.round(calcG(d).total * 100) / 100 };
   fs.querySelectorAll<HTMLInputElement>('[data-k]').forEach(el => { const k = el.dataset.k!; if (k !== 'factura' && def[k] !== undefined) el.value = String(def[k]); });
   cat.addEventListener('change', () => { const c = CATS.find(c => c[0] === cat.value); pistaCat(fs, cat.value); if (c) (fs.querySelector('[data-k=ivaPct]') as HTMLSelectElement).value = String(c[2]); desglose(fs); });
+  initDieta(fs);
   fs.querySelectorAll('[data-k=total],[data-k=ivaPct],[data-k=irpfPct]').forEach(el => el.addEventListener('input', () => desglose(fs)));
   desglose(fs); pistaCat(fs, cat.value);
   const inp = fs.querySelector('[data-k=factura]') as HTMLInputElement, dz = fs.querySelector('.gdrop') as HTMLElement, dt = fs.querySelector('.gdt') as HTMLElement;
@@ -2837,6 +2879,7 @@ function nuevaLinea(d: any = {}) {
 function baseDeTotal(total: number, ivaPct: number, irpfPct: number) { return Math.round(total / (1 + ivaPct / 100 - irpfPct / 100) * 10000) / 10000; }
 function desglose(fs: HTMLElement) {
   const v = (k: string) => +(fs.querySelector(`[data-k=${k}]`) as HTMLInputElement).value || 0;
+  repintaDietas();
   const t = v('total'), iva = v('ivaPct'), irpf = v('irpfPct'), el = fs.querySelector('.gdes') as HTMLElement;
   if (!(t > 0)) { el.textContent = 'Lo que has pagado, con impuestos incluidos.'; return; }
   const b = baseDeTotal(t, iva, irpf);
@@ -2919,7 +2962,7 @@ function eligeCon(id: string) {
   const c = todosC().find((x: any) => x.id === id);
   $('#gConTxt').innerHTML = ''; const b = document.createElement('span'); b.textContent = c ? c.titulo : 'Gasto general, no es de un concierto';
   $('#gConTxt').append(b); if (c) { const m = document.createElement('small'); m.textContent = metaCon(c); $('#gConTxt').append(m); }
-  $('#gConSel').hidden = false; $('#gConPick').hidden = true; pintaConGasto();
+  $('#gConSel').hidden = false; $('#gConPick').hidden = true; pintaConGasto(); repintaDietas();
   // Si aún no has tocado el gasto, al elegir concierto propone «Transporte» (lo más habitual en un concierto).
   const ls = [...$('#gLineas').querySelectorAll('fieldset')] as HTMLElement[];
   if (id && ls.length === 1 && !(ls[0].querySelector('[data-k=concepto]') as HTMLInputElement).value && !(ls[0].querySelector('[data-k=total]') as HTMLInputElement).value) { const cs = ls[0].querySelector('.gcat') as HTMLSelectElement; if (cs.value !== 'viajes') { cs.value = 'viajes'; cs.dispatchEvent(new Event('change')); } }
@@ -2944,11 +2987,119 @@ $('#gConCambia').onclick = () => cambiaCon();
 function pistaCat(fs: HTMLElement, v: string) {
   const el = fs.querySelector('.gcp') as HTMLElement; if (!el) return;
   const t: Record<string, string> = {
-    comidas: 'Solo en días de trabajo fuera de tu municipio, pagando con tarjeta. Límite por día en España: 26,67 € (53,34 € si duermes fuera).',
+    comidas: 'Solo en días de trabajo fuera de tu municipio, pagando con tarjeta o Bizum en un bar o restaurante.',
     equipo: 'Si cuesta más de 300 €, se deduce poco a poco en varios años. Tu gestoría lo hace.',
     coche: 'Solo se deduce si el coche es solo para trabajar. Si no, consulta a tu gestoría.',
   };
   el.textContent = t[v] || ''; el.hidden = !t[v];
+}
+/* ---------- dietas por día (art. 30.2.5ª LIRPF + art. 9 RIRPF) ---------- */
+/** Límite diario de comidas: España 26,67/53,34 €, extranjero 48,08/91,35 € (sin/con noche fuera). */
+function dietaLim(noche: boolean, ext: boolean) { return ext ? (noche ? 91.35 : 48.08) : (noche ? 53.34 : 26.67); }
+function esExt(c: any) { const t = String(c?.ciudad || '').split(',').map((x: string) => x.trim()).filter(Boolean); return t.length > 1 && !/^espa[ñn]a$/i.test(t[t.length - 1]); }
+function fLoc(d: Date) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+function esComida(x: any, c: any, f: string) { return x.contratoId === c.id && x.categoria === 'comidas' && String(x.fecha).slice(0, 10) === f; }
+/** Días del viaje: desde la ida/entrada/concierto hasta la vuelta/salida/último día, más los días con comidas apuntadas. */
+function diasViaje(c: any): string[] {
+  const v = viajeDe(c.id), ok = (f: any) => /^\d{4}-\d\d-\d\d$/.test(String(f || '').slice(0, 10));
+  const fs = [dCon(c), dFin(c), v.ida, v.vuelta, v.entrada, v.salida].filter(ok).map((f: any) => String(f).slice(0, 10)).sort();
+  const set = new Set<string>();
+  if (fs.length) { const d = new Date(fs[0] + 'T12:00:00'); for (let i = 0; i < 60 && fLoc(d) <= fs[fs.length - 1]; i++, d.setDate(d.getDate() + 1)) set.add(fLoc(d)); }
+  (state.gastos || []).forEach((x: any) => { if (x.contratoId === c.id && x.categoria === 'comidas' && ok(x.fecha)) set.add(String(x.fecha).slice(0, 10)); });
+  return [...set].sort();
+}
+/** ¿Duermes fuera ese día? Por las fechas del alojamiento; si no hay, por los días del contrato con «Necesito alojamiento». */
+function nocheAuto(c: any, f: string) {
+  const v = viajeDe(c.id), e = String(v.entrada || '').slice(0, 10), s2 = String(v.salida || '').slice(0, 10);
+  if (e && s2) return f >= e && f < s2;
+  return c.alojamiento === 'si' && f >= dCon(c) && f <= dFin(c);
+}
+/** Cómo queda un día: lo que se elige a mano en un gasto manda sobre lo automático. `sin` = gasto que se está editando. */
+function dietaDia(c: any, f: string, sin = '') {
+  const gs = (state.gastos || []).filter((x: any) => esComida(x, c, f) && x.id !== sin);
+  const man = String(gs.filter((x: any) => x.dieta).pop()?.dieta || '');
+  const noche = man ? man.startsWith('noche') : nocheAuto(c, f), ext = man ? man.endsWith('ext') : esExt(c);
+  const gastado = Math.round(gs.reduce((t: number, x: any) => t + calcG(x).total, 0) * 100) / 100;
+  return { f, noche, ext, lim: dietaLim(noche, ext), gastado, man: !!man };
+}
+const dTipo = (noche: boolean, ext: boolean) => `${ext ? 'fuera de España' : 'España'}, ${noche ? 'duermes fuera' : 'sin noche fuera'}`;
+function initDieta(fs: HTMLElement) {
+  const hid = fs.querySelector('[data-k=dieta]') as HTMLInputElement;
+  const pon = (n?: string, p?: string) => { const d = leeDieta(fs); hid.value = `${n || (d.noche ? 'noche' : 'dia')}-${p || (d.ext ? 'ext' : 'es')}`; repintaDietas(); };
+  fs.querySelectorAll<HTMLButtonElement>('[data-n]').forEach(b => b.onclick = () => pon(b.dataset.n));
+  fs.querySelectorAll<HTMLButtonElement>('[data-p]').forEach(b => b.onclick = () => pon(undefined, b.dataset.p));
+  (fs.querySelector('[data-k=fecha]') as HTMLInputElement).addEventListener('input', repintaDietas);
+  (fs.querySelector('[data-k=fecha]') as HTMLInputElement).addEventListener('change', repintaDietas);
+  (fs.querySelector('.dver') as HTMLElement).onclick = () => { const c = todosC().find((x: any) => x.id === ($('#gCon') as HTMLInputElement).value); if (c) abrirDietas(c); };
+}
+function leeDieta(fs: HTMLElement) {
+  const c = todosC().find((x: any) => x.id === ($('#gCon') as HTMLInputElement).value);
+  const f = (fs.querySelector('[data-k=fecha]') as HTMLInputElement).value, hid = (fs.querySelector('[data-k=dieta]') as HTMLInputElement).value;
+  const d = c && f.length === 10 ? dietaDia(c, f, gastoId || '') : { noche: false, ext: false, gastado: 0, man: false };
+  return { c, f, noche: hid ? hid.startsWith('noche') : d.noche, ext: hid ? hid.endsWith('ext') : d.ext, gastado: d.gastado, man: !!hid || d.man };
+}
+function repintaDietas() { document.querySelectorAll<HTMLElement>('#gLineas .glin').forEach(pintaDieta); }
+function pintaDieta(fs: HTMLElement) {
+  const box = fs.querySelector('.gdieta') as HTMLElement; if (!box) return;
+  const cat = (fs.querySelector('.gcat') as HTMLSelectElement).value, d = leeDieta(fs);
+  box.hidden = !(d.c && cat === 'comidas' && d.f.length === 10); if (box.hidden) return;
+  fs.querySelectorAll<HTMLButtonElement>('[data-n]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.n === 'noche') === d.noche)));
+  fs.querySelectorAll<HTMLButtonElement>('[data-p]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.p === 'ext') === d.ext)));
+  (fs.querySelector('.gdo') as HTMLElement).textContent = d.man ? 'Elegido a mano para este día.' : 'Lo hemos marcado por tu alojamiento y la ciudad del contrato. Cámbialo si no es así.';
+  let otras = 0;
+  document.querySelectorAll<HTMLElement>('#gLineas .glin').forEach(l => { if (l !== fs && (l.querySelector('.gcat') as HTMLSelectElement).value === 'comidas' && (l.querySelector('[data-k=fecha]') as HTMLInputElement).value === d.f && [...document.querySelectorAll('#gLineas .glin')].indexOf(l) < [...document.querySelectorAll('#gLineas .glin')].indexOf(fs)) otras += +(l.querySelector('[data-k=total]') as HTMLInputElement).value || 0; });
+  const lim = dietaLim(d.noche, d.ext), antes = d.gastado + otras, este = +(fs.querySelector('[data-k=total]') as HTMLInputElement).value || 0, queda = Math.round((lim - antes - este) * 100) / 100;
+  (fs.querySelector('.dk') as HTMLElement).textContent = `Dietas del ${fCorta(d.f)} · ${dTipo(d.noche, d.ext)}`;
+  const q = fs.querySelector('.dq') as HTMLElement, m = document.createElement('mark');
+  if (queda >= 0) { m.textContent = eur(queda); q.replaceChildren(este > 0 ? 'Con este te quedan ' : 'Te quedan ', m); }
+  else { m.textContent = eur(-queda); q.replaceChildren('Te pasas ', m); }
+  const bar = fs.querySelector('.dbar') as HTMLElement, [i1, i2] = [...bar.querySelectorAll('i')] as HTMLElement[], tope = Math.max(lim, antes + este) || 1;
+  i1.style.width = `${Math.min(100, antes / tope * 100)}%`; i2.style.width = `${Math.min(100, este / tope * 100)}%`; bar.classList.toggle('mas', queda < 0);
+  (fs.querySelector('.dl') as HTMLElement).textContent = `Ya gastado ese día ${eur(antes)} · Límite ${eur(lim)}` + (queda < 0 ? '. Puedes guardarlo, pero lo que pasa del límite no se deduce.' : '');
+}
+function abrirDietas(c: any) {
+  $('#dDietS').textContent = [c.titulo, ciudad(c)].filter(Boolean).join(' · ');
+  const L = $('#dDias'); L.replaceChildren(); let tot = 0;
+  diasViaje(c).forEach(f => {
+    const d = dietaDia(c, f), queda = Math.round((d.lim - d.gastado) * 100) / 100; tot += Math.min(d.gastado, d.lim);
+    const el = document.createElement('div'); el.className = 'ddia' + (f === hoyStr ? ' hoy' : '');
+    const dia = new Date(f + 'T12:00:00').toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
+    el.innerHTML = '<div class="dt1"><b></b><small></small></div><div class="dbar" aria-hidden="true"><i></i></div><div class="dt2"><span></span><b></b></div>';
+    el.querySelector('.dt1 b')!.textContent = dia + (f === hoyStr ? ' · hoy' : '');
+    el.querySelector('.dt1 small')!.textContent = dTipo(d.noche, d.ext);
+    (el.querySelector('.dbar i') as HTMLElement).style.width = `${Math.min(100, d.gastado / d.lim * 100)}%`;
+    el.querySelector('.dt2 span')!.textContent = `${eur(d.gastado)} de ${eur(d.lim)}`;
+    const b = el.querySelector('.dt2 b') as HTMLElement;
+    if (queda >= 0) { const m = document.createElement('mark'); m.textContent = eur(queda); b.replaceChildren('Quedan ', m); } else b.textContent = `Te pasas ${eur(-queda)}`;
+    L.append(el);
+  });
+  if (!L.children.length) { const p = document.createElement('p'); p.className = 'sub'; p.textContent = 'Pon las fechas del concierto o del viaje y aquí verás cada día.'; L.append(p); }
+  $('#dDietTot').textContent = eur(Math.round(tot * 100) / 100);
+  ($('#dDietAdd') as HTMLElement).onclick = () => { $('#dlgDiet').close(); if (!($('#dlgG') as HTMLDialogElement).open) abrirComida(c); };
+  ($('#dlgDiet') as HTMLDialogElement).showModal();
+}
+/** Abre «Nuevo gasto» ya con el concierto, «Comidas» y el día de hoy (o el primero del viaje). */
+function abrirComida(c: any) {
+  abrirGasto(null, c.id);
+  const fs = $('#gLineas').querySelector('.glin') as HTMLElement, ds = diasViaje(c);
+  const cs = fs.querySelector('.gcat') as HTMLSelectElement; cs.value = 'comidas'; cs.dispatchEvent(new Event('change'));
+  (fs.querySelector('[data-k=fecha]') as HTMLInputElement).value = ds.includes(hoyStr) || !ds.length ? hoyStr : ds[0];
+  repintaDietas();
+}
+/** Tarjeta de Inicio: solo los días de viaje de un contrato (con alojamiento o desplazamiento). */
+function pintaDHoy() {
+  const S = $('#dHoy'); S.replaceChildren();
+  const c = state.contratos.find((x: any) => (x.alojamiento === 'si' || x.desplazamiento === 'si') && diasViaje(x).includes(hoyStr));
+  S.hidden = !c; if (!c) return;
+  const d = dietaDia(c, hoyStr), queda = Math.round((d.lim - d.gastado) * 100) / 100;
+  S.innerHTML = '<p class="dk"></p><p class="dq"></p><div class="dbar" aria-hidden="true"><i></i></div><p class="dk dk2"></p><div class="dac"><button type="button" class="dbtn">Apuntar una comida</button><button type="button" class="dver">Ver todos los días</button></div>';
+  S.querySelector('.dk')!.textContent = `Hoy${ciudad(c) ? ' en ' + ciudad(c) : ''} · ${c.titulo || 'Concierto'}`;
+  const q = S.querySelector('.dq')!, m = document.createElement('mark');
+  if (queda >= 0) { m.textContent = eur(queda); q.replaceChildren('Te quedan ', m, ' para comer'); } else { m.textContent = eur(-queda); q.replaceChildren('Hoy te pasas ', m, ' en comidas'); }
+  (S.querySelector('.dbar i') as HTMLElement).style.width = `${Math.min(100, d.gastado / d.lim * 100)}%`;
+  S.querySelector('.dk2')!.textContent = `Llevas ${eur(d.gastado)} de ${eur(d.lim)} (${dTipo(d.noche, d.ext)})`;
+  (S.querySelector('.dbtn') as HTMLElement).onclick = () => abrirComida(c);
+  (S.querySelector('.dver') as HTMLElement).onclick = () => abrirDietas(c);
 }
 function abrirGasto(x: any = null, contratoId = '') {
   FG.reset(); gastoId = x ? x.id : null; $('#gLineas').replaceChildren();
