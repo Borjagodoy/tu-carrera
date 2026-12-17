@@ -2,12 +2,16 @@
 // Cada zona de subida (label.drop) lleva detrás una fila .cam con «Hacer foto».
 // Las fotos se reducen y se juntan en un PDF (una página por foto), que se pone en el
 // input de la zona y dispara 'change', así el resto de la app lo trata como un PDF subido.
+// En las zonas con data-escanear (tickets de gasto) cada foto pasa antes por el escáner: recorte y escaneado.
 
 const MAX = 2000, CALIDAD = 0.82;
 const IC = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>';
 const fotos = new WeakMap<HTMLElement, Blob[]>();
 let propio = false;
 
+function aJpg(c: HTMLCanvasElement): Promise<Blob> {
+  return new Promise((ok, mal) => c.toBlob(b => b ? ok(b) : mal(new Error('foto')), 'image/jpeg', CALIDAD));
+}
 async function reduce(f: File): Promise<Blob> {
   let img: ImageBitmap | HTMLImageElement;
   try { img = await createImageBitmap(f, { imageOrientation: 'from-image' } as any); }
@@ -55,9 +59,15 @@ async function anade(cam: HTMLElement, f: File) {
   // Si el formulario se vació o se eligió otro archivo, se empieza de cero.
   let lista = fotos.get(drop) || [];
   if (!inp.files?.length) lista = [];
-  est.textContent = 'Preparando la foto…';
+  let hoja: Blob;
+  if (drop.hasAttribute('data-escanear')) {
+    const { escanear } = await import('./escaner');
+    const c = await escanear(f); if (!c) { pinta(cam); return; } // cancelado: todo queda como estaba
+    est.textContent = 'Preparando la foto…'; hoja = await aJpg(c);
+  } else { est.textContent = 'Preparando la foto…'; hoja = await reduce(f).catch(() => null as any); }
   try {
-    lista = [...lista, await reduce(f)]; fotos.set(drop, lista);
+    if (!hoja) throw new Error('foto');
+    lista = [...lista, hoja]; fotos.set(drop, lista);
     pon(inp, await fotosAPdf(lista, nombre(drop, lista.length)));
   } catch { est.textContent = 'No se ha podido usar la foto. Prueba otra vez.'; return; }
   pinta(cam);

@@ -12,7 +12,7 @@ export interface CamposFactura {
   extranjero: boolean; // ticket de fuera de España: su IVA no se deduce en el 303
   qr: '' | 'verifactu' | 'ticketbai'; // los datos principales salen del código QR (exactos)
 }
-export interface Lectura { metodo: 'pdf' | 'ocr' | 'qr'; texto: string; campos: CamposFactura; cuadra: boolean | null; ms: number }
+export interface Lectura { metodo: 'pdf' | 'ocr' | 'qr'; texto: string; campos: CamposFactura; cuadra: boolean | null; ms: number; otrosTotales: number[] }
 
 const BASE = '/ocr/';
 let pdfjs: any = null, ocr: any = null, avisa: ((p: number, t: string) => void) | null = null;
@@ -444,10 +444,78 @@ export async function leerContrato(f: File, progreso?: (p: number, t: string) =>
   const r = await leerTexto(f, progreso); return { ...r, campos: extraerContrato(r.texto) };
 }
 
-/** Lee una factura o ticket (PDF o foto). Si lleva QR de Verifactu o TicketBAI, sus datos mandan (son exactos). */
+/* ---------- Total y fecha por votos (lo más importante de un ticket) ---------- */
+const r2v = (n: number) => Math.round(n * 100) / 100;
+/** Cada pista vota un total: la línea «Total» (3), lo que pone el campo leído (2), base + IVA (1), lo pagado con tarjeta o en efectivo (1). */
+export function votaTotal(lecturas: [string, CamposFactura][]) {
+  const votos = new Map<number, number>(), suma = (v: number, p: number) => { if (v > 0 && v < 1e5) { v = r2v(v); votos.set(v, (votos.get(v) || 0) + p); } };
+  const nums = (l: string) => (l.replace(/\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}/g, ' ').match(/\d{1,3}(?:[.\s]\d{3})*[.,]\d{2}(?!\d)/g) || []).map(x => { x = x.replace(/\s/g, ''); return parseFloat(x.slice(0, -3).replace(/[.,]/g, '') + '.' + x.slice(-2)); });
+  const TOT = /\b(total|totale|summe|gesamt|importe|a\s*pagar|to\s*pay|amount|betrag|montant|zu\s*zahlen|endbetrag)\b/i;
+  const NO = /sub\s*-?total|zwischen|base|netto|\bnet\b|mwst|\biva\b|\btax\b|\bvat\b|steuer|descuento|rabatt|ahorr|puntos|art[ií]culos|uds/i;
+  const PAG = /tarjeta|visa|master\s*card|maestro|karte|kartenzahlung|kontaktlos|contactless|sin\s*contacto|efectivo|\bbar\b|\bcash\b|pagado|bezahlt|paid|\beur\b|€/i, NO_PAG = /cambio|r[üu]ckgeld|change|propina|\btip\b|devoluci/i;
+  for (const [texto, c] of lecturas) {
+    const ls = texto.split('\n').map(l => l.trim()).filter(Boolean);
+    ls.forEach((l, i) => {
+      if (TOT.test(l) && !NO.test(l)) { const a = nums(l), b = a.length ? a : nums(ls[i + 1] || ''); if (b.length) suma(b[b.length - 1], 3); }
+      else if (PAG.test(l) && !NO_PAG.test(l) && !NO.test(l)) nums(l).forEach(v => suma(v, 1));
+    });
+    if (c.total != null) suma(c.total, 2);
+    if (c.base != null && c.iva != null) suma(c.base + c.iva, 1);
+  }
+  return [...votos].map(([v, p]) => ({ v, p })).sort((a, b) => b.p - a.p || b.v - a.v);
+}
+/** Fecha por votos: solo fechas de los dos últimos años y no futuras. Entiende 16.12.2026, 16/12/26, 2026-12-16 y 20261216T170747. */
+export function votaFecha(lecturas: [string, CamposFactura][]) {
+  const hoy = new Date(), max = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + 1), min = new Date(hoy.getFullYear() - 2, hoy.getMonth(), hoy.getDate());
+  const votos = new Map<string, number>();
+  const pon = (d: number, m: number, y: number, p: number) => {
+    if (y < 100) y += 2000; const f = new Date(y, m - 1, d); if (f.getMonth() !== m - 1 || f < min || f > max) return;
+    const k = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`; votos.set(k, (votos.get(k) || 0) + p);
+  };
+  for (const [texto, c] of lecturas) {
+    for (const l of texto.split('\n')) {
+      const p = /fecha|datum|date|data/i.test(l) ? 3 : 1; let m: RegExpExecArray | null;
+      const r1 = /\b(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4}|\d{2})\b/g; while ((m = r1.exec(l))) pon(+m[1], +m[2], +m[3], p);
+      const r2 = /\b(20\d{2})[\-\/.]?(\d{2})[\-\/.]?(\d{2})(?:T\d{4,6}|\b)/g; while ((m = r2.exec(l))) pon(+m[3], +m[2], +m[1], p);
+      const r3 = /\b(\d{1,2})[.\/](\d{2})(?=[\s.\/\-]+\d{2,4}\b|\s|$)/g; // «16.12 7026»: el año mal leído, se supone el actual
+      while ((m = r3.exec(l))) { const mm = +m[2]; pon(+m[1], mm, hoy.getFullYear() - (mm > hoy.getMonth() + 1 ? 1 : 0), .5); }
+    }
+    if (c.fecha) { const [y, mm, d] = c.fecha.split('-'); pon(+d, +mm, +y, 2); }
+  }
+  return [...votos].sort((a, b) => b[1] - a[1])[0]?.[0] || '';
+}
+/** Segunda lectura de una foto en blanco y negro puro, ampliada: ayuda con tickets arrugados o desvaídos. */
+async function segundaLectura(img: HTMLCanvasElement) {
+  const { limpia } = await import('./escaner');
+  const k = Math.max(1, Math.min(2.5, 1600 / img.width, Math.sqrt(12e6 / (img.width * img.height))));
+  const g = document.createElement('canvas'); g.width = Math.round(img.width * k); g.height = Math.round(img.height * k);
+  const x = g.getContext('2d')!; x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, g.width, g.height);
+  const w = await getOcr(); return (await w.recognize(limpia(g, 'bn'))).data.text as string;
+}
+
+/** Lee una factura o ticket (PDF o foto). Si lleva QR de Verifactu o TicketBAI, sus datos mandan (son exactos).
+ *  En fotos, el total y la fecha se deciden por votos entre dos lecturas con filtros distintos. */
 export async function leerFactura(f: File, progreso?: (p: number, t: string) => void): Promise<Lectura> {
   const r = await leerTexto(f, progreso);
-  let campos = extraer(r.texto), metodo: Lectura['metodo'] = r.metodo;
-  try { const q = r.imagen && await buscaQR(await r.imagen()); if (q) { campos = conQR(campos, q); metodo = 'qr'; } } catch {}
-  return { metodo, texto: r.texto, ms: r.ms, campos, cuadra: cuadra(campos) };
+  let campos = extraer(r.texto), metodo: Lectura['metodo'] = r.metodo, otrosTotales: number[] = [];
+  let q: DatosQR | null = null;
+  try { q = r.imagen ? await buscaQR(await r.imagen()) : null; } catch {}
+  if (q) { campos = conQR(campos, q); metodo = 'qr'; }
+  else if (r.metodo === 'ocr' && r.imagen) {
+    try {
+      progreso?.(0, 'Comprobando el total…');
+      const t2 = await segundaLectura(await r.imagen()), c2 = extraer(t2), lecs: [string, CamposFactura][] = [[r.texto, campos], [t2, c2]];
+      const votos = votaTotal(lecs);
+      if (votos.length) {
+        const t = votos[0].v;
+        if (campos.total !== t && c2.total === t) campos = { ...c2, emisor: campos.emisor || c2.emisor, nif: campos.nif || c2.nif, numero: campos.numero || c2.numero };
+        campos.total = t;
+        // La base y el IVA solo se quedan si cuadran con el total: mejor vacío que un dato malo.
+        if (campos.base != null && Math.abs(campos.base + (campos.iva ?? 0) - (campos.irpf ?? 0) - t) > 0.06) { campos.base = null; campos.iva = null; }
+        otrosTotales = votos.slice(1, 4).map(x => x.v);
+      }
+      const fe = votaFecha(lecs); if (fe) campos.fecha = fe;
+    } catch {}
+  }
+  return { metodo, texto: r.texto, ms: r.ms, campos, cuadra: cuadra(campos), otrosTotales };
 }
