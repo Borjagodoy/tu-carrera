@@ -1431,7 +1431,7 @@ dialog.m2{overflow:clip}
           <div class="doc solo-fac" id="docF" data-doc="factura">
             <span class="docI" aria-hidden="true"><svg class="ic icD" viewBox="0 0 24 24"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/></svg><svg class="ic icOk" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
             <div class="docT"><b id="facTit">Facturas</b><span class="docS" id="facActual"></span></div>
-            <div class="docA"><button type="submit" class="btn2 docB" id="facCrear" title="Guarda el contrato y abre «Crear factura»">Crear factura</button><label class="docB btn3"><input id="facPick" type="file" multiple accept="application/pdf,image/jpeg,image/png" class="sr" />Subir factura</label></div>
+            <div class="docA"><button type="button" class="btn2 docB" id="facCrear" title="Guarda el contrato y abre «Crear factura»">Crear factura</button><label class="docB btn3"><input id="facPick" type="file" multiple accept="application/pdf,image/jpeg,image/png" class="sr" />Subir factura</label></div>
             <div class="docL">
               <div class="docR" id="fac1" hidden>
                 <span class="docRn" id="fac1N"></span>
@@ -4237,6 +4237,8 @@ function meteFacs(fs: File[]) {
   const vacio = $('#docF').querySelector<HTMLInputElement>(fac1Llena() && !String(F.elements.facNumPrev.value).trim() && !fac1Url ? 'input[name=facNumPrev]' : '.frow:last-child [data-f=num]');
   if (vacio && !vacio.value) vacio.focus();
 }
+// Es type=button: si fuera submit, pulsar Intro en cualquier campo abriría «Crear factura».
+$('#facCrear').onclick = () => { F.dataset.crearFac = '1'; F.requestSubmit($('#guardar') as HTMLButtonElement); };
 $('#fac1Q').onclick = () => { ponArchivos(fac1In, []); F.elements.facNumPrev.value = ''; numeraF(); };
 F.elements.facNumPrev.addEventListener('input', numeraF);
 $('#facAdd').onclick = () => { if (!fac1Llena()) { $('#fac1').hidden = false; F.elements.facNumPrev.focus(); return; } (nuevaFac({ fecha: F.elements.fecha.value }).querySelector('[data-f=num]') as HTMLInputElement).focus(); };
@@ -4295,9 +4297,9 @@ function abrir(c: any = null, base: any = null) {
 }
 F.addEventListener('submit', async (e: Event) => {
   e.preventDefault();
+  const crearFac = F.dataset.crearFac === '1'; delete F.dataset.crearFac; // guarda y abre «Crear factura»
   if (!F.reportValidity()) return;
   const otro = (e as SubmitEvent).submitter?.id === 'otro' && !editId;
-  const crearFac = (e as SubmitEvent).submitter?.id === 'facCrear'; // guarda y abre «Crear factura»
   const antesIds = new Set(todosC().map((x: any) => x.id));
   const primero = !editId && !state.contratos.length;
   const v: any = vals(); delete v.pdf; delete v.facFile; v.id = editId || undefined; v.estado = 'confirmado'; cTipo = 'conf';
