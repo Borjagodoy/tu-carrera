@@ -877,6 +877,38 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
  #lista .ccA{padding:0 0 10px 62px}
  .more summary.mas{width:44px;height:44px}
 }
+/* ===== Revisión de estilos (20 dic 2026): móvil 360/390 y escritorio ===== */
+/* Cabecera y contenido alineados al mismo ancho en escritorio */
+main{max-width:calc(1100px + 2 * max(5vw,16px))}
+/* Viajes: «Casas recomendadas» en su propia línea, no pegado a «Aún sin datos» */
+.vjb .sub{display:block}
+.vjb .alrec{display:flex;width:fit-content;max-width:100%;margin:8px 0 0;border-radius:14px}
+.btn3.alrec{border-radius:14px}
+/* «Ya pasados» se ve plegable */
+.pasados>summary{list-style:none;gap:8px}
+.pasados>summary::-webkit-details-marker{display:none}
+.pasados>summary::before{content:'›';flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--surf,#F3F4F1);font-size:16px;line-height:1;transition:transform .15s}
+.pasados[open]>summary::before{transform:rotate(90deg)}
+@media(prefers-reduced-motion:reduce){.pasados>summary::before{transition:none}}
+/* Etiquetas (Próximo, Falta la factura…) con su altura, no estiradas como botones */
+.row .pill{align-self:center;min-height:28px}
+/* Menú lateral: el contador baja de línea si no cabe */
+.dnav a{flex-wrap:wrap;row-gap:0}
+/* Primeros pasos: 2 × 2 en escritorio */
+@media(min-width:781px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Filtros de Ingresos y Gastos: una fila ordenada en escritorio */
+@media(min-width:701px){
+ .gbar:has(select){display:grid;grid-template-columns:auto minmax(180px,1fr) minmax(0,170px) minmax(0,200px);align-items:end}
+ .gbar:has(select) select{width:100%}
+ .gbar:has(select)>button:not(.gfil){grid-column:1/-1;justify-self:end;margin:0}
+}
+/* Ventanas: el error de un campo no desplaza la cabecera fuera de la pantalla */
+dialog.m2{overflow:clip}
+/* «Nueva cita»: tres botones en el pie sin cortarse en móvil */
+@media(max-width:700px){
+ #dlgX .foot{flex-wrap:wrap;row-gap:8px}
+ #dlgX .foot #xGasto{order:-1;flex:1 1 100%}
+}
 </style>
 </head>
 <body data-client={CLIENT}>
@@ -1315,7 +1347,7 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
         </div>
         </section>
         <section class="paso" data-opcional="si">
-        <h4 class="step"><span>3</span>Alojamiento y desplazamiento</h4>
+        <h4 class="step"><span>3</span>Viaje</h4>
         <div class="toggles">
           <label class="tg"><input type="checkbox" name="alojamiento" /><span class="sw"></span><span><b>Necesito alojamiento</b><small>Aparecerá en «Viajes › Alojamiento»</small></span></label>
           <label class="tg"><input type="checkbox" name="desplazamiento" /><span class="sw"></span><span><b>Necesito desplazamiento</b><small>Tren, avión o coche. Aparecerá en «Viajes › Desplazamiento»</small></span></label>
