@@ -1599,6 +1599,9 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
     <button type="button" class="x" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button>
     <h2>Crear factura</h2>
     <p class="sub" id="fSub" style="margin:-8px 0 14px"></p>
+    <div class="fields" style="margin-bottom:14px">
+      <label class="full">Concepto<textarea name="concepto" rows="3" required></textarea><small class="sub">Lo que aparece en la factura. Viene del contrato; escríbelo como quieras.</small></label>
+    </div>
     <div class="form2">
       <fieldset><legend>Para quién</legend><div class="fields">
         <label class="full">Nombre o empresa<input name="cliente" list="dlCli" autocomplete="off" required /></label>
@@ -1663,7 +1666,7 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
 <script>
 const $ = (s: string) => document.querySelector(s) as any;
 import * as G from '../../lib/google';
-import { crearFactura, siguienteNumero, COLORES_FACTURA, colorClaro } from '../../lib/factura';
+import { crearFactura, conceptoFactura, siguienteNumero, COLORES_FACTURA, colorClaro } from '../../lib/factura';
 import JSZip from 'jszip';
 import { iniciaModales, irACampo } from '../../lib/modal';
 import { iniciaFotos } from '../../lib/foto';
@@ -3642,6 +3645,7 @@ function abrirFactura(c: any) {
   $('#fTusS').innerHTML = tus ? `<span><b>Tus datos</b> · ${String(a.fNombre).replace(/</g, '&lt;')} · ${String(a.fNif).replace(/</g, '&lt;')}</span><u>Cambiar</u>` : '<b>Tus datos</b>';
   ['cliente', 'clienteNif', 'clienteDir', 'clienteEmail'].forEach(k => (FF.elements[k].value = c[k] || ''));
   FF.dataset.cli = normC(c.cliente); rellenaFacCli(false);
+  FF.elements.concepto.value = String(c.facConcepto || '').trim() || conceptoFactura(c);
   FF.elements.num.value = c.facNum || siguienteNumero(state.contratos, String(c.fecha).slice(0, 4));
   // IVA e IRPF vienen del contrato, pero se pueden cambiar aquí.
   (['ivaPct', 'retencionPct'] as const).forEach(n => { const sel = FF.elements[n] as HTMLSelectElement, v = String(+c[n] || 0); sel.querySelectorAll('option[data-x]').forEach(o => o.remove()); if (![...sel.options].some(o => o.value === v)) { const o = new Option(`${v} %`, v); o.dataset.x = '1'; sel.add(o); } sel.value = v; });
@@ -3659,7 +3663,7 @@ FF.addEventListener('submit', async (e: Event) => {
   e.preventDefault(); if (!FF.reportValidity()) return;
   const d: any = Object.fromEntries(new FormData(FF) as any);
   const emisor = { fNombre: d.fNombre, fNif: d.fNif, fDir: d.fDir, fEmail: d.fEmail, fIban: d.fIban, fLogo: state.ajustes.fLogo || '', fColor: state.ajustes.fColor || '' };
-  const c = { ...facC, cliente: d.cliente, clienteNif: d.clienteNif, clienteDir: d.clienteDir, clienteEmail: d.clienteEmail, ivaPct: d.ivaPct, retencionPct: d.retencionPct };
+  const c = { ...facC, cliente: d.cliente, clienteNif: d.clienteNif, clienteDir: d.clienteDir, clienteEmail: d.clienteEmail, ivaPct: d.ivaPct, retencionPct: d.retencionPct, facConcepto: String(d.concepto || '').trim() === conceptoFactura(facC) ? '' : String(d.concepto || '').trim() };
   const btn = $('#fGo'); btn.disabled = true; btn.textContent = 'Creando…';
   try {
     if (d.guardaCli) { const k0 = buscaCliente(d.cliente); await guardaCliente({ ...(k0 && !k0.auto ? k0 : { tel: k0?.tel || '', contacto: '', notas: '' }), id: k0 && !k0.auto ? k0.id : '', nombre: String(d.cliente).trim(), nif: d.clienteNif, dir: d.clienteDir, email: d.clienteEmail }); }
@@ -3693,7 +3697,7 @@ $('#pqGo').onclick = async () => {
   const btn = $('#pqGo'); btn.disabled = true; btn.textContent = 'Preparando…';
   try {
     const zip = new JSZip(), T = `${y}-T${qi + 1}`;
-    zip.file('facturas-emitidas.csv', csv([['Nº factura', 'Fecha', 'Cliente', 'NIF cliente', 'Concepto', 'Base', 'IVA %', 'IVA', 'Retención %', 'Retención', 'Total', 'Cobrado'], ...fac.map(({ c, p, k }: any) => [p.num || '', p.fecha, c.cliente, c.clienteNif || '', c.titulo, num2(k.base), c.ivaPct, num2(k.iva), c.retencionPct, num2(k.ret), num2(k.ingreso), c.cobrado === 'si' ? 'Sí' : 'No'])]));
+    zip.file('facturas-emitidas.csv', csv([['Nº factura', 'Fecha', 'Cliente', 'NIF cliente', 'Concepto', 'Base', 'IVA %', 'IVA', 'Retención %', 'Retención', 'Total', 'Cobrado'], ...fac.map(({ c, p, k }: any) => [p.num || '', p.fecha, c.cliente, c.clienteNif || '', c.facConcepto || c.titulo, num2(k.base), c.ivaPct, num2(k.iva), c.retencionPct, num2(k.ret), num2(k.ingreso), c.cobrado === 'si' ? 'Sí' : 'No'])]));
     zip.file('agencia.csv', csv([['Fecha', 'Contrato', 'Comisión', 'IVA comisión'], ...con.filter((c: any) => +c.agenciaPct).map((c: any) => { const k = calc(c, a); return [c.fecha, c.titulo, num2(k.comision), num2(k.ivaAg)]; })]));
     const limpia = (t: any) => String(t || '').replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, ' ').trim();
     const usados = new Set<string>(), nomArch = (x: any) => { const b = limpia(`${x.fecha} ${x.concepto || 'Gasto'}`) || 'gasto'; let n = b, i = 2; while (usados.has(n)) n = `${b} (${i++})`; usados.add(n); return n; };
