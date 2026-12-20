@@ -630,6 +630,7 @@ body[data-view=normas] .fab{display:none}
   @media (hover: none), (pointer: coarse) { .soloPc { display: none; } }
   .docs { display: grid; gap: 10px; }
   .doc { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; background: var(--surf); border-radius: 16px; padding: 14px; border: 2px solid transparent; }
+  @media (hover: hover) and (pointer: fine) { .doc:not(.ok) { border: 2px dashed #D9DBD5; } }
   .doc.on { border: 2px dashed var(--ink); }
   #pasoDocs.on .docs { outline: 2px dashed var(--ink); outline-offset: 6px; border-radius: 18px; }
   .docI { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: #fff; }
@@ -1420,7 +1421,7 @@ dialog.m2{overflow:clip}
         </section>
         <section class="paso" data-opcional="si" id="pasoDocs">
         <h4 class="step"><span>4</span>Documentos</h4>
-        <p class="sub docsH">Se guardan solo en tu Drive, ordenados por año.<span class="soloPc"> Puedes arrastrar los archivos encima de cada fila.</span></p>
+        <p class="sub docsH">Se guardan solo en tu Drive, ordenados por año.<span class="soloPc"> Arrastra cada archivo encima de su fila: contrato, facturas o nóminas.</span></p>
         <div class="docs">
           <div class="doc" id="docC" data-doc="contrato">
             <span class="docI" aria-hidden="true"><svg class="ic icD" viewBox="0 0 24 24"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/></svg><svg class="ic icOk" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
@@ -4119,13 +4120,15 @@ F.elements.fechaConcierto.addEventListener('change', () => { const v = F.element
 const tocadosC = new Set<string>(); let ocrC = 0;
 F.addEventListener('input', (e: Event) => { const t = e.target as HTMLInputElement; if (e.isTrusted && t.name) { tocadosC.add(t.name); t.classList.remove('auto'); } });
 const URL_OK = /^(https:|blob:)/;
+/** Texto de estado de una fila; en el ordenador añade cómo arrastrar el archivo. */
+function estadoDoc(el: HTMLElement, txt: string, arrastra = '') { el.textContent = txt; if (arrastra) { const s = document.createElement('span'); s.className = 'soloPc'; s.textContent = ' ' + arrastra; el.append(s); } }
 /** Pone archivos en un input (los que se arrastran o se eligen en otro sitio). */
 function ponArchivos(inp: HTMLInputElement, fs: File[]) { const t = new DataTransfer(); fs.forEach(f => t.items.add(f)); inp.files = t.files; }
 let pdfGuardado = '';
 function muestraPdf() {
   const f = F.elements.pdf.files[0], ok = !!(f || pdfGuardado);
   $('#docC').classList.toggle('ok', ok);
-  $('#pdfActual').textContent = f ? `${f.name} · se sube al guardar` : pdfGuardado ? 'Guardado en tu Drive.' : 'Aún no lo has subido.';
+  estadoDoc($('#pdfActual'), f ? `${f.name} · se sube al guardar.` : pdfGuardado ? 'Guardado en tu Drive.' : 'Aún no lo has subido.', ok ? 'Arrastra otro aquí para cambiarlo.' : 'Arrastra aquí el PDF o una foto.');
   const v = $('#pdfVer') as HTMLAnchorElement; v.hidden = !pdfGuardado || !!f; if (pdfGuardado) v.href = pdfGuardado;
   $('#dropTxt').textContent = ok ? 'Cambiar' : 'Subir contrato'; $('#pdfQuita').hidden = !f;
 }
@@ -4154,7 +4157,7 @@ function numeraN() {
   const n = rs.length;
   $('#nomTit').textContent = n ? `Nóminas (${n})` : 'Nóminas';
   $('#docN').classList.toggle('ok', n > 0);
-  $('#nomActual').textContent = n ? 'Pon de cada una si es nómina o finiquito y su fecha. Los importes, si quieres.' : 'Una por cada pago y, al acabar, el finiquito. Puedes subir varias a la vez.';
+  estadoDoc($('#nomActual'), n ? 'Pon de cada una si es nómina o finiquito y su fecha. Los importes, si quieres.' : 'Una por cada pago y, al acabar, el finiquito. Puedes subir varias a la vez.', n ? 'Arrastra aquí más para añadirlas.' : 'Arrástralas aquí.');
   ($('#docN .docA') as HTMLElement).hidden = n > 0; $('#nomMas').hidden = !n;
 }
 function nuevaNom(d: any = {}, file?: File) {
@@ -4203,9 +4206,9 @@ function numeraF() {
   $('#docF').classList.toggle('ok', n > 0);
   ($('#docF .docA') as HTMLElement).hidden = n > 0; $('#facMas').hidden = !n;
   const t = leeFacs().reduce((s: number, x: any) => s + (+x.base || 0), 0), imp = +(F.elements.importe as HTMLInputElement).value || 0;
-  $('#facActual').textContent = !n ? 'Aún no la has hecho. Puede haber varias: un adelanto, una por función…'
+  estadoDoc($('#facActual'), !n ? 'Aún no la has hecho. Puede haber varias: un adelanto, una por función…'
     : rs.length ? (t > imp + 0.005 ? `Las facturas suman ${eur(t)}, más que el caché (${eur(imp)}). Revisa los importes.` : uno ? `La primera es por lo que queda del caché: ${eur(imp - t)} sin IVA.` : `Quedan ${eur(imp - t)} del caché sin facturar.`)
-    : 'Pon el número de la factura.';
+    : 'Pon el número de la factura.', n ? 'Arrastra aquí más para añadirlas.' : 'Si ya la tienes, arrástrala aquí.');
 }
 function nuevaFac(d: any = {}, file?: File) {
   const fs = ($('#tFac') as HTMLTemplateElement).content.firstElementChild!.cloneNode(true) as HTMLElement;
