@@ -129,6 +129,11 @@ tr.past td{color:var(--soft)}
 body:not([data-view=ingresos]):not([data-view=gastos]):not([data-view=hacienda]) #dwrap{display:none}
 body:not([data-view=contratos]):not([data-view=clientes]) #cwrap{display:none}
 body:not([data-view=alojamiento]):not([data-view=desplazamiento]) #vwrap{display:none}
+/* Año: solo en Finanzas y Carrera */
+.selAnio{width:auto;min-height:44px;border-radius:999px;background-color:#fff;font-weight:600;padding-left:16px}
+.dAnio{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 0 10px 16px;margin:0 0 6px;border-bottom:1px solid var(--line);font-weight:600;color:var(--soft);order:-1}
+.crActs{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+@media(max-width:780px){#dsub{flex-wrap:wrap;row-gap:10px}.dAnio{order:-1;flex:0 0 100%;justify-content:flex-start;padding:0;margin:0;border:0}.dAnio .selAnio{min-height:40px;font-size:15px;padding-left:14px}}
 @media(max-width:780px){.dnav a{flex:none;border:1px solid var(--line);border-radius:999px;padding:8px 16px}.dnav a small{display:none}.dnav a[aria-current=page]{border-color:var(--mark)}}
 .calh{display:flex;align-items:center;gap:8px;margin-bottom:14px}
 .calh h3{font-size:24px;min-width:8em;text-align:center}
@@ -426,7 +431,6 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 .invLista li small{color:var(--soft);display:block;font-size:13px}.invLista .est{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--rose);white-space:nowrap}.invLista .est.ok{background:var(--mark)}
 .invLista .vacio{color:var(--soft);border:0}.invYo{margin:0;padding:10px 12px;border-radius:12px;background:var(--rose);font-size:14px}
 .invChip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;background:var(--mark);color:var(--ink);font-weight:600;text-decoration:none;font-size:14px;white-space:nowrap}.invChip[hidden]{display:none}.invChip .ic{width:18px;height:18px}
-body[data-view=inicio] #anio{display:none}
 .invChip b:not([hidden]){display:none}@media(max-width:600px){.invChip{padding:0 12px}.invChip span{display:none}.invChip b:not([hidden]){display:inline}}
 .invRef{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 18px;background:var(--mark2)!important;border-color:var(--mark)!important}.invRef[hidden]{display:none}.invRef b{display:block;font-size:17px}.invRef .sub{display:block}
 .invOk{text-align:left}.invMas{font-size:56px;font-weight:700;line-height:1;margin:0 0 8px;display:inline-block;background:linear-gradient(transparent 58%,var(--mark) 58%)}
@@ -929,6 +933,7 @@ dialog.m2{overflow:clip}
 </div>
 
 <div id="app">
+<select id="anio" hidden aria-hidden="true" tabindex="-1"></select>
 <aside class="betabar" id="betabar" aria-label="Versión beta"><div><p><b>Versión beta.</b> Seguimos trabajando para darte la mejor experiencia y tu opinión nos ayuda mucho. Cuéntanos qué mejorarías en <a href="mailto:hola@tucarrera.app?subject=Opini%C3%B3n%20sobre%20la%20beta">hola@tucarrera.app</a></p><button type="button" id="betaX" aria-label="Ocultar aviso">×</button></div></aside>
 <script is:inline>(function(){var b=document.getElementById('betabar');try{if(sessionStorage.getItem('tc-betax'))b.hidden=true}catch(e){}document.getElementById('betaX').onclick=function(){b.hidden=true;try{sessionStorage.setItem('tc-betax','1')}catch(e){}}})()</script>
 <div class="sinred" id="sinRed" role="status" hidden><span class="pt" aria-hidden="true"></span><span id="sinRedT"></span><button type="button" class="lnk" id="sinRedB" hidden></button></div>
@@ -936,7 +941,6 @@ dialog.m2{overflow:clip}
   <div class="top">
     <div><h1 id="saludo">Hola</h1><p id="hoyTxt"></p></div>
     <div class="acts">
-      <select id="anio" aria-label="Año"></select>
       <a href="#perfil" class="invChip" id="invChip" aria-label="Invita y gana meses gratis"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/></svg><span id="invChipT">Invita</span><b id="invChipN" hidden></b></a>
       <a href="#perfil" class="pbtn" id="pbtn" aria-label="Tu perfil"><img id="uFoto" alt="" referrerpolicy="no-referrer" /><svg class="ic" id="uIc" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span id="uNom">Perfil</span></a>
       <button class="btn2" id="nuevo">+ Añadir</button>
@@ -1023,7 +1027,7 @@ dialog.m2{overflow:clip}
     </div>
   </div>
   <div class="view" data-view="carrera" hidden>
-    <div class="listh"><div><h2>Tu progreso</h2><p class="sub" id="crSub" style="margin:4px 0 0"></p></div><button class="ghost lnk" id="metasBtn" type="button">Fijar objetivos</button></div>
+    <div class="listh"><div><h2>Tu progreso</h2><p class="sub" id="crSub" style="margin:4px 0 0"></p></div><div class="crActs"><select class="selAnio" aria-label="Año de Carrera"></select><button class="ghost lnk" id="metasBtn" type="button">Fijar objetivos</button></div></div>
     <div class="cards" id="crKpis"></div>
     <section class="panel" style="margin:18px 0">
       <h3 class="h3">Objetivos de <span id="crAnio"></span></h3>
@@ -1192,6 +1196,7 @@ dialog.m2{overflow:clip}
       <a href="#ingresos" data-d="ingresos">Ingresos<small class="num" id="dIng">—</small></a>
       <a href="#gastos" data-d="gastos">Gastos<small class="num" id="dGas">—</small></a>
       <a href="#hacienda" data-d="hacienda">Hacienda<small class="num" id="dHac">—</small></a>
+      <label class="dAnio"><span>Año</span><select class="selAnio" aria-label="Año de Finanzas"></select></label>
     </nav>
     <div class="dcont">
   <div class="view" data-view="ingresos" hidden>
@@ -1213,7 +1218,6 @@ dialog.m2{overflow:clip}
     </div>
   </details>
     <div class="gbar">
-      <label>Ejercicio<select id="iAnio"></select></label>
       <label class="gbus">Buscar<input id="iBus" type="search" placeholder="Concierto, cliente, nº de factura…" /></label>
       <label>Tipo<select id="iTipo"><option value="">Todos</option><option value="factura">Facturas</option><option value="nomina">Nóminas</option></select></label>
       <label>Mostrar<select id="iEst"><option value="">Todos</option><option value="pend">Sin cobrar</option><option value="falta">Les falta el documento</option><option value="prox">Próximos</option></select></label>
@@ -1231,7 +1235,6 @@ dialog.m2{overflow:clip}
       <div class="hc"><span class="lbl">Te ahorras en la renta (aprox.)</span><b class="num" id="gAhorro" style="color:var(--ok)">0 €</b><span class="sub">Al restar estos gastos de lo que ganas</span></div>
     </div>
     <div class="gbar">
-      <label>Ejercicio<select id="gAnio"></select></label>
       <label class="gbus">Buscar<input id="gBus" type="search" placeholder="Concepto, concierto, notas…" /></label>
       <label>Tipo<select id="gFil"><option value="">Todos</option></select></label>
       <label>Mostrar<select id="gEst"><option value="">Todos</option><option value="sinfac">Les falta la factura</option><option value="con">De un concierto</option><option value="gen">Generales</option></select></label>
@@ -2061,6 +2064,7 @@ function anios() {
   todosC().forEach((c: any) => { const y = +String(firme(c) ? c.fecha : dCon(c)).slice(0, 4); if (y) ys.add(y); });
   const sel = $('#anio'), cur = +sel.value || hoy.getFullYear();
   sel.innerHTML = [...ys].sort((a, b) => b - a).map(y => `<option${y === cur ? ' selected' : ''}>${y}</option>`).join('');
+  document.querySelectorAll<HTMLSelectElement>('.selAnio').forEach(s => { s.innerHTML = sel.innerHTML; s.value = sel.value; });
 }
 function render() {
   anios();
@@ -2886,7 +2890,6 @@ function ingresos(y: number) {
   $('#iPend').textContent = eur0(pend.reduce((t, x) => t + x.llega, 0));
   const nP = new Set(pend.map(x => x.c)).size;
   $('#iPendN').textContent = nP ? `${nP} concierto${nP === 1 ? '' : 's'} ya hecho${nP === 1 ? '' : 's'} sin pagar` : 'Todo cobrado';
-  const IA = $('#iAnio') as HTMLSelectElement; IA.innerHTML = ($('#anio') as HTMLSelectElement).innerHTML; IA.value = String(y);
   const q = (($('#iBus') as HTMLInputElement).value || '').trim().toLowerCase(), ft = ($('#iTipo') as HTMLSelectElement).value, fe = ($('#iEst') as HTMLSelectElement).value;
   const filtrando = !!(q || ft || fe);
   const vis = todos.filter(x => {
@@ -2948,7 +2951,6 @@ function itemIngreso(x: any) {
 }
 const repintaI = () => ingresos(+$('#anio').value);
 $('#iBus').addEventListener('input', repintaI); $('#iTipo').addEventListener('change', repintaI); $('#iEst').addEventListener('change', repintaI);
-$('#iAnio').addEventListener('change', () => { const a = $('#anio') as HTMLSelectElement; a.value = ($('#iAnio') as HTMLSelectElement).value; a.dispatchEvent(new Event('change')); });
 $('#iPlegar').onclick = () => {
   const ds = [...$('#iLista').querySelectorAll('details')] as HTMLDetailsElement[], abrir2 = ds.some(d => !d.open);
   ds.forEach(d => { d.open = abrir2; }); $('#iPlegar').textContent = abrir2 ? 'Plegar todo' : 'Desplegar todo';
@@ -2992,8 +2994,7 @@ function gastos(y: number) {
   let tot = 0, iva = 0; h.gas.forEach((x: any) => { const k = calcG(x); tot += k.total; iva += k.ivaDed; });
   $('#gTot').textContent = eur0(tot); $('#gN').textContent = `${h.gas.length} gasto${h.gas.length === 1 ? '' : 's'} en ${y}`;
   $('#gIva').textContent = eur0(iva); $('#gAhorro').textContent = eur0(NA.ahorro);
-  // Barra: ejercicio (el mismo año que arriba), búsqueda y filtros
-  const GA = $('#gAnio') as HTMLSelectElement; GA.innerHTML = ($('#anio') as HTMLSelectElement).innerHTML; GA.value = String(y);
+  // Barra: búsqueda y filtros
   const GF = $('#gFil') as HTMLSelectElement; if (GF.options.length <= 1) GF.insertAdjacentHTML('beforeend', catOpts());
   const q = (($('#gBus') as HTMLInputElement).value || '').trim().toLowerCase(), fc = GF.value, fe = ($('#gEst') as HTMLSelectElement).value;
   const filtrando = !!(q || fc || fe);
@@ -3058,7 +3059,6 @@ $('#cOrd').addEventListener('click', () => { const v = $('#cOrd').dataset.v === 
 try { const o = localStorage.getItem('tc-orden'); pintaOrd(o === 'asc' ? 'asc' : 'desc'); } catch {}
 const repintaG = () => gastos(+$('#anio').value);
 $('#gBus').addEventListener('input', repintaG); $('#gFil').addEventListener('change', repintaG); $('#gEst').addEventListener('change', repintaG);
-$('#gAnio').addEventListener('change', () => { const a = $('#anio') as HTMLSelectElement; a.value = ($('#gAnio') as HTMLSelectElement).value; a.dispatchEvent(new Event('change')); });
 $('#gPlegar').onclick = () => {
   const ds = [...$('#gLista').querySelectorAll('details')] as HTMLDetailsElement[], abrir2 = ds.some(d => !d.open);
   ds.forEach(d => { d.open = abrir2; }); $('#gPlegar').textContent = abrir2 ? 'Plegar todo' : 'Desplegar todo';
@@ -4393,6 +4393,7 @@ $('#xBorrar').onclick = async () => {
     $('#dlgX').close(); toast('Borrado');
   } catch (err: any) { toast('No se pudo borrar: ' + err.message); }
 };
+document.querySelectorAll<HTMLSelectElement>('.selAnio').forEach(s => s.addEventListener('change', () => { const a = $('#anio') as HTMLSelectElement; a.value = s.value; a.dispatchEvent(new Event('change')); }));
 $('#anio').onchange = () => { const y = +$('#anio').value; mesVer = y === hoy.getFullYear() ? new Date(y, hoy.getMonth(), 1) : new Date(y, 0, 1); render(); };
 $('#buscar').oninput = () => lista(hacienda(+$('#anio').value).del);
 
