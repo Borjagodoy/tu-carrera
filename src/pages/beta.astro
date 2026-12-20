@@ -7,9 +7,17 @@ const ESPECIALIDADES = ['Cantante', 'Instrumentista', 'Dirección', 'Actor o act
 const CONTRATOS = ['1 a 5', '6 a 15', '16 a 30', 'Más de 30'];
 const GESTORIA = ['Sí', 'No', 'Me ayuda alguien a veces'];
 const fechas = [
-  ['Hasta el 20 dic', 'Te apuntas', 'Un minuto: nombre, correo y tres preguntas.'],
-  ['21 dic', 'Elegimos a los 10', 'Te escribimos a todos, entres o no.'],
-  ['22 dic', 'Empieza la beta', 'Los fundadores entran y nos cuentan qué mejorar.'],
+  ['22 dic', 'Empieza la beta', 'Más de 10 fundadores ya la usan con sus contratos de verdad.'],
+  ['Hasta el 31 dic', 'Te apuntas', 'Un minuto: nombre, correo y tres preguntas.'],
+  ['Cada semana', 'Elegimos hasta 50', 'Te escribimos a todos, entres o no. Si entras, te mandamos el acceso.'],
+  ['20 ene', 'Abrimos para todos', 'El resto de la lista entra con su primer mes gratis.'],
+];
+// Lo nuevo de estas semanas (se enseña en «Lo último que hemos hecho»).
+const novedades = [
+  ['Funciona sin conexión', 'En el camerino o en el AVE sin cobertura: apuntas igual y se guarda en tu Drive al volver la red.'],
+  ['Lee el QR del tique', 'Haz una foto al tique y se rellenan importe, IVA y comercio. Aprende de tus gastos de siempre.'],
+  ['Dietas por día', 'Te dice cuánto te queda para comer cada día del viaje, según lo que paga el contrato.'],
+  ['Paquete para tu gestoría', 'Un .zip con tus tiques y una hoja con cada gasto y su concierto.'],
 ];
 ---
 <!doctype html>
@@ -18,7 +26,7 @@ const fechas = [
 <Analitica />
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<Seo titulo="Beta de Tu Carrera: la app para artistas, 10 plazas de fundador" descripcion="Apúntate gratis a la beta de Tu Carrera, la app para gestionar contratos, facturas, viajes y Hacienda si eres músico, cantante o artista autónomo. Inscripción hasta el 20 de diciembre." ruta="/beta" />
+<Seo titulo="Beta de Tu Carrera: la app para artistas, 50 plazas de fundador" descripcion="Apúntate gratis a la beta de Tu Carrera, la app para gestionar contratos, facturas, viajes y Hacienda si eres músico, cantante o artista autónomo. Ampliada hasta el 31 de diciembre." ruta="/beta" />
 <meta name="theme-color" content="#ffffff" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -93,11 +101,20 @@ header nav a:hover{color:var(--ink)}
 
 .fechas{padding:56px 0;border-top:1px solid var(--line)}
 .fechas h2,.preg h2{font-size:clamp(26px,3.6vw,36px)}
-.fechas ol{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.fechas ol{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
 .fechas time{display:inline-block;font-weight:700;background:var(--mark);padding:2px 10px;border-radius:8px;font-variant-numeric:tabular-nums}
 .fechas h3{font-size:19px;margin-top:12px}
 .fechas p{color:var(--soft);margin-top:6px;font-size:16px}
 .preg{padding:56px 0;border-top:1px solid var(--line)}
+.implica,.nuevo{padding:56px 0;border-top:1px solid var(--line)}
+.implica h2,.nuevo h2{font-size:clamp(26px,3.6vw,36px)}
+.implica .dos{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:28px;max-width:900px}
+.implica h3{font-size:19px}
+.implica ul{margin:10px 0 0;padding-left:18px;color:var(--soft);font-size:16px;line-height:1.5}
+.implica li+li{margin-top:6px}
+.nuevo ul{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:24px 28px;max-width:900px}
+.nuevo h3{font-size:19px}
+.nuevo p{color:var(--soft);margin-top:6px;font-size:16px}
 .preg details{border-bottom:1px solid var(--line);max-width:760px}
 .preg summary{cursor:pointer;list-style:none;padding:18px 0;font-weight:500;display:flex;justify-content:space-between;gap:16px}
 .preg summary::-webkit-details-marker{display:none}
@@ -107,10 +124,11 @@ header nav a:hover{color:var(--ink)}
 footer{padding:28px 0 44px;font-size:14px;color:var(--soft);border-top:1px solid var(--line)}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 
-@media (max-width:960px){.hero .wrap{grid-template-columns:1fr;gap:36px}.form{max-width:560px}.ir{display:flex;max-width:560px}}
+@media (max-width:960px){.hero .wrap{grid-template-columns:1fr;gap:36px}.form{max-width:560px}.ir{display:flex;max-width:560px}.fechas ol{grid-template-columns:1fr 1fr}}
 @media (max-width:640px){
   .plazas{grid-template-columns:1fr}
   .fechas ol{grid-template-columns:1fr;gap:22px}
+  .implica .dos,.nuevo ul{grid-template-columns:1fr}
   .form{padding:20px 16px;border-radius:14px}
 }
 </style>
@@ -127,15 +145,16 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   <section class="hero">
     <div class="wrap">
       <div>
-        <span class="tag">Beta · inscríbete hasta el 20 de diciembre</span>
-        <h1>Sé de los <mark>10 artistas</mark> fundadores</h1>
-        <p class="lead">Tus contratos, viajes, gastos y Hacienda en un solo sitio, sin hacer cuentas. Antes de abrirla a todo el mundo, queremos probarla contigo.</p>
+        <span class="tag">Beta ampliada · apúntate hasta el 31 de diciembre</span>
+        <h1>Ya somos más de 10. Buscamos <mark>50 fundadores</mark></h1>
+        <p class="lead">Tus contratos, viajes, gastos y Hacienda en un solo sitio, sin hacer cuentas. La beta ya está en marcha y ampliamos plazas: antes de abrirla a todo el mundo, queremos probarla contigo.</p>
         <div class="plazas">
           <div class="plaza fund">
-            <b>10</b>
+            <b>50</b>
             <h3>plazas de fundador</h3>
             <ul>
-              <li>Entras el 22 de diciembre</li>
+              <li>Ya hay más de 10 dentro</li>
+              <li>Entras en cuanto te elegimos</li>
               <li>Gratis toda la beta y 6 meses más</li>
               <li>Después, 8 € al mes para siempre</li>
             </ul>
@@ -156,7 +175,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
       <div class="form" id="caja">
         <form id="f" novalidate>
           <h2 id="tit">Apúntate</h2>
-          <p class="sub" id="sub">Un minuto. Te escribimos el 21 de diciembre.</p>
+          <p class="sub" id="sub">Un minuto. Te contestamos en unos días, entres o no.</p>
 
           <div class="campo" data-c="nombre">
             <label for="nombre">Tu nombre</label>
@@ -196,7 +215,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
         <div class="hecho" id="hecho" hidden>
           <div class="ok" aria-hidden="true">✓</div>
           <h2 id="hTit">¡Ya estás dentro de la lista!</h2>
-          <p id="hTxt">El 21 de diciembre te escribimos para decirte si eres fundador. Si no, tendrás tu primer mes gratis cuando entres.</p>
+          <p id="hTxt">En unos días te escribimos para decirte si eres fundador. Si no, tendrás tu primer mes gratis cuando entres.</p>
           <div class="invita" id="invita" hidden>
             <h3>Adelanta puestos</h3>
             <p>Cada amigo que se apunte con tu enlace te adelanta 10 puestos. Con 3 amigos entras el 13 de enero.</p>
@@ -216,11 +235,44 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
     </div>
   </section>
 
+  <section class="implica">
+    <div class="wrap">
+      <h2>Qué implica ser fundador</h2>
+      <div class="dos">
+        <div>
+          <h3>Te damos</h3>
+          <ul>
+            <li>La app gratis toda la beta y 6 meses más.</li>
+            <li>Después, 8 € al mes para siempre.</li>
+            <li>Todo lo nuevo, antes que nadie.</li>
+            <li>Trato directo con quien la hace: lo que pidas puede salir en la siguiente versión.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Te pedimos</h3>
+          <ul>
+            <li>Usarla con tus contratos de verdad: al menos 3.</li>
+            <li>Contarnos qué falla o qué echas de menos, en el grupo o en una llamada corta.</li>
+            <li>Una encuesta de 5 minutos al acabar la beta.</li>
+            <li>Paciencia si algo falla: es una beta. Tus datos están en tu Drive y no se pierden.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="nuevo">
+    <div class="wrap">
+      <h2>Lo último que hemos hecho</h2>
+      <ul>{novedades.map(([t, p]) => <li><h3>{t}</h3><p>{p}</p></li>)}</ul>
+    </div>
+  </section>
+
   <section class="preg">
     <div class="wrap">
       <h2>Preguntas</h2>
-      <details><summary>¿Cómo elegís a los 10 fundadores?</summary><p>Buscamos artistas distintos entre sí: varias especialidades, con más y menos contratos, con gestoría y sin ella. Así la probamos en casos reales.</p></details>
-      <details><summary>¿Qué tengo que hacer si me eligen?</summary><p>Usarla con tus contratos de verdad durante la beta y contarnos qué falla o qué echas de menos. Hay un grupo y alguna llamada corta.</p></details>
+      <details><summary>¿Cómo elegís a los 50 fundadores?</summary><p>Ya hay más de 10 dentro y elegimos al resto cada semana hasta el 31 de diciembre. Buscamos artistas distintos entre sí: varias especialidades, con más y menos contratos, con gestoría y sin ella. Así la probamos en casos reales.</p></details>
+      <details><summary>¿Qué tengo que hacer si me eligen?</summary><p>Usarla con al menos 3 contratos de verdad durante la beta y contarnos qué falla o qué echas de menos. Hay un grupo y alguna llamada corta. Al acabar, una encuesta de 5 minutos.</p></details>
       <details><summary>¿Dónde se guardan mis datos?</summary><p>Los de la app, en tu propio Google Drive. Los de este formulario (nombre, correo y tus respuestas), solo para organizar la beta.</p></details>
       <details><summary>¿Sustituye a mi gestoría?</summary><p>No. Te da los números estimados y te avisa de los plazos para que llegues con todo ordenado. No es asesoría fiscal.</p></details>
     </div>
@@ -238,7 +290,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 
 <script>
 const ABRE = Date.parse('2026-12-12T00:00:00+01:00');
-const CIERRA = Date.parse('2026-12-21T00:00:00+01:00');
+const CIERRA = Date.parse('2027-01-01T00:00:00+01:00');
 const $ = (id: string) => document.getElementById(id)!;
 const f = $('f') as HTMLFormElement, btn = $('btn') as HTMLButtonElement, estado = $('estado');
 const q = new URLSearchParams(location.search);
@@ -298,7 +350,7 @@ f.addEventListener('submit', async (e) => {
     const r = await fetch('/api/beta', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(v) });
     const j = await r.json().catch(() => ({}));
     if (r.ok && j.ok) {
-      if (j.yaEstabas) { $('hTit').textContent = 'Ya estabas en la lista'; $('hTxt').textContent = 'Hemos guardado tus respuestas nuevas. El 21 de diciembre te escribimos.'; }
+      if (j.yaEstabas) { $('hTit').textContent = 'Ya estabas en la lista'; $('hTxt').textContent = 'Hemos guardado tus respuestas nuevas. En unos días te escribimos.'; }
       if (j.codigo) {
         const url = location.origin + '/beta?ref=' + j.codigo;
         ($('enlace') as HTMLInputElement).value = url;
