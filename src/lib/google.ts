@@ -5,7 +5,7 @@
  */
 const SCOPE = 'openid email profile https://www.googleapis.com/auth/drive.file';
 const NOMBRE = 'Gestión de carrera';
-const CAB = ['id', 'creado', 'titulo', 'cliente', 'fecha', 'importe', 'agenciaPct', 'ivaPct', 'retencionPct', 'pdfUrl', 'pdfId', 'notas', 'fechaConcierto', 'ciudad', 'alojamiento', 'desplazamiento', 'cobrado', 'fechaCobro', 'tipo', 'repertorio', 'debut', 'clienteNif', 'clienteDir', 'clienteEmail', 'facNum', 'facUrl', 'facId', 'modalidad', 'ssPct', 'diasCot', 'nominas', 'ensayoIni', 'ensayoFin', 'calendario', 'calIds', 'estado', 'fechaFin', 'facturas'];
+const CAB = ['id', 'creado', 'titulo', 'cliente', 'fecha', 'importe', 'agenciaPct', 'ivaPct', 'retencionPct', 'pdfUrl', 'pdfId', 'notas', 'fechaConcierto', 'ciudad', 'alojamiento', 'desplazamiento', 'cobrado', 'fechaCobro', 'tipo', 'repertorio', 'debut', 'clienteNif', 'clienteDir', 'clienteEmail', 'facNum', 'facUrl', 'facId', 'modalidad', 'ssPct', 'diasCot', 'nominas', 'ensayoIni', 'ensayoFin', 'calendario', 'calIds', 'estado', 'fechaFin', 'facturas', 'facConcepto'];
 export const CAB_GASTO = ['id', 'fecha', 'concepto', 'categoria', 'base', 'ivaPct', 'deduciblePct', 'contratoId', 'facturaUrl', 'facturaId', 'notas', 'irpfPct', 'dieta'];
 export const CAB_VIAJE = ['contratoId', 'alojEstado', 'hotel', 'direccion', 'entrada', 'salida', 'alojLocalizador', 'alojPrecio', 'alojPaga', 'transEstado', 'transTipo', 'ida', 'vuelta', 'transLocalizador', 'transPrecio', 'transPaga', 'notas'];
 export const CAB_CLIENTE = ['id', 'nombre', 'nif', 'dir', 'email', 'tel', 'contacto', 'notas'];
@@ -381,7 +381,7 @@ export async function saveContract(c: any, file?: File | null, facFile?: File | 
     x.url = up.pdfUrl; x.fileId = up.pdfId;
   }
   const fila = [id, prev[1] || new Date().toISOString(), c.titulo || '', c.cliente || '', c.fecha || '', Number(c.importe) || 0, Number(c.agenciaPct) || 0,
-    Number(c.ivaPct) || 0, Number(c.retencionPct) || 0, pdfUrl, pdfId, c.notas || '', c.fechaConcierto || '', c.ciudad || '', c.alojamiento || 'no', c.desplazamiento || 'no', c.cobrado || 'no', c.fechaCobro || '', c.tipo || '', c.repertorio || '', c.debut || 'no', c.clienteNif || '', c.clienteDir || '', c.clienteEmail || '', c.facNum || prev[24] || '', c.facUrl || prev[25] || '', c.facId || prev[26] || '', c.modalidad || 'factura', c.ssPct ?? '', c.diasCot ?? '', noms.length ? JSON.stringify(noms) : '', c.ensayoIni || '', c.ensayoFin || '', c.calendario || 'no', c.calIds || '', c.estado || 'confirmado', c.fechaFin || '', facs.length ? JSON.stringify(facs) : ''];
+    Number(c.ivaPct) || 0, Number(c.retencionPct) || 0, pdfUrl, pdfId, c.notas || '', c.fechaConcierto || '', c.ciudad || '', c.alojamiento || 'no', c.desplazamiento || 'no', c.cobrado || 'no', c.fechaCobro || '', c.tipo || '', c.repertorio || '', c.debut || 'no', c.clienteNif || '', c.clienteDir || '', c.clienteEmail || '', c.facNum || prev[24] || '', c.facUrl || prev[25] || '', c.facId || prev[26] || '', c.modalidad || 'factura', c.ssPct ?? '', c.diasCot ?? '', noms.length ? JSON.stringify(noms) : '', c.ensayoIni || '', c.ensayoFin || '', c.calendario || 'no', c.calIds || '', c.estado || 'confirmado', c.fechaFin || '', facs.length ? JSON.stringify(facs) : '', c.facConcepto ?? prev[38] ?? ''];
   const n = idx > 0 ? idx + 1 : Math.max(filas.length, 1) + 1;
   await escribir(`Contratos!A${n}:${col(CAB.length)}${n}`, [fila]);
   return getData();

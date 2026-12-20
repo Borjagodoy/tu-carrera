@@ -14,6 +14,9 @@ const hex = (h: string) => { const m = /^#?([0-9a-f]{6})$/i.exec(String(h || '')
 export const colorClaro = (h: string) => { const [r, g, b] = hex(h); return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.6; };
 const limpio = (s: string) => String(s || '').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/[^\x20-\x7E -ÿ€]/g, '');
 
+/** Concepto que se propone para la factura a partir del contrato. Se puede cambiar al crearla. */
+export const conceptoFactura = (c: any) => `Actuación artística: ${c.titulo}${c.repertorio ? ` (${c.repertorio})` : ''}${c.fechaConcierto ? (c.fechaFin && c.fechaFin > c.fechaConcierto ? `, del ${fecha(c.fechaConcierto)} al ${fecha(c.fechaFin)}` : `, ${fecha(c.fechaConcierto)}`) : ''}${c.ciudad ? `, ${c.ciudad}` : ''}.`;
+
 export async function crearFactura(c: any, emisor: any, num: string, nota = ''): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   doc.setTitle(`Factura ${num}`); doc.setAuthor(emisor.fNombre || '');
@@ -51,7 +54,7 @@ export async function crearFactura(c: any, emisor: any, num: string, nota = ''):
   page.drawRectangle({ x: M, y: ty - 6, width: W - 2 * M, height: 24, color: tinte });
   t('Concepto', M + 10, ty + 2, { font: fb, size: 9, color: wine }); tr('Importe', W - M - 10, ty + 2, { font: fb, size: 9, color: wine });
   ty -= 30;
-  const concepto = `Actuación artística: ${c.titulo}${c.repertorio ? ` (${c.repertorio})` : ''}${c.fechaConcierto ? (c.fechaFin && c.fechaFin > c.fechaConcierto ? `, del ${fecha(c.fechaConcierto)} al ${fecha(c.fechaFin)}` : `, ${fecha(c.fechaConcierto)}`) : ''}${c.ciudad ? `, ${c.ciudad}` : ''}.`;
+  const concepto = String(c.facConcepto || '').trim() || conceptoFactura(c);
   const yEnd = wrap(concepto, M + 10, ty, 340, { size: 10.5 });
   const base = +c.importe || 0, iva = base * (+c.ivaPct || 0) / 100, ret = base * (+c.retencionPct || 0) / 100, total = base + iva - ret;
   tr(eur(base), W - M - 10, ty, { size: 10.5 });
