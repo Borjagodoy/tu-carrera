@@ -837,6 +837,46 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
  .pbtn #uNom{display:none}
  .pbtn img,.pbtn .ic{width:36px;height:36px}
 }
+
+/* Contratos con menos ruido (20 dic): una fila de cabecera, solo buscador, lista en filas sin cajas. */
+.ctipo,.cvista{display:flex;gap:4px;margin:0;max-width:100%;overflow-x:auto}
+.cvista{margin-left:auto}
+.ctipo button,.cvista button{all:unset;box-sizing:border-box;cursor:pointer;min-height:40px;padding:0 12px;border-radius:999px;font-weight:600;color:var(--soft);white-space:nowrap;display:inline-flex;align-items:center}
+.ctipo button[aria-selected=true],.cvista button[aria-selected=true]{background:var(--surf);color:var(--ink)}
+.ctipo button:focus-visible,.cvista button:focus-visible{outline:3px solid var(--wine2)}
+.ctipo small{margin-left:6px;font-size:13px;font-weight:500;opacity:.7}.ctipo small:empty{display:none}
+.cbar{display:flex!important;gap:8px;margin:0}
+.cbar.poco,.cbar[hidden]{display:none!important}
+.cfil{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'tipo vista' 'bus bus';gap:10px 12px;align-items:center;margin:0 0 8px}
+.cfil .ctipo{grid-area:tipo}.cfil .cbar{grid-area:bus}.cfil .cvista{grid-area:vista;justify-self:end}
+.cvista button{gap:6px}.cvista svg{display:none}
+.cbar #buscar{flex:1;min-width:0}
+.cbar .cord{background:none!important;border:0!important;color:var(--soft)!important;padding:0 6px!important;font-weight:500!important}
+#lista .gm{margin-left:0}
+#lista .gq>.gm,#lista .gq>div>.gm{margin-left:14px}
+#lista .gm>summary{border-bottom:0;padding:16px 2px 4px}
+#lista .gm>summary .gt>b{font-size:15px;color:var(--soft);font-weight:600}
+#lista .gm>summary .sub{font-size:13px}
+#lista .gm>.list,#lista .gq>.list,#lista>div>.list{display:block;margin:0;padding:0}
+#lista .cc{background:none;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:4px 0}
+#lista .cc:hover{box-shadow:none}
+#lista .cc.prop .dt{outline:1px dashed var(--soft);outline-offset:-1px}
+#lista .ccmain{padding:10px 0}
+#lista .dt{width:50px;height:52px}#lista .dt.mes b{font-size:15px}
+#lista .ccT{font-size:17px}
+#lista .ccS{color:var(--soft)}
+#lista .ccN b{font-size:18px}
+#lista .ccP:empty{display:none}
+.more summary.mas{cursor:pointer;width:40px;height:40px;border-radius:999px;display:grid;place-content:center;font-size:22px;line-height:1;color:var(--soft)}
+.more summary.mas:hover,.more[open] summary.mas{background:var(--surf);color:var(--ink)}
+.more summary.mas:focus-visible{outline:3px solid var(--wine2)}
+@media(max-width:700px){
+ .cfil{grid-template-areas:'tipo tipo' 'bus vista'}
+ .cvista svg{display:block}.cvista .t,.cord .t{display:none}.cbar .cord{font-size:20px!important;padding:0 10px!important}.cvista button{padding:0 10px;min-height:44px}
+ #lista .cc{padding:2px 0}
+ #lista .ccA{padding:0 0 10px 62px}
+ .more summary.mas{width:44px;height:44px}
+}
 </style>
 </head>
 <body data-client={CLIENT}>
@@ -916,17 +956,14 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
     </nav>
     <div class="dcont">
   <div class="view" data-view="contratos" hidden>
-  <div class="listh"><h2>Contratos</h2>
-    <div class="acts2">
-      <div class="seg" role="tablist" aria-label="Vista"><button type="button" role="tab" id="vLista" aria-selected="true">Lista</button><button type="button" role="tab" id="vCal" aria-selected="false">Calendario</button></div>
-    </div>
-  </div>
-  <div class="seg ctipo" role="tablist" aria-label="Qué ver" id="cTipo"><button type="button" role="tab" data-t="conf" aria-selected="true">Confirmados<small class="num"></small></button><button type="button" role="tab" data-t="propuesta" aria-selected="false">Propuestas<small class="num"></small></button><button type="button" role="tab" data-t="otro" aria-selected="false">Otros<small class="num"></small></button></div>
+  <h2 class="vh">Contratos</h2>
+  <div class="cfil">
+    <div class="ctipo" role="tablist" aria-label="Qué ver" id="cTipo"><button type="button" role="tab" data-t="conf" aria-selected="true">Confirmados<small class="num"></small></button><button type="button" role="tab" data-t="propuesta" aria-selected="false">Propuestas<small class="num"></small></button><button type="button" role="tab" data-t="otro" aria-selected="false">Otros<small class="num"></small></button></div>
   <div class="cbar" id="cBar">
-    <input id="buscar" type="search" placeholder="Buscar concierto, teatro, ciudad…" aria-label="Buscar" />
-    <select id="cAnio" aria-label="Año"><option value="">Año</option></select>
-    <select id="cMes" aria-label="Mes"><option value="">Mes</option></select>
+    <input id="buscar" type="search" placeholder="Buscar: nombre, ciudad, mes, año…" aria-label="Buscar" />
     <button type="button" class="cord" id="cOrd" data-v="desc" aria-label="Cambiar el orden">↓ Recientes</button>
+  </div>
+    <div class="cvista" role="tablist" aria-label="Vista"><button type="button" role="tab" id="vLista" aria-selected="true" title="Lista"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span class="t">Lista</span></button><button type="button" role="tab" id="vCal" aria-selected="false" title="Calendario"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="t">Calendario</span></button></div>
   </div>
   <p class="sub" id="cRes" hidden></p>
   <div class="list" id="lista"></div>
@@ -2163,20 +2200,15 @@ function lista(_del?: any[]) {
   const q = ($('#buscar').value || '').trim().toLowerCase(), ord = $('#cOrd').dataset.v;
   document.querySelectorAll<HTMLButtonElement>('#cTipo button').forEach(b => { b.setAttribute('aria-selected', String(b.dataset.t === cTipo)); const n = todosC().filter((c: any) => esTipo(c, b.dataset.t!)).length; b.querySelector('small')!.textContent = n ? String(n) : ''; });
   const todos = todosC().filter((c: any) => esTipo(c, cTipo));
-  // Año y mes: solo los que tienen algo.
-  const CA = $('#cAnio') as HTMLSelectElement, CM = $('#cMes') as HTMLSelectElement, aSel = CA.value, mSel = CM.value;
-  const ys = [...new Set(todos.map(c => dCon(c).slice(0, 4)).filter(y => /^\d{4}$/.test(y)))].sort().reverse();
-  CA.replaceChildren(new Option('Año', '')); ys.forEach(y => CA.add(new Option(y, y))); CA.value = ys.includes(aSel) ? aSel : '';
-  const fa = CA.value;
-  const ms = [...new Set(todos.filter(c => !fa || dCon(c).startsWith(fa)).map(c => dCon(c).slice(5, 7)).filter(m => /^\d{2}$/.test(m)))].sort();
-  CM.replaceChildren(new Option('Mes', '')); ms.forEach(m => { const nm = MLARGO[+m - 1]; CM.add(new Option(nm[0].toUpperCase() + nm.slice(1), m)); }); CM.value = ms.includes(mSel) ? mSel : '';
-  const fm = CM.value, filtrando = !!(q || fa || fm);
+  // Buscar también por año y mes («2026», «diciembre»): sustituye a los desplegables de Año y Mes.
+  const filtrando = !!q;
   const items = todos.filter(c => {
-    if (q && !`${c.titulo} ${c.cliente} ${c.ciudad} ${c.repertorio} ${c.notas}`.toLowerCase().includes(q)) return false;
-    if (fa && !dCon(c).startsWith(fa)) return false;
-    if (fm && dCon(c).slice(5, 7) !== fm) return false;
-    return true;
+    if (!q) return true;
+    const f = dCon(c), mm = /^\d{4}-\d{2}/.test(f) ? MLARGO[+f.slice(5, 7) - 1] : '';
+    return `${c.titulo} ${c.cliente} ${c.ciudad} ${c.repertorio} ${c.notas} ${f.slice(0, 4)} ${mm}`.toLowerCase().includes(q);
   }).sort((x, z) => ord === 'asc' ? ordF(x).localeCompare(ordF(z)) : ordF(z).localeCompare(ordF(x)));
+  // Con pocos, la barra de búsqueda sobra.
+  $('#cBar').classList.toggle('poco', todos.length < 6 && !q);
   const R = $('#cRes'); R.hidden = !filtrando;
   if (filtrando) R.textContent = `${items.length} de ${todos.length}.`;
   const L = $('#lista'); L.replaceChildren();
@@ -2191,13 +2223,15 @@ function lista(_del?: any[]) {
     d.open = filtrando || (cPlegados.has(key) ? false : cAbiertos.has(key) ? true : defAbierto);
     d.addEventListener('toggle', () => { if (d.open) { cAbiertos.add(key); cPlegados.delete(key); } else { cPlegados.add(key); cAbiertos.delete(key); } });
     const sm = document.createElement('summary'); sm.innerHTML = '<span class="gt"><b></b><span class="sub"></span></span>';
-    sm.querySelector('b')!.textContent = tit; sm.querySelector('.sub')!.textContent = uno(n);
+    sm.querySelector('b')!.textContent = tit; sm.querySelector('.sub')!.textContent = String(n); sm.querySelector('.sub')!.setAttribute('aria-label', uno(n));
     d.append(sm); return d;
   };
   const anios = [...new Set(items.map(c => dCon(c).slice(0, 4) || 'Sin fecha'))];
+  // Un solo año: sin el nivel de año, directamente los meses.
+  const unAnio = anios.length === 1;
   anios.forEach(y => {
     const enY = items.filter(c => (dCon(c).slice(0, 4) || 'Sin fecha') === y);
-    const dy = grupo('gq', `${cTipo}-${y}`, y, enY.length, y === yAbre);
+    const dy: HTMLElement = unAnio ? document.createElement('div') : grupo('gq', `${cTipo}-${y}`, y, enY.length, y === yAbre);
     const ms = [...new Set(enY.map(c => /^\d{4}-\d{2}/.test(dCon(c)) ? dCon(c).slice(0, 7) : ''))];
     ms.forEach(m => {
       const enM = enY.filter(c => (/^\d{4}-\d{2}/.test(dCon(c)) ? dCon(c).slice(0, 7) : '') === m);
@@ -2218,11 +2252,11 @@ function tarjetaExtra(c: any) {
   fe.innerHTML = '<span class="dt"><b></b><small></small></span><span class="ccx"><b class="ccT"></b><span class="sub ccS"></span><span class="ccP"></span></span><span class="ccN"><b class="num"></b><small></small></span>';
   fe.querySelector('.dt b')!.textContent = f.length === 10 ? String(+f.slice(8)) : f.length === 7 ? MES3[+f.slice(5, 7) - 1] : f.slice(0, 4) || '–';
   fe.querySelector('.dt small')!.textContent = f.length === 10 ? MES3[+f.slice(5, 7) - 1] : f.length === 7 ? f.slice(0, 4) : '';
+  if (f.length !== 10) fe.querySelector('.dt')!.classList.add('mes');
   fe.querySelector('.ccT')!.textContent = c.titulo;
   fe.querySelector('.ccS')!.textContent = [c.cliente, ciudad(c)].filter(Boolean).join(', ');
   const P = fe.querySelector('.ccP')!;
   const pill = (t: string, cl: string) => { const s2 = document.createElement('span'); s2.className = 'pill ' + cl; s2.textContent = t; P.append(s2); };
-  pill(TIPO_EXTRA[c.estado] || 'Otro', prop ? 'pend' : 'nx');
   const gC = gastosDe(c.id).reduce((t: number, g: any) => t + calcG(g).base, 0);
   if (prop && +c.importe) { fe.querySelector('.ccN b')!.textContent = eur0(+c.importe); fe.querySelector('.ccN small')!.textContent = 'caché propuesto'; }
   else if (gC) { fe.querySelector('.ccN b')!.textContent = eur0(gC); (fe.querySelector('.ccN b') as HTMLElement).style.color = 'var(--ink)'; fe.querySelector('.ccN small')!.textContent = 'de gastos'; }
@@ -2232,7 +2266,7 @@ function tarjetaExtra(c: any) {
   if (prop) { b.textContent = 'Propuesta confirmada'; b.title = 'Rellena los datos del contrato'; b.onclick = () => confirmarPropuesta(c); }
   else { b.textContent = 'Apuntar un gasto'; b.onclick = () => abrirGasto(null, c.id); }
   const mm = document.createElement('details'); mm.className = 'more';
-  mm.innerHTML = '<summary class="btn3 sm" aria-label="Más opciones">Más ▾</summary><div class="menu"></div>';
+  mm.innerHTML = '<summary class="mas" aria-label="Más opciones" title="Más opciones">⋯</summary><div class="menu"></div>';
   const M = mm.querySelector('.menu')!;
   const item = (t: string, fn: () => void) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = t; x.addEventListener('click', () => { mm.open = false; fn(); }); M.append(x); };
   item('Editar', () => abrirExtra(c.estado, c));
@@ -2246,7 +2280,7 @@ function tarjetaContrato(c: any) {
   const k = calc(c, state.ajustes), pasado = dCon(c) <= hoyStr, d = new Date(dCon(c) + 'T12:00:00');
   const el = document.createElement('article'); el.className = 'cc';
   const fe = document.createElement('button'); fe.type = 'button'; fe.className = 'ccmain'; fe.setAttribute('aria-label', `Abrir ${c.titulo}`); fe.onclick = () => abrir(c);
-  fe.innerHTML = '<span class="dt"><b></b><small></small></span><span class="ccx"><b class="ccT"></b><span class="sub ccS"></span><span class="ccP"></span></span><span class="ccN"><b class="num"></b><small>limpio para ti</small></span>';
+  fe.innerHTML = '<span class="dt"><b></b><small></small></span><span class="ccx"><b class="ccT"></b><span class="sub ccS"></span><span class="ccP"></span></span><span class="ccN"><b class="num"></b><small>limpio</small></span>';
   const dfC = dFin(c), dE = new Date(dfC + 'T12:00:00'), varios = dfC !== dCon(c);
   fe.querySelector('.dt b')!.textContent = isNaN(+d) ? '–' : varios ? `${d.getDate()}–${dE.getDate()}` : String(d.getDate());
   fe.querySelector('.dt small')!.textContent = isNaN(+d) ? '' : varios && dE.getMonth() !== d.getMonth() ? `${MES3[d.getMonth()]}–${MES3[dE.getMonth()]}` : MES3[d.getMonth()];
@@ -2257,18 +2291,19 @@ function tarjetaContrato(c: any) {
   const pill = (t: string, cl: string) => { const s2 = document.createElement('span'); s2.className = 'pill ' + cl; s2.textContent = t; P.append(s2); };
   if (c.debut === 'si') pill('Debut', 'deb');
   if (esNom(c)) pill('Nómina', 'nx');
-  if (pasado) pill(c.cobrado === 'si' ? 'Cobrado' : 'Sin cobrar', c.cobrado === 'si' ? 'ok' : 'pend'); else pill('Próximo', 'nx');
-  if (c.facNum) pill(`Factura ${c.facNum}`, 'nx');
+  // Solo lo que pide atención: «Próximo», «Cobrado» y el nº de factura se ven en la fecha o en «⋯».
+  if (pasado && c.cobrado !== 'si') pill('Sin cobrar', 'pend');
   const gC = gastosDe(c.id).reduce((t: number, g: any) => t + calcG(g).base, 0);
   fe.querySelector('.ccN b')!.textContent = eur0(k.neto - gC);
-  if (gC) fe.querySelector('.ccN small')!.textContent = `limpio, tras ${eur0(gC)} de gastos`;
+  
+  if (gC) fe.querySelector('.ccN')!.setAttribute('title', `Limpio para ti, tras ${eur0(gC)} de gastos`);
   el.append(fe);
   // Una sola acción sugerida + menú con el resto
   const ac = document.createElement('div'); ac.className = 'ccA';
   const sug = pasado && c.cobrado !== 'si' ? ['Ya me han pagado', () => marcarCobrado(c)] : !c.facNum && pasado && !esNom(c) ? ['Crear factura', () => abrirFactura(c)] : null;
   if (sug) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn3 sm'; b.textContent = sug[0] as string; b.onclick = sug[1] as any; ac.append(b); }
   const mm = document.createElement('details'); mm.className = 'more';
-  mm.innerHTML = '<summary class="btn3 sm" aria-label="Más opciones">Más ▾</summary><div class="menu"></div>';
+  mm.innerHTML = '<summary class="mas" aria-label="Más opciones" title="Más opciones">⋯</summary><div class="menu"></div>';
   const M = mm.querySelector('.menu')!;
   const item = (t: string, fn?: () => void, href?: string) => { const x = href ? document.createElement('a') : document.createElement('button'); x.textContent = t; if (href) { (x as HTMLAnchorElement).href = href; if (/^https/.test(href)) { (x as HTMLAnchorElement).target = '_blank'; (x as HTMLAnchorElement).rel = 'noopener'; } } else { (x as HTMLButtonElement).type = 'button'; x.addEventListener('click', () => { mm.open = false; fn!(); }); } M.append(x); };
   item('Editar contrato', () => abrir(c));
@@ -2976,8 +3011,7 @@ function itemGasto(x: any) {
   }
 }
 const repintaC = () => lista(hacienda(+$('#anio').value).del);
-['#cAnio', '#cMes'].forEach(s2 => $(s2).addEventListener('change', repintaC));
-const pintaOrd = (v: string) => { const b = $('#cOrd'); b.dataset.v = v; b.textContent = v === 'asc' ? '↑ Antiguos' : '↓ Recientes'; b.title = v === 'asc' ? 'Lo más antiguo arriba' : 'Lo más reciente arriba'; };
+const pintaOrd = (v: string) => { const b = $('#cOrd'); b.dataset.v = v; b.innerHTML = v === 'asc' ? '↑<span class="t"> Antiguos</span>' : '↓<span class="t"> Recientes</span>'; b.title = v === 'asc' ? 'Lo más antiguo arriba' : 'Lo más reciente arriba'; };
 $('#cOrd').addEventListener('click', () => { const v = $('#cOrd').dataset.v === 'asc' ? 'desc' : 'asc'; pintaOrd(v); try { localStorage.setItem('tc-orden', v); } catch {} repintaC(); });
 try { const o = localStorage.getItem('tc-orden'); pintaOrd(o === 'asc' ? 'asc' : 'desc'); } catch {}
 const repintaG = () => gastos(+$('#anio').value);
