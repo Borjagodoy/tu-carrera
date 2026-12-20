@@ -5,8 +5,8 @@
  */
 const SCOPE = 'openid email profile https://www.googleapis.com/auth/drive.file';
 const NOMBRE = 'Gestión de carrera';
-const CAB = ['id', 'creado', 'titulo', 'cliente', 'fecha', 'importe', 'agenciaPct', 'ivaPct', 'retencionPct', 'pdfUrl', 'pdfId', 'notas', 'fechaConcierto', 'ciudad', 'alojamiento', 'desplazamiento', 'cobrado', 'fechaCobro', 'tipo', 'repertorio', 'debut', 'clienteNif', 'clienteDir', 'clienteEmail', 'facNum', 'facUrl', 'facId', 'modalidad', 'ssPct', 'diasCot', 'nominas', 'ensayoIni', 'ensayoFin', 'calendario', 'calIds', 'estado', 'fechaFin'];
-export const CAB_GASTO = ['id', 'fecha', 'concepto', 'categoria', 'base', 'ivaPct', 'deduciblePct', 'contratoId', 'facturaUrl', 'facturaId', 'notas', 'irpfPct'];
+const CAB = ['id', 'creado', 'titulo', 'cliente', 'fecha', 'importe', 'agenciaPct', 'ivaPct', 'retencionPct', 'pdfUrl', 'pdfId', 'notas', 'fechaConcierto', 'ciudad', 'alojamiento', 'desplazamiento', 'cobrado', 'fechaCobro', 'tipo', 'repertorio', 'debut', 'clienteNif', 'clienteDir', 'clienteEmail', 'facNum', 'facUrl', 'facId', 'modalidad', 'ssPct', 'diasCot', 'nominas', 'ensayoIni', 'ensayoFin', 'calendario', 'calIds', 'estado', 'fechaFin', 'facturas', 'facConcepto'];
+export const CAB_GASTO = ['id', 'fecha', 'concepto', 'categoria', 'base', 'ivaPct', 'deduciblePct', 'contratoId', 'facturaUrl', 'facturaId', 'notas', 'irpfPct', 'dieta'];
 export const CAB_VIAJE = ['contratoId', 'alojEstado', 'hotel', 'direccion', 'entrada', 'salida', 'alojLocalizador', 'alojPrecio', 'alojPaga', 'transEstado', 'transTipo', 'ida', 'vuelta', 'transLocalizador', 'transPrecio', 'transPaga', 'notas'];
 export const CAB_CLIENTE = ['id', 'nombre', 'nif', 'dir', 'email', 'tel', 'contacto', 'notas'];
 export const AJUSTES_DEF: Record<string, number | string> = { ivaPct: 10, retencionPct: 15, irpfEstimadoPct: 15, ivaAgenciaPct: 21, agenciaPct: 10, pago130Pct: 20, modelo130: 'auto', metaConciertos: 0, metaIngresos: 0, metaDebuts: 0, fNombre: '', fNif: '', fDir: '', fEmail: '', fIban: '', fLogo: '', fColor: '#6D1A36', repDeseos: '', pNombre: '', pVoz: '', pCiudad: '', pTel: '', pWeb: '', agenciaNombre: '', verSueldo: 'si', rPlan: 0, rDon: 0, rExt: 0 };
@@ -86,7 +86,8 @@ export async function iniciar(clientId: string) {
         marcaSesion(!j.sinRefresh);
         pending?.(token);
       } catch (e: any) {
-        if (e.message === 'SIN_SERVIDOR') { tokenClient.requestAccessToken({ prompt: 'select_account' }); return; }
+        // Ya no se puede abrir otra ventana (no viene de un clic): el siguiente clic usa el modo sin servidor.
+        if (e.message === 'SIN_SERVIDOR') { pendingErr?.(new Error('REINTENTA')); return; }
         pendingErr?.(e);
       }
     },
@@ -104,6 +105,11 @@ export async function iniciar(clientId: string) {
   });
   try { const c = JSON.parse(localStorage.getItem('tc-cal') || 'null'); if (c && c.exp > Date.now()) { calTok = c.t; calCad = c.exp; } } catch {}
   try { const c = JSON.parse(localStorage.getItem('mar-gtok') || 'null'); if (c && c.exp > Date.now()) { token = c.t; caduca = c.exp; } } catch {}
+  // Antes del clic se comprueba si /api/auth funciona. Si no (falta GOOGLE_CLIENT_SECRET), el clic
+  // abre directamente la ventana del modo sin servidor: abrirla después, desde la respuesta del
+  // servidor, la bloqueaba el navegador y había que pulsar «Entrar» dos veces.
+  if (!token) { try { await renovar(); } catch {} } // si hay sesión guardada, ya entra sin clic
+  else { try { await post('/api/auth/refresh'); } catch {} }
 }
 
 /** Abre la ventana de Google. Con servidor, la sesión queda guardada semanas. */
@@ -121,7 +127,7 @@ export const conectado = () => !!token;
 async function renovar(): Promise<string> {
   let j: any;
   try { j = await post('/api/auth/refresh'); marcaSesion(true); }
-  catch (e: any) { if (e.message !== 'SIN_SERVIDOR') marcaSesion(false); throw e; }
+  catch (e: any) { if (e.message !== 'SIN_SERVIDOR' && !sinRed(e)) marcaSesion(false); throw e; } // sin red no se pierde la sesión
   if (!tieneDrive(j.scope)) throw new Error('SIN_PERMISO_DRIVE');
   guarda(j.access_token, j.expires_in, j.scope); return token;
 }
@@ -162,7 +168,7 @@ export function salir() {
  *  o avisa con SESION_CADUCADA para que la pantalla pida un clic y repita la operación. */
 async function asegura() {
   if (token && Date.now() < caduca) return;
-  if (servidor) { try { await renovar(); return; } catch (e: any) { if (e.message === 'SIN_PERMISO_DRIVE') throw e; } }
+  if (servidor) { try { await renovar(); return; } catch (e: any) { if (e.message === 'SIN_PERMISO_DRIVE' || sinRed(e)) throw e; } }
   throw new Error('SESION_CADUCADA');
 }
 /** Renueva el permiso tras un clic de la persona (Google exige un gesto para abrir su ventana). */
@@ -181,6 +187,7 @@ async function g(url: string, init: RequestInit = {}, reintento = true): Promise
   if (!r.ok) { const t = await r.text(); throw new Error(`Google ${r.status}: ${t.slice(0, 160)}`); }
   return r.status === 204 ? null : r.json();
 }
+const sinRed = (e: any) => !navigator.onLine || e instanceof TypeError;
 const DRIVE = 'https://www.googleapis.com/drive/v3/files';
 const SHEETS = 'https://sheets.googleapis.com/v4/spreadsheets';
 const q = (s: string) => encodeURIComponent(s);
@@ -276,6 +283,26 @@ const aObj = (filas: any[][], cab: string[], num: string[] = []) => filas.filter
 });
 /** Los últimos datos leídos de esta cuenta, para enseñar la app al instante mientras llegan los nuevos. */
 export function datosGuardados() { const c = leeCache('tc-datos'); return c?.datos || null; }
+/** Cuándo se leyeron de Google los datos guardados (ms). */
+export function fechaDatos(): number { return leeCache('tc-datos')?.t || 0; }
+/** Guarda en este dispositivo los datos con los cambios hechos sin conexión (sin tocar la fecha de lectura). */
+export function guardaLocal(datos: any) { ponCache('tc-datos', { datos, t: fechaDatos() }); }
+
+/** Aplica a los datos de este dispositivo un cambio que aún no ha llegado a Google. Mismo resultado que tendrá la hoja. */
+export function aplicaLocal(d0: any, action: string, p: any) {
+  const d = { contratos: [], viajes: [], gastos: [], clientes: [], ...d0, ajustes: { ...AJUSTES_DEF, ...(d0?.ajustes || {}) } };
+  const pon = (lista: any[], o: any, k = 'id') => { const i = lista.findIndex(x => x[k] === o[k]); if (i < 0) return [...lista, o]; const n = [...lista]; n[i] = { ...lista[i], ...o }; return n; };
+  if (action === 'saveContract') d.contratos = pon(d.contratos, p.contrato);
+  else if (action === 'guardaFactura') d.contratos = pon(d.contratos, { ...p.c, facNum: p.num });
+  else if (action === 'deleteContract') d.contratos = d.contratos.filter((x: any) => x.id !== p.id);
+  else if (action === 'saveSettings') d.ajustes = { ...d.ajustes, ...p.ajustes };
+  else if (action === 'saveViaje') d.viajes = pon(d.viajes, p.viaje, 'contratoId');
+  else if (action === 'saveGasto') d.gastos = pon(d.gastos, p.gasto);
+  else if (action === 'deleteGasto') d.gastos = d.gastos.filter((x: any) => x.id !== p.id);
+  else if (action === 'saveCliente') d.clientes = pon(d.clientes, p.cliente);
+  else if (action === 'deleteCliente') d.clientes = d.clientes.filter((x: any) => x.id !== p.id);
+  return d;
+}
 
 export async function getData(reintento = true): Promise<any> {
   const { folder, sheet } = await preparar();
@@ -293,6 +320,7 @@ export async function getData(reintento = true): Promise<any> {
   const contratos = aObj(v(0), CAB, NUM).map(o => {
     o.fecha = String(o.fecha); o.fechaConcierto = String(o.fechaConcierto || ''); o.fechaFin = String(o.fechaFin || '');
     try { o.nominas = o.nominas ? JSON.parse(o.nominas) : []; } catch { o.nominas = []; }
+    try { o.facturas = o.facturas ? JSON.parse(o.facturas) : []; } catch { o.facturas = []; }
     return o;
   });
   const viajes = aObj(v(1), CAB_VIAJE, ['alojPrecio', 'transPrecio']);
@@ -304,7 +332,7 @@ export async function getData(reintento = true): Promise<any> {
   });
   const clientes = aObj(v(4), CAB_CLIENTE).map((x: any) => ({ ...x, nombre: String(x.nombre), nif: String(x.nif), tel: String(x.tel) }));
   const datos = { contratos, viajes, gastos, clientes, ajustes, hojaUrl: `https://docs.google.com/spreadsheets/d/${sheet}`, carpetaUrl: `https://drive.google.com/drive/folders/${folder}` };
-  ponCache('tc-datos', { datos });
+  ponCache('tc-datos', { datos, t: Date.now() });
   return datos;
 }
 
@@ -319,7 +347,7 @@ async function subirPdf(file: File, anio: string, nombre: string) {
   return { pdfId: r.id as string, pdfUrl: r.webViewLink as string };
 }
 
-export async function saveContract(c: any, file?: File | null, facFile?: File | null, nomFiles?: (File | null)[]) {
+export async function saveContract(c: any, file?: File | null, facFile?: File | null, nomFiles?: (File | null)[], facFiles?: (File | null)[]) {
   await preparar();
   const filas = await leer('Contratos!A:A');
   const id = c.id || crypto.randomUUID();
@@ -343,8 +371,17 @@ export async function saveContract(c: any, file?: File | null, facFile?: File | 
     const up = await subirPdf(f, `Nóminas ${y}`, `${n.tipo === 'finiquito' ? 'Finiquito' : 'Nómina'} ${n.fecha || ''} · ${c.titulo || 'Contrato'}.${ext}`);
     n.url = up.pdfUrl; n.fileId = up.pdfId;
   }
+  // Más facturas del mismo contrato (adelantos, una por función…): cada una con su archivo en «Facturas <año>».
+  const facs: any[] = Array.isArray(c.facturas) ? c.facturas : [];
+  for (let i = 0; i < facs.length; i++) {
+    const f = facFiles?.[i]; if (!f) continue;
+    const x = facs[i], y = String(x.fecha || c.fecha || '').slice(0, 4) || String(new Date().getFullYear());
+    const ext = (f.name.split('.').pop() || 'pdf').toLowerCase();
+    const up = await subirPdf(f, `Facturas ${y}`, `Factura ${x.num || x.fecha || ''} · ${c.titulo || 'Contrato'}.${ext}`);
+    x.url = up.pdfUrl; x.fileId = up.pdfId;
+  }
   const fila = [id, prev[1] || new Date().toISOString(), c.titulo || '', c.cliente || '', c.fecha || '', Number(c.importe) || 0, Number(c.agenciaPct) || 0,
-    Number(c.ivaPct) || 0, Number(c.retencionPct) || 0, pdfUrl, pdfId, c.notas || '', c.fechaConcierto || '', c.ciudad || '', c.alojamiento || 'no', c.desplazamiento || 'no', c.cobrado || 'no', c.fechaCobro || '', c.tipo || '', c.repertorio || '', c.debut || 'no', c.clienteNif || '', c.clienteDir || '', c.clienteEmail || '', c.facNum || prev[24] || '', c.facUrl || prev[25] || '', c.facId || prev[26] || '', c.modalidad || 'factura', c.ssPct ?? '', c.diasCot ?? '', noms.length ? JSON.stringify(noms) : '', c.ensayoIni || '', c.ensayoFin || '', c.calendario || 'no', c.calIds || '', c.estado || 'confirmado', c.fechaFin || ''];
+    Number(c.ivaPct) || 0, Number(c.retencionPct) || 0, pdfUrl, pdfId, c.notas || '', c.fechaConcierto || '', c.ciudad || '', c.alojamiento || 'no', c.desplazamiento || 'no', c.cobrado || 'no', c.fechaCobro || '', c.tipo || '', c.repertorio || '', c.debut || 'no', c.clienteNif || '', c.clienteDir || '', c.clienteEmail || '', c.facNum || prev[24] || '', c.facUrl || prev[25] || '', c.facId || prev[26] || '', c.modalidad || 'factura', c.ssPct ?? '', c.diasCot ?? '', noms.length ? JSON.stringify(noms) : '', c.ensayoIni || '', c.ensayoFin || '', c.calendario || 'no', c.calIds || '', c.estado || 'confirmado', c.fechaFin || '', facs.length ? JSON.stringify(facs) : '', c.facConcepto ?? prev[38] ?? ''];
   const n = idx > 0 ? idx + 1 : Math.max(filas.length, 1) + 1;
   await escribir(`Contratos!A${n}:${col(CAB.length)}${n}`, [fila]);
   return getData();

@@ -2,12 +2,17 @@
 // Cada zona de subida (label.drop) lleva detrás una fila .cam con «Hacer foto».
 // Las fotos se reducen y se juntan en un PDF (una página por foto), que se pone en el
 // input de la zona y dispara 'change', así el resto de la app lo trata como un PDF subido.
+// En las zonas con data-escanear (tickets de gasto) cada foto pasa antes por el escáner: recorte, escaneado y,
+// en la primera página, lectura de los datos. Lo revisado queda en input._lectura para no volver a leer el ticket.
 
 const MAX = 2000, CALIDAD = 0.82;
 const IC = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>';
 const fotos = new WeakMap<HTMLElement, Blob[]>();
-let propio = false;
+let propio = false, miNif = () => '';
 
+function aJpg(c: HTMLCanvasElement): Promise<Blob> {
+  return new Promise((ok, mal) => c.toBlob(b => b ? ok(b) : mal(new Error('foto')), 'image/jpeg', CALIDAD));
+}
 async function reduce(f: File): Promise<Blob> {
   let img: ImageBitmap | HTMLImageElement;
   try { img = await createImageBitmap(f, { imageOrientation: 'from-image' } as any); }
@@ -55,16 +60,25 @@ async function anade(cam: HTMLElement, f: File) {
   // Si el formulario se vació o se eligió otro archivo, se empieza de cero.
   let lista = fotos.get(drop) || [];
   if (!inp.files?.length) lista = [];
-  est.textContent = 'Preparando la foto…';
+  let hoja: Blob;
+  if (drop.hasAttribute('data-escanear')) {
+    const { escanear } = await import('./escaner');
+    const primera = !lista.length;
+    const r = await escanear(f, { leer: primera, miNif: miNif() }); if (!r) { pinta(cam); return; } // cancelado: todo queda como estaba
+    est.textContent = 'Preparando la foto…'; hoja = await aJpg(r.lienzo);
+    if (primera) (inp as any)._lectura = r.datos ? { campos: r.datos, texto: r.texto } : null;
+  } else { est.textContent = 'Preparando la foto…'; hoja = await reduce(f).catch(() => null as any); }
   try {
-    lista = [...lista, await reduce(f)]; fotos.set(drop, lista);
+    if (!hoja) throw new Error('foto');
+    lista = [...lista, hoja]; fotos.set(drop, lista);
     pon(inp, await fotosAPdf(lista, nombre(drop, lista.length)));
   } catch { est.textContent = 'No se ha podido usar la foto. Prueba otra vez.'; return; }
   pinta(cam);
 }
 
 /** Pone en marcha las filas «Hacer foto» de toda la página (también las que se añadan después). */
-export function iniciaFotos() {
+export function iniciaFotos(op: { miNif?: () => string } = {}) {
+  if (op.miNif) miNif = op.miNif;
   const tomar = document.createElement('input');
   tomar.type = 'file'; tomar.accept = 'image/*'; tomar.setAttribute('capture', 'environment'); tomar.className = 'sr'; tomar.tabIndex = -1;
   document.body.append(tomar);
@@ -75,7 +89,7 @@ export function iniciaFotos() {
     const t = (e.target as HTMLElement).closest?.('.cam button') as HTMLElement | null; if (!t) return;
     const cam = t.closest('.cam') as HTMLElement;
     if (t.classList.contains('camB')) { destino = cam; tomar.click(); }
-    else if (t.classList.contains('camQ')) { fotos.delete(dropDe(cam)); pon(inputDe(dropDe(cam)), null); pinta(cam); }
+    else if (t.classList.contains('camQ')) { fotos.delete(dropDe(cam)); (inputDe(dropDe(cam)) as any)._lectura = null; pon(inputDe(dropDe(cam)), null); pinta(cam); }
   });
 
   // Elegir un archivo normal en la zona borra las fotos de esa zona.
@@ -84,7 +98,7 @@ export function iniciaFotos() {
     const inp = e.target as HTMLInputElement; if (propio || inp === tomar) return;
     const drop = inp.closest?.('label.drop') as HTMLElement | null; if (!drop) return;
     const cam = drop.nextElementSibling as HTMLElement | null; if (!cam?.classList.contains('cam')) return;
-    fotos.delete(drop); pinta(cam);
+    fotos.delete(drop); pinta(cam); (inp as any)._lectura = null;
     const f = inp.files?.[0];
     if (f && f.type.startsWith('image/')) { e.stopImmediatePropagation(); inp.value = ''; anade(cam, f); }
   }, true);

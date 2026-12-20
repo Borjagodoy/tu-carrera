@@ -34,7 +34,7 @@ const faqs = [
   ['¿Sirve si me contratan con nómina?', 'Sí. Puedes tener contratos con factura y con nómina a la vez. La app separa lo que te retienen, lo que cotizas y te avisa si te toca hacer la renta por tener varios pagadores.'],
   ['Me dan el caché en neto, ¿sirve?', 'Sí. Al apuntar el contrato eliges si la cifra es bruta o neta. Si es neta, lo que te llega a la cuenta, la app calcula el bruto con el IVA y la retención.'],
   ['¿Puedo apuntar lo que aún no está cerrado?', 'Sí. Las propuestas y las audiciones van aparte, no cuentan para Hacienda y se convierten en contrato con un toque cuando te confirman.'],
-  ['¿Funciona en el móvil?', 'Sí. Se instala como una app desde el navegador y está pensada para usarla entre ensayo y ensayo.'],
+  ['¿Funciona en el móvil?', 'Sí. Se instala como una app desde el navegador y está pensada para usarla entre ensayo y ensayo. También funciona sin conexión: lo que apuntes se guarda y pasa a tu Drive al volver la red.'],
   ['¿Sirve fuera de España?', 'La agenda, los contratos, los viajes y los gastos sirven en cualquier país. Los modelos de Hacienda (303, 130 y 111) son de España.'],
 ];
 const TITULO = 'Tu Carrera: app para gestionar tu carrera de artista, facturas y Hacienda';
@@ -183,7 +183,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 </style>
 </head>
 <body>
-<a class="betab" id="betab" href="/beta"><b>Beta cerrada:</b> apúntate hasta el 20 de diciembre. <u>Quiero entrar</u></a>
+<a class="betab" id="betab" href="/beta"><b>Ya somos más de 10 fundadores.</b> Buscamos hasta 50: apúntate hasta el 31 de diciembre. <u>Quiero entrar</u></a>
 <header>
   <div class="wrap">
     <a class="logo" href="#inicio">tu carrera<span aria-hidden="true"></span></a>
@@ -266,7 +266,10 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
         <li>Contratos, propuestas y audiciones</li>
         <li>Agenda sin choques y Google Calendar</li>
         <li>Viajes y dónde dormir</li>
-        <li>Gastos con foto del tique</li>
+        <li>Gastos con foto o QR del tique</li>
+        <li>Dietas: lo que te queda cada día</li>
+        <li>Funciona sin conexión</li>
+        <li>Paquete para tu gestoría</li>
         <li>Facturas con tu logo</li>
         <li>Hacienda: 303, 130 y 111</li>
       </ul>
@@ -354,8 +357,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
       nombreDe(ref).then(n => { if (n) el.querySelector('b')!.textContent = `${n} te invita a Tu Carrera.`; });
     }
   } catch {}
-  // La franja de la beta desaparece al cerrar la inscripción (20 dic, 23:59 en Madrid).
-  if (Date.now() > Date.parse('2026-12-20T23:59:59+01:00')) document.getElementById('betab')!.hidden = true;
+  // La franja de la beta desaparece al cerrar la inscripción (31 dic, 23:59 en Madrid).
+  if (Date.now() > Date.parse('2026-12-31T23:59:59+01:00')) document.getElementById('betab')!.hidden = true;
   // Quien ya ha usado la app ve un acceso directo a su espacio.
   try { if (localStorage.getItem('mar-email')) { const e = document.getElementById('entrar'); if (e) e.textContent = 'Ir a mi carrera'; } } catch {}
 

@@ -189,6 +189,7 @@ button.hc{cursor:pointer}button.hc:hover{transform:translateY(-2px)}button.hc:fo
 .drop.on{border-color:var(--wine2);background:var(--rose)}
 .glin .fields [data-k].auto,#form .auto{background-color:#FFF4B0!important}
 .drop b{color:var(--wine2)}
+.gAlt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;font-size:13px;color:var(--soft);font-weight:400}.gAlt button{font:inherit;font-size:15px;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid #D9DBD5;background:#fff;color:var(--ink);cursor:pointer}.gAlt button:hover{border-color:var(--ink)}
 .cam{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
 .cam .camB{min-height:48px;gap:8px}
 .cam .camE:empty{display:none}
@@ -576,11 +577,12 @@ body.cargando main{opacity:.45;pointer-events:none;transition:opacity .2s}
 body[data-view=normas] .fab{display:none}
 @media(max-width:520px){.norma summary{display:grid;grid-template-columns:1fr auto;row-gap:6px}.ncaso{grid-row:2;grid-column:1;justify-self:start;margin:0}.norma summary::after{grid-row:1;grid-column:2}}
 .dlgS{border:1px solid var(--line);border-radius:16px;padding:24px;max-width:420px;width:calc(100% - 32px)}.dlgS::backdrop{background:#1F232855}.dlgS .ha{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
-.gcon{display:grid;gap:6px;font-weight:500;margin:4px 0 16px}
+.gcon{display:grid;gap:6px;font-weight:500;margin:4px 0 16px}.gcon .sub{font-weight:400}.gres{display:grid;gap:6px}.gopt{display:grid;gap:2px;text-align:left;width:100%;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;color:var(--ink);cursor:pointer;min-height:44px}.gopt:hover,.gopt:focus-visible{background:#F3F4F1}.gopt small{font-weight:400;color:#5C6066;font-size:14px}.gopt.gen{border-style:dashed}.gsel{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border:1px solid var(--ink);border-radius:12px;font-weight:600}.gsel small{display:block;font-weight:400;color:#5C6066;font-size:14px}
 .glin{border:0;margin:0 0 14px;padding:0}
 .glin:not(.sola){border:1px solid var(--line);border-radius:12px;padding:12px 14px 14px}
 .glin legend{display:flex;justify-content:space-between;align-items:center;width:100%;padding:0;font-weight:700}
 .glin.sola legend{display:none}
+.gpaso{margin:2px 0 0}
 .gquita{background:none!important;border:0!important;color:var(--soft)!important;min-height:32px!important;padding:0 6px!important;font-weight:500;text-decoration:underline}
 #gOtro{width:100%;margin-bottom:6px}
 
@@ -607,7 +609,7 @@ body[data-view=normas] .fab{display:none}
   .nomav { margin: 4px 0 6px; padding-left: 18px; color: var(--soft); display: grid; gap: 6px; }
   @media (max-width: 600px) { .nomdl { grid-template-columns: 1fr 1fr; } .nomdl dt, .nomdl dd { grid-row: auto; } }
 
-  .nomBox { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; margin-top: 4px; }
+  .nomBox, .facBox { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; margin-top: 4px; }
   .nrow { border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px 14px; margin: 0; min-width: 0; }
   .nrow legend { display: flex; gap: 12px; align-items: center; font-weight: 700; padding: 0 6px; }
   #nomL { display: grid; gap: 10px; }
@@ -727,6 +729,15 @@ dialog.m2 legend{font-size:17px}
 .mprog [aria-current=step]{color:var(--ink)}
 .mprog [aria-current=step] i{background:var(--mark);outline:1px solid #E8D36A}
 #dlgBien[data-ultimo=si] .msig{display:none}
+.sinred{position:sticky;top:0;z-index:30;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--ink);color:#fff;padding:10px max(5vw,16px);font-size:15px;line-height:1.35}
+.sinred .pt{width:10px;height:10px;border-radius:50%;background:var(--mark);flex:none}
+.sinred #sinRedT{flex:1 1 220px}
+.sinred .lnk{min-height:36px;padding:0 14px;color:var(--ink);font-size:14px;cursor:pointer}
+.sinred.sube{background:var(--mark2);color:var(--ink);border-bottom:1px solid var(--line)}
+.colaL{list-style:none;padding:0;margin:0 0 8px}.colaL li{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
+.colaL li span{flex:1 1 200px}.colaL small{color:var(--soft)}
+.tg:has(input:disabled){opacity:.45;cursor:default}
+
 #dlgBien:not([data-ultimo=si]) #bienOk{display:none}
 .dlgBien .bq{font-size:22px;line-height:1.25;font-weight:600;margin:4px 0 14px}
 .bopc{display:grid;gap:10px}
@@ -769,6 +780,26 @@ dialog.m2 legend{font-size:17px}
 dialog.m2 input[type=number]{-moz-appearance:textfield;appearance:textfield}
 dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 /* Próximo concierto: tarjeta sencilla, fecha en amarillo, una acción principal */
+.gdieta{display:grid;gap:10px;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.gdq{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:15px}
+.dseg{display:inline-flex;gap:4px}.dseg button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #D9DBD5;background:#fff;color:var(--ink);font:inherit;font-size:15px}
+.dseg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.dmet{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:10px}
+.dmet .dk,.dmet .dl{margin:0;font-size:13px;color:var(--soft)}.dmet .dq{margin:0;font-size:22px;font-weight:800;line-height:1.15;letter-spacing:-.01em}
+.dmet mark,.dhoy mark,.ddia mark{background:var(--mark);color:var(--ink);padding:0 4px;border-radius:3px}
+.dbar{display:flex;height:12px;border-radius:999px;background:#EEEFEC;overflow:hidden}.dbar i{display:block;height:100%;background:var(--ink)}.dbar i+i{background:var(--mark)}
+.dbar.mas i+i{background:#C9372C}
+.dver{all:unset;cursor:pointer;justify-self:start;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:8px 0}
+.dhoy{display:grid;gap:10px;background:var(--ink);color:#fff;border-radius:20px;padding:20px 24px;margin-bottom:18px}
+.dhoy .dk{margin:0;font-size:14px;color:#D6D8D3}.dhoy .dq{margin:0;font-size:clamp(24px,3vw,30px);font-weight:800;line-height:1.1}
+.dhoy .dbar{background:#3A3F45}.dhoy .dbar i{background:var(--mark)}.dhoy .dbar i+i{display:none}
+.dhoy .dac{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.dhoy .dbtn{background:#fff;color:var(--ink);border:0;min-height:48px;padding:0 20px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer}
+.dhoy .dver{color:#fff}
+.ddias{display:grid;gap:10px;margin:0 0 14px}
+.ddia{display:grid;gap:8px;border:1px solid var(--line);border-radius:16px;padding:14px 16px}.ddia.hoy{border:2px solid var(--ink)}
+.ddia .dt1{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.ddia .dt1 small{color:var(--soft);font-size:13px}
+.ddia .dt2{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px}
+.dtot{display:flex;justify-content:space-between;font-size:16px;margin:0 2px 14px}
 .hero3{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"dt ht ha";gap:20px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px 24px;margin-bottom:18px}
 .hero3 .dt.big{grid-area:dt;width:84px;height:88px;border-radius:16px;background:var(--mark);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
 .hero3 .dt.big b{font-family:Onest,system-ui,sans-serif;font-size:40px;font-weight:700;letter-spacing:-.04em}
@@ -811,6 +842,78 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
 .betabar p{margin:0}.betabar b{font-weight:700}
 .betabar a{color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
 .betabar button{background:none;border:0;color:var(--ink);font-size:20px;line-height:1;padding:0 4px;min-height:0;cursor:pointer;flex:none}
+
+/* Contratos con menos ruido (20 dic): una fila de cabecera, solo buscador, lista en filas sin cajas. */
+.ctipo,.cvista{display:flex;gap:4px;margin:0;max-width:100%;overflow-x:auto}
+.cvista{margin-left:auto}
+.ctipo button,.cvista button{all:unset;box-sizing:border-box;cursor:pointer;min-height:40px;padding:0 12px;border-radius:999px;font-weight:600;color:var(--soft);white-space:nowrap;display:inline-flex;align-items:center}
+.ctipo button[aria-selected=true],.cvista button[aria-selected=true]{background:var(--surf);color:var(--ink)}
+.ctipo button:focus-visible,.cvista button:focus-visible{outline:3px solid var(--wine2)}
+.ctipo small{margin-left:6px;font-size:13px;font-weight:500;opacity:.7}.ctipo small:empty{display:none}
+.cbar{display:flex!important;gap:8px;margin:0}
+.cbar.poco,.cbar[hidden]{display:none!important}
+.cfil{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'tipo vista' 'bus bus';gap:10px 12px;align-items:center;margin:0 0 8px}
+.cfil .ctipo{grid-area:tipo}.cfil .cbar{grid-area:bus}.cfil .cvista{grid-area:vista;justify-self:end}
+.cvista button{gap:6px}.cvista svg{display:none}
+.cbar #buscar{flex:1;min-width:0}
+.cbar .cord{background:none!important;border:0!important;color:var(--soft)!important;padding:0 6px!important;font-weight:500!important}
+#lista .gm{margin-left:0}
+#lista .gq>.gm,#lista .gq>div>.gm{margin-left:14px}
+#lista .gm>summary{border-bottom:0;padding:16px 2px 4px}
+#lista .gm>summary .gt>b{font-size:15px;color:var(--soft);font-weight:600}
+#lista .gm>summary .sub{font-size:13px}
+#lista .gm>.list,#lista .gq>.list,#lista>div>.list{display:block;margin:0;padding:0}
+#lista .cc{background:none;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:4px 0}
+#lista .cc:hover{box-shadow:none}
+#lista .cc.prop .dt{outline:1px dashed var(--soft);outline-offset:-1px}
+#lista .ccmain{padding:10px 0}
+#lista .dt{width:50px;height:52px}#lista .dt.mes b{font-size:15px}
+#lista .ccT{font-size:17px}
+#lista .ccS{color:var(--soft)}
+#lista .ccN b{font-size:18px}
+#lista .ccP:empty{display:none}
+.more summary.mas{cursor:pointer;width:40px;height:40px;border-radius:999px;display:grid;place-content:center;font-size:22px;line-height:1;color:var(--soft)}
+.more summary.mas:hover,.more[open] summary.mas{background:var(--surf);color:var(--ink)}
+.more summary.mas:focus-visible{outline:3px solid var(--wine2)}
+@media(max-width:700px){
+ .cfil{grid-template-areas:'tipo tipo' 'bus vista'}
+ .cvista svg{display:block}.cvista .t,.cord .t{display:none}.cbar .cord{font-size:20px!important;padding:0 10px!important}.cvista button{padding:0 10px;min-height:44px}
+ #lista .cc{padding:2px 0}
+ #lista .ccA{padding:0 0 10px 62px}
+ .more summary.mas{width:44px;height:44px}
+}
+/* ===== Revisión de estilos (20 dic 2026): móvil 360/390 y escritorio ===== */
+/* Cabecera y contenido alineados al mismo ancho en escritorio */
+main{max-width:calc(1100px + 2 * max(5vw,16px))}
+/* Viajes: «Casas recomendadas» en su propia línea, no pegado a «Aún sin datos» */
+.vjb .sub{display:block}
+.vjb .alrec{display:flex;width:fit-content;max-width:100%;margin:8px 0 0;border-radius:14px}
+.btn3.alrec{border-radius:14px}
+/* «Ya pasados» se ve plegable */
+.pasados>summary{list-style:none;gap:8px}
+.pasados>summary::-webkit-details-marker{display:none}
+.pasados>summary::before{content:'›';flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--surf,#F3F4F1);font-size:16px;line-height:1;transition:transform .15s}
+.pasados[open]>summary::before{transform:rotate(90deg)}
+@media(prefers-reduced-motion:reduce){.pasados>summary::before{transition:none}}
+/* Etiquetas (Próximo, Falta la factura…) con su altura, no estiradas como botones */
+.row .pill{align-self:center;min-height:28px}
+/* Menú lateral: el contador baja de línea si no cabe */
+.dnav a{flex-wrap:wrap;row-gap:0}
+/* Primeros pasos: 2 × 2 en escritorio */
+@media(min-width:781px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Filtros de Ingresos y Gastos: una fila ordenada en escritorio */
+@media(min-width:701px){
+ .gbar:has(select){display:grid;grid-template-columns:auto minmax(180px,1fr) minmax(0,170px) minmax(0,200px);align-items:end}
+ .gbar:has(select) select{width:100%}
+ .gbar:has(select)>button:not(.gfil){grid-column:1/-1;justify-self:end;margin:0}
+}
+/* Ventanas: el error de un campo no desplaza la cabecera fuera de la pantalla */
+dialog.m2{overflow:clip}
+/* «Nueva cita»: tres botones en el pie sin cortarse en móvil */
+@media(max-width:700px){
+ #dlgX .foot{flex-wrap:wrap;row-gap:8px}
+ #dlgX .foot #xGasto{order:-1;flex:1 1 100%}
+}
 </style>
 </head>
 <body data-client={CLIENT}>
@@ -828,6 +931,7 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
 <div id="app">
 <aside class="betabar" id="betabar" aria-label="Versión beta"><div><p><b>Versión beta.</b> Seguimos trabajando para darte la mejor experiencia y tu opinión nos ayuda mucho. Cuéntanos qué mejorarías en <a href="mailto:hola@tucarrera.app?subject=Opini%C3%B3n%20sobre%20la%20beta">hola@tucarrera.app</a></p><button type="button" id="betaX" aria-label="Ocultar aviso">×</button></div></aside>
 <script is:inline>(function(){var b=document.getElementById('betabar');try{if(sessionStorage.getItem('tc-betax'))b.hidden=true}catch(e){}document.getElementById('betaX').onclick=function(){b.hidden=true;try{sessionStorage.setItem('tc-betax','1')}catch(e){}}})()</script>
+<div class="sinred" id="sinRed" role="status" hidden><span class="pt" aria-hidden="true"></span><span id="sinRedT"></span><button type="button" class="lnk" id="sinRedB" hidden></button></div>
 <header>
   <div class="top">
     <div><h1 id="saludo">Hola</h1><p id="hoyTxt"></p></div>
@@ -854,6 +958,7 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
       <ol class="steps" id="onbSteps"></ol>
     </section>
     <section class="hero3" id="hero" aria-labelledby="heroT"></section>
+    <section class="dhoy" id="dHoy" hidden aria-label="Dietas de hoy"></section>
 
     <div class="home2">
       <section class="panel" aria-labelledby="pendT">
@@ -890,17 +995,14 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
     </nav>
     <div class="dcont">
   <div class="view" data-view="contratos" hidden>
-  <div class="listh"><h2>Contratos</h2>
-    <div class="acts2">
-      <div class="seg" role="tablist" aria-label="Vista"><button type="button" role="tab" id="vLista" aria-selected="true">Lista</button><button type="button" role="tab" id="vCal" aria-selected="false">Calendario</button></div>
-    </div>
-  </div>
-  <div class="seg ctipo" role="tablist" aria-label="Qué ver" id="cTipo"><button type="button" role="tab" data-t="conf" aria-selected="true">Confirmados<small class="num"></small></button><button type="button" role="tab" data-t="propuesta" aria-selected="false">Propuestas<small class="num"></small></button><button type="button" role="tab" data-t="otro" aria-selected="false">Otros<small class="num"></small></button></div>
+  <h2 class="vh">Contratos</h2>
+  <div class="cfil">
+    <div class="ctipo" role="tablist" aria-label="Qué ver" id="cTipo"><button type="button" role="tab" data-t="conf" aria-selected="true">Confirmados<small class="num"></small></button><button type="button" role="tab" data-t="propuesta" aria-selected="false">Propuestas<small class="num"></small></button><button type="button" role="tab" data-t="otro" aria-selected="false">Otros<small class="num"></small></button></div>
   <div class="cbar" id="cBar">
-    <input id="buscar" type="search" placeholder="Buscar concierto, teatro, ciudad…" aria-label="Buscar" />
-    <select id="cAnio" aria-label="Año"><option value="">Año</option></select>
-    <select id="cMes" aria-label="Mes"><option value="">Mes</option></select>
+    <input id="buscar" type="search" placeholder="Buscar: nombre, ciudad, mes, año…" aria-label="Buscar" />
     <button type="button" class="cord" id="cOrd" data-v="desc" aria-label="Cambiar el orden">↓ Recientes</button>
+  </div>
+    <div class="cvista" role="tablist" aria-label="Vista"><button type="button" role="tab" id="vLista" aria-selected="true" title="Lista"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span class="t">Lista</span></button><button type="button" role="tab" id="vCal" aria-selected="false" title="Calendario"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="t">Calendario</span></button></div>
   </div>
   <p class="sub" id="cRes" hidden></p>
   <div class="list" id="lista"></div>
@@ -984,6 +1086,7 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
         <button type="button" role="tab" data-tab="con">Contratos e impuestos</button>
         <button type="button" role="tab" data-tab="obj">Objetivos</button>
         <button type="button" role="tab" data-tab="inv">Invita y gana</button>
+        <button type="button" role="tab" data-tab="off">Sin conexión</button>
         <button type="button" role="tab" data-tab="cta">Cuenta</button>
       </nav>
       <div class="pcont">
@@ -1068,6 +1171,14 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
           <p class="gnote" style="margin:0" id="invUso">Todavía no cobramos: cuando empiecen los planes de pago, empezarás con tus meses de Artista gratis. No caducan.</p>
         </div>
         <p class="sub" id="invOff" hidden>Las invitaciones se activan en unos días. Vuelve pronto.</p>
+      </section>
+      <section class="panel psec" data-sec="off"><div class="ph"><span class="hci"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8.5a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 15.5a5 5 0 0 1 6 0"/><circle cx="12" cy="19" r="1"/></svg></span><div><h3 class="h3">Usar la app sin conexión</h3><p class="sub">Tus contratos, viajes y gastos se ven siempre sin internet, y lo que apuntes se sube solo al volver la red.</p></div></div>
+        <div class="toggles">
+          <label class="tg"><input type="checkbox" id="offDocs" /><span class="sw"></span><span><b>Guardar documentos en este <span class="dispo">móvil</span></b><small>Contratos, facturas, nóminas y tickets. También deja listo el lector de tickets</small></span></label>
+          <label class="tg"><input type="checkbox" id="offWifi" /><span class="sw"></span><span><b>Bajarlos solo con wifi</b><small>Para no gastar tus datos móviles</small></span></label>
+        </div>
+        <p class="sub" id="offUso" style="margin-top:12px"></p>
+        <p class="sub" style="margin-top:8px">Sin conexión no se puede: entrar por primera vez con Google, subir PDF a Drive, crear eventos en tu calendario ni cambiar la moneda de tickets extranjeros. Se hace solo al volver la red.</p>
       </section>
       <section class="panel psec" data-sec="cta"><div class="ph"><span class="hci"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l3-4h12l3 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 7h18"/></svg></span><div><h3 class="h3">Tu cuenta y tus datos</h3><p class="sub" id="pCuenta">Todo se guarda en tu Google Drive. Solo tú tienes acceso.</p></div></div>
         <div class="acts2"><a class="btn3" id="driveBtn" target="_blank" rel="noopener" hidden>Abrir mi carpeta de Drive</a><a class="btn3" id="hojaBtn" target="_blank" rel="noopener" hidden>Abrir la hoja de cálculo</a><button type="button" class="btn3" id="salir" hidden>Cerrar sesión</button></div>
@@ -1239,17 +1350,11 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
           <label class="solo-nom">Retención de IRPF en la nómina<span class="pct"><input name="retNom" type="number" min="0" max="50" step="0.01" inputmode="decimal" /></span><small class="sub">Mínimo 2&nbsp;% para artistas. Mira tu nómina.</small></label>
           <label class="solo-nom">Seguridad Social que te descuentan<span class="pct"><input name="ssPct" type="number" min="0" max="20" step="0.01" inputmode="decimal" /></span><small class="sub">Suele rondar el 6,5&nbsp;%.</small></label>
           <label class="solo-nom">Días cotizados (opcional)<input name="diasCot" type="number" min="0" max="366" step="1" inputmode="numeric" placeholder="Ensayos incluidos" /></label>
-          <div class="solo-nom nomBox full">
-            <b>Nóminas de este contrato</b>
-            <span class="sub">Una por cada pago: las mensuales y, al acabar, el finiquito. Con ellas las cuentas usan lo que pone en tus nóminas.</span>
-            <div id="nomL"></div>
-            <button type="button" class="btn3" id="nomAdd">+ Añadir nómina o finiquito</button>
-          </div>
           <label class="tg full"><input type="checkbox" name="cobrado" /><span class="sw"></span><span><b>Ya me han pagado</b><small>Si no, te recordaremos que está pendiente de cobro</small></span></label>
         </div>
         </section>
         <section class="paso" data-opcional="si">
-        <h4 class="step"><span>3</span>Alojamiento y desplazamiento</h4>
+        <h4 class="step"><span>3</span>Viaje</h4>
         <div class="toggles">
           <label class="tg"><input type="checkbox" name="alojamiento" /><span class="sw"></span><span><b>Necesito alojamiento</b><small>Aparecerá en «Viajes › Alojamiento»</small></span></label>
           <label class="tg"><input type="checkbox" name="desplazamiento" /><span class="sw"></span><span><b>Necesito desplazamiento</b><small>Tren, avión o coche. Aparecerá en «Viajes › Desplazamiento»</small></span></label>
@@ -1258,10 +1363,22 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
         <section class="paso" data-opcional="si">
         <h4 class="step"><span>4</span>Documentos</h4>
         <label class="drop" id="drop"><input name="pdf" type="file" accept="application/pdf,image/jpeg,image/png" class="sr" /><b id="dropTxt">Toca aquí o arrastra el PDF</b><span class="lbl" id="pdfActual"></span></label><div class="cam"><button type="button" class="btn3 camB"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Hacer foto</button><button type="button" class="btn3 camQ" hidden>Quitar fotos</button><span class="camE lbl"></span></div>
-        <details class="opts solo-fac" id="facPrev" style="margin-top:12px"><summary>¿Ya emitiste la factura de este concierto?</summary>
+        <div class="solo-nom nomBox" style="margin-top:14px">
+          <b>Nóminas de este contrato</b>
+          <span class="sub">Añade una por cada pago: las mensuales y, al acabar, el finiquito. Con ellas las cuentas usan lo que pone en tus nóminas.</span>
+          <div id="nomL"></div>
+          <button type="button" class="btn3" id="nomAdd">+ Añadir nómina o finiquito</button>
+        </div>
+        <details class="opts solo-fac" id="facPrev" style="margin-top:12px"><summary>¿Ya emitiste la factura de este concierto? Puedes añadir varias</summary>
           <div class="fields" style="margin-top:10px">
             <label class="solo-fac">Número de la factura<input name="facNumPrev" placeholder="Ej.: 2026-014" /></label>
             <label class="drop full" id="facDrop"><input name="facFile" type="file" accept="application/pdf,image/jpeg,image/png" class="sr" /><b id="facDropTxt">Arrastra aquí la factura que ya enviaste o toca para elegirla</b><span class="lbl" id="facActual">Se guarda en tu carpeta de facturas del año.</span></label><div class="cam full"><button type="button" class="btn3 camB"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Hacer foto</button><button type="button" class="btn3 camQ" hidden>Quitar fotos</button><span class="camE lbl"></span></div>
+            <div class="facBox full">
+              <span class="sub">¿Este contrato lleva más de una factura (por ejemplo, una por función o un adelanto)? Añade aquí las demás.</span>
+              <div id="facL"></div>
+              <span class="sub" id="facResto"></span>
+              <button type="button" class="btn3" id="facAdd">+ Añadir otra factura</button>
+            </div>
           </div>
         </details>
         <label style="margin-top:12px">Notas (opcional)<textarea name="notas" placeholder="Ensayos, viaje, contacto…"></textarea></label>
@@ -1284,6 +1401,13 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
   </form>
 </dialog>
 
+<template id="tFac"><fieldset class="nrow frow"><legend><span class="fnum"></span><button type="button" class="gquita fquita">Quitar</button></legend>
+  <div class="fields">
+    <label>Número de la factura<input data-f="num" placeholder="Ej.: 2026-015" /></label>
+    <label>Fecha<input data-f="fecha" type="date" /></label>
+    <label>Importe sin IVA<span class="eur"><input data-f="base" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" /></span></label>
+    <label class="drop full fdrop"><input type="file" accept="application/pdf,image/jpeg,image/png" class="sr" /><b class="fdt">Arrastra aquí la factura o toca para elegirla</b><span class="lbl ffa">Se guarda en tu carpeta de facturas del año.</span></label><div class="cam full"><button type="button" class="btn3 camB"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Hacer foto</button><button type="button" class="btn3 camQ" hidden>Quitar fotos</button><span class="camE lbl"></span></div>
+  </div></fieldset></template>
 <template id="tNom"><fieldset class="nrow"><legend><span class="nnum"></span><button type="button" class="gquita nquita">Quitar</button></legend>
   <div class="fields">
     <label>¿Qué es?<select data-n="tipo"><option value="nomina">Nómina</option><option value="finiquito">Finiquito</option></select></label>
@@ -1361,7 +1485,7 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
   <form class="dlg" id="formG" method="dialog" novalidate>
     <button type="button" class="x" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button>
     <h2 id="gTit">Nuevo gasto</h2>
-    <label class="gcon">¿De qué concierto es?<select name="contratoId" id="gCon"></select><small class="sub" id="gConAyuda">Si es de un concierto, puedes apuntar varios gastos de golpe: tren, hotel, taxi…</small></label>
+    <div class="gcon"><label for="gConBus">¿De qué concierto es?</label><input type="hidden" name="contratoId" id="gCon" /><div class="gsel" id="gConSel" hidden><span id="gConTxt"></span><button type="button" class="btn3 sm" id="gConCambia">Cambiar</button></div><div id="gConPick"><input id="gConBus" type="search" autocomplete="off" placeholder="Escribe: nombre, cliente, ciudad o mes" /><div class="gres" id="gConLista"></div><small class="sub" id="gConRes" aria-live="polite"></small></div><small class="sub" id="gConAyuda">Si es de un concierto, puedes apuntar varios gastos de golpe: tren, hotel, taxi…</small></div>
     <div id="gLineas"></div>
     <button type="button" class="btn3" id="gOtro" hidden>+ Añadir otro gasto de este concierto</button>
     <div class="foot"><button type="button" class="ghost" id="gBorrar" hidden>Borrar</button><span style="flex:1"></span><button type="button" class="ghost" id="gCancel" data-cierra>Cancelar</button><button type="submit" class="btn2" id="gGuardar">Guardar gasto</button></div>
@@ -1370,20 +1494,39 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
     <fieldset class="glin">
       <legend><span class="gnum"></span><button type="button" class="gquita" aria-label="Quitar este gasto">Quitar</button></legend>
       <div class="fields">
+        <label class="drop full gdrop" data-escanear><input data-k="factura" type="file" accept="application/pdf,image/jpeg,image/png" class="sr" /><b class="gdt">Primero, sube el ticket o la factura (PDF o foto)</b><span class="lbl gfa">Leemos los datos y rellenamos el gasto por ti. Sin factura no se puede deducir.</span></label><div class="cam full"><button type="button" class="btn3 camB"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Hacer foto</button><button type="button" class="btn3 camQ" hidden>Quitar fotos</button><span class="camE lbl"></span></div>
+        <p class="full sub gpaso">Revisa los datos. Si algo no se ha leído bien, cámbialo a mano.</p>
         <label class="full">¿Qué has pagado?<input data-k="concepto" placeholder="Ej.: Tren Madrid–Segovia" /></label>
-        <label>Tipo de gasto<select data-k="categoria" class="gcat"></select></label>
+        <label>Tipo de gasto<select data-k="categoria" class="gcat"></select><small class="sub gcp" hidden></small></label>
         <label>Fecha de la factura<input data-k="fecha" type="date" /></label>
         <label>Importe total (con IVA)<span class="eur"><input data-k="total" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" /></span><small class="sub gdes">Lo que has pagado, con impuestos incluidos.</small></label>
+        <div class="full gdieta" hidden><input type="hidden" data-k="dieta" />
+          <div class="gdq"><span>¿Duermes fuera esa noche?</span><span class="dseg"><button type="button" data-n="noche">Sí</button><button type="button" data-n="dia">No</button></span></div>
+          <div class="gdq"><span>¿Dónde?</span><span class="dseg"><button type="button" data-p="es">España</button><button type="button" data-p="ext">Otro país</button></span></div>
+          <small class="sub gdo"></small>
+          <div class="dmet" aria-live="polite"><p class="dk"></p><p class="dq"></p><div class="dbar" aria-hidden="true"><i></i><i></i></div><p class="dl"></p><button type="button" class="dver">Ver todos los días del viaje</button></div>
+        </div>
         <label>IVA de la factura<select data-k="ivaPct"><option value="21">21 %</option><option value="10">10 %</option><option value="4">4 %</option><option value="0">Sin IVA</option></select></label>
         <label>¿Lleva retención de IRPF?<select data-k="irpfPct"><option value="0">No</option><option value="15">Sí, 15 %</option><option value="7">Sí, 7 %</option><option value="19">Sí, 19 % (alquiler)</option></select><small class="sub">Si te factura un profesional con IRPF, tú ingresas esa retención a Hacienda.</small></label>
         <label>Parte que es de trabajo<span class="pct"><input data-k="deduciblePct" type="number" min="0" max="100" step="5" /></span><small class="sub">100 si es solo para tu trabajo.</small></label>
-        <label class="drop full gdrop"><input data-k="factura" type="file" accept="application/pdf,image/jpeg,image/png" class="sr" /><b class="gdt">Arrastra aquí la factura o toca para elegirla (PDF o foto)</b><span class="lbl gfa">Sin factura no se puede deducir.</span></label><div class="cam full"><button type="button" class="btn3 camB"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Hacer foto</button><button type="button" class="btn3 camQ" hidden>Quitar fotos</button><span class="camE lbl"></span></div>
         <label class="full">Notas (opcional)<textarea data-k="notas"></textarea></label>
       </div>
     </fieldset>
   </template>
 </dialog>
 
+<dialog data-m="centro" id="dlgDiet" aria-labelledby="dDietT">
+  <div class="dlg">
+    <button type="button" class="x" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button>
+    <h2 id="dDietT">Dietas del viaje</h2>
+    <p class="sub" id="dDietS" style="margin:-6px 0 6px"></p>
+    <p class="sub" style="margin:0 0 14px">Lo máximo que puedes deducir en comidas cada día. Sale de tus fechas y de si tienes alojamiento esa noche.</p>
+    <div class="ddias" id="dDias"></div>
+    <p class="dtot"><span>Total deducible en comidas</span><b id="dDietTot"></b></p>
+    <div class="acts2" style="justify-content:flex-start"><button type="button" class="btn2" id="dDietAdd">+ Añadir comida</button></div>
+    <p class="sub" style="margin:14px 0 0;font-size:13px">España: 26,67 € sin noche fuera, 53,34 € con noche. Extranjero: 48,08 € y 91,35 €. Solo si pagas con tarjeta o Bizum en un bar o restaurante. No es asesoría fiscal.</p>
+  </div>
+</dialog>
 <dialog data-m="centro" id="dlgInv" aria-labelledby="dInvT">
   <div class="dlg">
     <button type="button" class="x" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button>
@@ -1405,7 +1548,7 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
   <form class="dlg" id="formBien" method="dialog" novalidate>
     <button type="button" class="x" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button>
     <h2 id="bienTit">Vamos a dejar lista tu primera factura</h2>
-    <p class="sub">Tres preguntas, menos de un minuto. Solo lo que tiene que llevar una factura.</p>
+    <p class="sub">Cuatro preguntas, menos de un minuto. Casi todo es lo que tiene que llevar una factura.</p>
     <div class="pasos">
       <section class="paso">
         <h4 class="step"><span>1</span>Tu nombre</h4>
@@ -1431,6 +1574,15 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
           <label><input type="radio" name="bRet" value="7" /><span><b>Empecé hace menos de 3 años</b><small>Te retienen el 7 %</small></span></label>
           <label><input type="radio" name="bRet" value="15" checked /><span><b>Más de 3 años</b><small>Te retienen el 15 %, lo normal</small></span></label>
           <label><input type="radio" name="bRet" value="15" /><span><b>No lo sé</b><small>Ponemos el 15 % y lo cambias cuando quieras</small></span></label>
+        </div>
+      </section>
+      <section class="paso">
+        <h4 class="step"><span>4</span>Sin conexión</h4>
+        <p class="bq">¿Guardar tus documentos en este <span class="dispo">móvil</span>?</p>
+        <p class="sub" style="margin:-4px 0 12px">Así ves tus contratos, facturas y tickets aunque no tengas cobertura: en un teatro, en el tren o en el avión.</p>
+        <div class="bopc" role="radiogroup">
+          <label><input type="radio" name="bOff" value="1" checked /><span><b>Sí, guárdalos aquí</b><small>Ocupan poco y se bajan solo con wifi</small></span></label>
+          <label><input type="radio" name="bOff" value="0" /><span><b>No, solo con internet</b><small>Tus datos se verán igual sin conexión; los documentos, no</small></span></label>
         </div>
         <p class="sub bfin">Después apuntamos tu primer contrato. Lo puedes cambiar todo en Perfil. No es asesoría fiscal: si dudas, pregunta a tu gestoría.</p>
       </section>
@@ -1458,6 +1610,7 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
     <h2 id="tipoTit">¿Qué quieres añadir?</h2>
     <div class="tipos">
       <button type="button" data-t="contrato"><b>Contrato</b><small>Ya está cerrado: con caché, factura o nómina</small></button>
+      <button type="button" data-t="gasto"><b>Gasto</b><small>Algo que has pagado por tu trabajo: viaje, comida, partituras…</small></button>
       <button type="button" data-t="propuesta"><b>Propuesta</b><small>Te lo han ofrecido, pero aún no está confirmado</small></button>
       <button type="button" data-t="otro"><b>Otros</b><small>Audición, prueba o cita sin contrato ni factura. Puedes apuntarle gastos y viaje</small></button>
     </div>
@@ -1522,6 +1675,9 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
     <button type="button" class="x" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button>
     <h2>Crear factura</h2>
     <p class="sub" id="fSub" style="margin:-8px 0 14px"></p>
+    <div class="fields" style="margin-bottom:14px">
+      <label class="full">Concepto<textarea name="concepto" rows="3" required></textarea><small class="sub">Lo que aparece en la factura. Viene del contrato; escríbelo como quieras.</small></label>
+    </div>
     <div class="form2">
       <fieldset><legend>Para quién</legend><div class="fields">
         <label class="full">Nombre o empresa<input name="cliente" list="dlCli" autocomplete="off" required /></label>
@@ -1554,6 +1710,16 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
 
 
 <div class="toast" id="toast" role="status" popover="manual"></div>
+<dialog data-m="centro" id="dlgCola">
+  <form class="dlg" method="dialog">
+    <button type="button" class="x" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button>
+    <h2>Cambios por subir</h2>
+    <p class="sub" style="margin:-6px 0 14px">Los hiciste sin conexión. Ya se ven en la app y se suben solos a tu Drive al volver la red, en este orden.</p>
+    <ul class="colaL" id="colaL"></ul>
+    <p class="sub" id="colaVacia" hidden>Todo subido.</p>
+    <div class="foot"><span style="flex:1"></span><button type="button" class="btn3" id="colaR" hidden>Reintentar ahora</button><button type="submit" class="btn2">Entendido</button></div>
+  </form>
+</dialog>
 <dialog id="dlgS" class="dlgS" aria-labelledby="sTit">
   <h2 id="sTit" class="h3">Renueva tu acceso a Google</h2>
   <p class="sub">Por seguridad, Google pide confirmarlo cada cierto tiempo. Lo que estabas guardando no se pierde: se guarda al pulsar.</p>
@@ -1576,14 +1742,16 @@ dialog.m2 input[type=number]::-webkit-inner-spin-button,dialog.m2 input[type=num
 <script>
 const $ = (s: string) => document.querySelector(s) as any;
 import * as G from '../../lib/google';
-import { crearFactura, siguienteNumero, COLORES_FACTURA, colorClaro } from '../../lib/factura';
+import { crearFactura, conceptoFactura, siguienteNumero, COLORES_FACTURA, colorClaro } from '../../lib/factura';
 import JSZip from 'jszip';
 import { iniciaModales, irACampo } from '../../lib/modal';
 import { iniciaFotos } from '../../lib/foto';
+import { claveComercio, recuerda, aprende, tipoProbable } from '../../lib/comercios';
 iniciaModales();
-iniciaFotos();
+iniciaFotos({ miNif: () => state.ajustes?.fNif || '' });
 import { urlAloj, urlRecomendar } from '../../lib/alojamientos';
 import * as I from '../../lib/invita';
+import * as SR from '../../lib/sinred';
 I.capturaRef();
 const CLIENT = document.body.dataset.client || '';
 const DEMO = !CLIENT;
@@ -1605,6 +1773,16 @@ function toast(t: string) { const el = $('#toast'); el.textContent = t; try { el
 const esNom = (c: any) => c?.modalidad === 'nomina';
 /** Nóminas reales subidas a un contrato (mensuales y finiquito). */
 function nomsDe(c: any): any[] { let n = c?.nominas; if (typeof n === 'string') { try { n = JSON.parse(n); } catch { n = []; } } return Array.isArray(n) ? n.filter((x: any) => x && +x.bruto > 0) : []; }
+/** Facturas de más de un contrato (la primera es facNum/facUrl). */
+function facsDe(c: any): any[] { let n = c?.facturas; if (typeof n === 'string') { try { n = JSON.parse(n); } catch { n = []; } } return Array.isArray(n) ? n.filter((x: any) => x && (+x.base > 0 || x.url || x.num)) : []; }
+/** Partes facturadas de un contrato: la primera se queda con lo que falta del caché; cada una con su fecha (para el trimestre). */
+function partesFac(c: any): any[] {
+  const ex = facsDe(c), base = +c.importe || 0, primera = { num: c.facNum || '', fecha: c.fecha, url: c.facUrl || '', fileId: c.facId || '', primera: true };
+  if (!ex.length) return [{ ...primera, base }];
+  const resto = Math.max(0, base - ex.reduce((t: number, x: any) => t + (+x.base || 0), 0));
+  return [{ ...primera, base: resto }, ...ex.map((x: any) => ({ ...x, base: +x.base || 0, fecha: x.fecha || c.fecha }))].filter((x: any, i: number) => i > 0 || x.base > 0 || x.num);
+}
+const calcParte = (c: any, p: any) => calc({ ...c, importe: p.base }, state.ajustes);
 const netoNomina = (n: any) => n.neto !== '' && n.neto !== undefined && +n.neto > 0 ? +n.neto : (+n.bruto || 0) - (+n.irpf || 0) - (+n.ss || 0);
 const SS_NOM = 6.55; // aprox. trabajador con contrato temporal: contingencias comunes 4,70 + desempleo 1,60 + FP 0,10 + MEI 0,15
 function calc(c: any, a: any) {
@@ -1674,7 +1852,7 @@ function hacienda(y: number) {
       enY.forEach((n: any) => { nom.bruto += +n.bruto || 0; nom.ret += +n.irpf || 0; nom.ss += +n.ss || 0; });
     } else if (String(c.fecha).startsWith(String(y))) { const k = calc(c, a); nom.n++; nom.bruto += k.base; nom.ret += k.ret; nom.ss += k.ss; nom.dias += +c.diasCot || 0; nom.pagadores.add(pag); }
   });
-  del.filter((c: any) => !esNom(c)).forEach((c: any) => { const k = calc(c, a), t = q[trim(c.fecha)]; t.ivaRep += k.iva; t.ivaSop += k.ivaAg; t.rend += k.rend; t.ret += k.ret; t.ingresos += k.base; if (k.ret > 0) t.conRet += k.base; });
+  state.contratos.filter((c: any) => !esNom(c)).forEach((c: any) => partesFac(c).forEach((p: any) => { if (!String(p.fecha).startsWith(String(y))) return; const k = calcParte(c, p), t = q[trim(p.fecha)]; t.ivaRep += k.iva; t.ivaSop += k.ivaAg; t.rend += k.rend; t.ret += k.ret; t.ingresos += k.base; if (k.ret > 0) t.conRet += k.base; }));
   const gas = (state.gastos || []).filter((x: any) => String(x.fecha).startsWith(String(y)));
   gas.forEach((x: any) => { const k = calcG(x), t = q[trim(x.fecha)]; t.ivaSop += k.ivaDed; t.rend -= k.dedu; t.r111 += k.ret; });
   const totIng = q.reduce((s, t) => s + t.ingresos, 0), totRet = q.reduce((s, t) => s + t.conRet, 0);
@@ -1712,9 +1890,109 @@ function demoLoad() { try { const s = JSON.parse(localStorage.getItem('mar-demo5
 ], clientes: [{ id: 'k1', nombre: 'Teatro de ejemplo', nif: 'B00000000', dir: 'Calle Mayor 1\n06001 Badajoz', email: 'administracion@teatro.example', tel: '', contacto: '', notas: 'Pagan a 30 días' }], ajustes: { ...AJ_DEF, metaConciertos: 8, metaIngresos: 20000, metaDebuts: 2 } }; }
 function demoSave() { try { localStorage.setItem('mar-demo5', JSON.stringify({ contratos: todosC(), viajes: state.viajes, gastos: state.gastos, clientes: state.clientes, ajustes: state.ajustes })); } catch {} }
 
+let subiendo = false, modoSinRed = false;
+/** Sube en orden lo apuntado sin conexión. Se para al primer fallo de red; un error de Google se queda marcado para reintentar o descartar. */
+async function subePendientes(forzar = false): Promise<any> {
+  if (subiendo || DEMO || !navigator.onLine || !G.conectado()) return null;
+  const lista = await SR.cola(); if (!lista.length) return null;
+  subiendo = true; avisoCola();
+  let d: any = null, n = 0;
+  try {
+    for (const x of lista) {
+      if (x.err && !forzar) continue; // lo que falló espera a «Reintentar» o «Descartar»
+      try {
+        const c = x.payload?.contrato;
+        if (x.action === 'saveContract' && c?.calendario === 'si' && !c.calIds && G.calListo()) { try { c.calIds = await G.sincronizaCalendario(c); } catch {} }
+        d = await api0(x.action, x.payload); await SR.quita(x.k!); n++;
+      } catch (e: any) {
+        if (SR.esRed(e) || e?.message === 'SESION_CADUCADA') break;
+        console.error(e); x.err = String(e?.message || e).slice(0, 160); await SR.marca(x);
+      }
+    }
+  } finally { subiendo = false; }
+  if (d) { for (const x of await SR.cola()) d = G.aplicaLocal(d, x.action, x.payload); G.guardaLocal(d); setData(d); render(); }
+  if (n) toast(SR.pendientes() ? `Subidos ${n} cambios. Quedan algunos por subir` : n === 1 ? 'Subido lo que apuntaste sin conexión' : `Subidos los ${n} cambios que hiciste sin conexión`);
+  avisoCola();
+  return d;
+}
+/** Aviso arriba: sin conexión, o cambios esperando a subir. */
+function avisoCola() {
+  const el = $('#sinRed'); if (!el || DEMO) return;
+  const n = SR.pendientes(), off = !navigator.onLine;
+  el.hidden = !off && !n;
+  el.classList.toggle('sube', !off);
+  const t = G.fechaDatos(), h = t ? new Date(t) : null;
+  const cuando = h ? (h.toDateString() === new Date().toDateString() ? `de hoy a las ${h.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}` : `del ${h.toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}`) : '';
+  $('#sinRedT').innerHTML = off
+    ? `<b>Sin conexión.</b> ${cuando ? 'Ves tus datos ' + cuando + '. ' : ''}Lo que apuntes se sube solo al volver.`
+    : subiendo ? '<b>Conexión de nuevo.</b> Subiendo tus cambios…' : '<b>Hay cambios sin subir.</b>';
+  const b = $('#sinRedB') as HTMLButtonElement; b.hidden = !n; b.textContent = n === 1 ? '1 cambio por subir' : `${n} cambios por subir`;
+}
+SR.alCambiar(avisoCola);
+addEventListener('online', () => { avisoCola(); if (!DEMO && G.conectado()) subePendientes().then(() => refresca()); else if (!DEMO && modoSinRed) arrancaGoogle(); });
+addEventListener('offline', avisoCola);
+/** Lista de cambios pendientes, con reintentar y descartar. */
+async function abreCola() {
+  const ul = $('#colaL'), lista = await SR.cola();
+  ul.innerHTML = '';
+  lista.forEach(x => {
+    const li = document.createElement('li'), t = document.createElement('span'), s = document.createElement('small');
+    t.textContent = SR.describe(x);
+    s.textContent = x.err ? 'No se pudo subir' : 'Se sube al volver la red';
+    li.append(t, s);
+    if (x.err) { const b = document.createElement('button'); b.type = 'button'; b.className = 'lnk'; b.textContent = 'Descartar'; b.onclick = async () => { await SR.quita(x.k!); const d = G.datosGuardados(); abreCola(); if (navigator.onLine) refresca(); else if (d) setData(d); }; li.append(b); }
+    ul.append(li);
+  });
+  $('#colaVacia').hidden = !!lista.length;
+  ($('#colaR') as HTMLButtonElement).hidden = !navigator.onLine || !lista.length;
+  const d = $('#dlgCola') as HTMLDialogElement; if (!d.open) d.showModal();
+}
+/** Vuelve a leer de Google y, si se puede, guarda los documentos en este dispositivo. */
+async function refresca() {
+  if (DEMO || !navigator.onLine || !G.conectado()) return;
+  try { let d = await api('getData'); modoSinRed = false; for (const x of await SR.cola()) d = G.aplicaLocal(d, x.action, x.payload); if (SR.pendientes()) G.guardaLocal(d); setData(d); render(); } catch {}
+  avisoCola(); guardaDocs();
+}
+function guardaDocs() {
+  if (DEMO || SR.docsActivo() !== true) return;
+  const go = () => { SR.sincronizaDocs({ contratos: todosC(), gastos: state.gastos }, id => G.descargar(id), () => pintaSinRed()).then(pintaSinRed); SR.preparaLector(); };
+  'requestIdleCallback' in window ? (window as any).requestIdleCallback(go, { timeout: 4000 }) : setTimeout(go, 1500);
+}
+/* Sin conexión, los enlaces a Drive abren la copia guardada en este dispositivo. */
+document.addEventListener('click', async (e: MouseEvent) => {
+  const a = (e.target as HTMLElement)?.closest?.('a[href^="https://"]') as HTMLAnchorElement | null;
+  if (!a || navigator.onLine || DEMO) return;
+  const id = [...SR.mapaDocs({ contratos: todosC(), gastos: state.gastos })].find(([, u]) => u === a.href)?.[0];
+  if (!id) return;
+  e.preventDefault();
+  const w = window.open('', '_blank');
+  const b = await SR.doc(id);
+  if (!b) { w?.close(); toast(SR.docsActivo() ? 'Este documento aún no está en este dispositivo' : 'Sin conexión. Activa «Guardar documentos» en Perfil › Sin conexión'); return; }
+  const u = URL.createObjectURL(b);
+  if (w) w.location.href = u; else location.href = u;
+  setTimeout(() => URL.revokeObjectURL(u), 60000);
+}, true);
+/** Sin conexión, lo que se guarda va a la cola (con sus archivos) y se ve al momento; se sube al volver la red. */
+async function enCola(action: string, payload: any) {
+  const uid = () => crypto.randomUUID();
+  if (action === 'saveContract' && !payload.contrato.id) payload.contrato.id = uid();
+  if (action === 'saveGasto' && !payload.gasto.id) payload.gasto.id = uid();
+  if (action === 'saveCliente' && !payload.cliente.id) payload.cliente.id = uid();
+  await SR.encola(action, payload);
+  const base = G.datosGuardados() || { contratos: todosC(), viajes: state.viajes, gastos: state.gastos, clientes: state.clientes, ajustes: state.ajustes };
+  const d = G.aplicaLocal(base, action, payload);
+  G.guardaLocal(d);
+  avisoCola();
+  return d;
+}
 async function api(action: string, payload: any = {}): Promise<any> {
+  const escribe = action !== 'getData';
+  // Si hay cambios esperando, los nuevos van detrás para que lleguen en orden.
+  if (escribe && !navigator.onLine) return enCola(action, payload);
+  if (escribe && SR.pendientes() > 0 && !subiendo) await subePendientes(); // lo de antes, primero
   try { return await api0(action, payload); }
   catch (e: any) {
+    if (escribe && SR.esRed(e)) return enCola(action, payload);
     if (e?.message !== 'SESION_CADUCADA') throw e;
     await pideRenovar();
     return api0(action, payload);
@@ -1742,7 +2020,7 @@ async function conSesion<T>(fn: () => Promise<T>): Promise<T> {
 }
 async function api0(action: string, payload: any = {}) {
   if (action === 'getData') return G.getData();
-  if (action === 'saveContract') return G.saveContract(payload.contrato, payload.file, payload.facFile, payload.nomFiles);
+  if (action === 'saveContract') return G.saveContract(payload.contrato, payload.file, payload.facFile, payload.nomFiles, payload.facFiles);
   if (action === 'deleteContract') return G.deleteContract(payload.id);
   if (action === 'saveSettings') return G.saveSettings(payload.ajustes);
   if (action === 'saveViaje') return G.saveViaje(payload.viaje);
@@ -1750,6 +2028,7 @@ async function api0(action: string, payload: any = {}) {
   if (action === 'deleteGasto') return G.deleteGasto(payload.id);
   if (action === 'saveCliente') return G.saveCliente(payload.cliente);
   if (action === 'deleteCliente') return G.deleteCliente(payload.id);
+  if (action === 'guardaFactura') return G.guardaFactura(payload.c, payload.bytes, payload.num);
   throw new Error('Acción desconocida');
 }
 let genDatos = 0;
@@ -1963,20 +2242,15 @@ function lista(_del?: any[]) {
   const q = ($('#buscar').value || '').trim().toLowerCase(), ord = $('#cOrd').dataset.v;
   document.querySelectorAll<HTMLButtonElement>('#cTipo button').forEach(b => { b.setAttribute('aria-selected', String(b.dataset.t === cTipo)); const n = todosC().filter((c: any) => esTipo(c, b.dataset.t!)).length; b.querySelector('small')!.textContent = n ? String(n) : ''; });
   const todos = todosC().filter((c: any) => esTipo(c, cTipo));
-  // Año y mes: solo los que tienen algo.
-  const CA = $('#cAnio') as HTMLSelectElement, CM = $('#cMes') as HTMLSelectElement, aSel = CA.value, mSel = CM.value;
-  const ys = [...new Set(todos.map(c => dCon(c).slice(0, 4)).filter(y => /^\d{4}$/.test(y)))].sort().reverse();
-  CA.replaceChildren(new Option('Año', '')); ys.forEach(y => CA.add(new Option(y, y))); CA.value = ys.includes(aSel) ? aSel : '';
-  const fa = CA.value;
-  const ms = [...new Set(todos.filter(c => !fa || dCon(c).startsWith(fa)).map(c => dCon(c).slice(5, 7)).filter(m => /^\d{2}$/.test(m)))].sort();
-  CM.replaceChildren(new Option('Mes', '')); ms.forEach(m => { const nm = MLARGO[+m - 1]; CM.add(new Option(nm[0].toUpperCase() + nm.slice(1), m)); }); CM.value = ms.includes(mSel) ? mSel : '';
-  const fm = CM.value, filtrando = !!(q || fa || fm);
+  // Buscar también por año y mes («2026», «diciembre»): sustituye a los desplegables de Año y Mes.
+  const filtrando = !!q;
   const items = todos.filter(c => {
-    if (q && !`${c.titulo} ${c.cliente} ${c.ciudad} ${c.repertorio} ${c.notas}`.toLowerCase().includes(q)) return false;
-    if (fa && !dCon(c).startsWith(fa)) return false;
-    if (fm && dCon(c).slice(5, 7) !== fm) return false;
-    return true;
+    if (!q) return true;
+    const f = dCon(c), mm = /^\d{4}-\d{2}/.test(f) ? MLARGO[+f.slice(5, 7) - 1] : '';
+    return `${c.titulo} ${c.cliente} ${c.ciudad} ${c.repertorio} ${c.notas} ${f.slice(0, 4)} ${mm}`.toLowerCase().includes(q);
   }).sort((x, z) => ord === 'asc' ? ordF(x).localeCompare(ordF(z)) : ordF(z).localeCompare(ordF(x)));
+  // Con pocos, la barra de búsqueda sobra.
+  $('#cBar').classList.toggle('poco', todos.length < 6 && !q);
   const R = $('#cRes'); R.hidden = !filtrando;
   if (filtrando) R.textContent = `${items.length} de ${todos.length}.`;
   const L = $('#lista'); L.replaceChildren();
@@ -1991,13 +2265,15 @@ function lista(_del?: any[]) {
     d.open = filtrando || (cPlegados.has(key) ? false : cAbiertos.has(key) ? true : defAbierto);
     d.addEventListener('toggle', () => { if (d.open) { cAbiertos.add(key); cPlegados.delete(key); } else { cPlegados.add(key); cAbiertos.delete(key); } });
     const sm = document.createElement('summary'); sm.innerHTML = '<span class="gt"><b></b><span class="sub"></span></span>';
-    sm.querySelector('b')!.textContent = tit; sm.querySelector('.sub')!.textContent = uno(n);
+    sm.querySelector('b')!.textContent = tit; sm.querySelector('.sub')!.textContent = String(n); sm.querySelector('.sub')!.setAttribute('aria-label', uno(n));
     d.append(sm); return d;
   };
   const anios = [...new Set(items.map(c => dCon(c).slice(0, 4) || 'Sin fecha'))];
+  // Un solo año: sin el nivel de año, directamente los meses.
+  const unAnio = anios.length === 1;
   anios.forEach(y => {
     const enY = items.filter(c => (dCon(c).slice(0, 4) || 'Sin fecha') === y);
-    const dy = grupo('gq', `${cTipo}-${y}`, y, enY.length, y === yAbre);
+    const dy: HTMLElement = unAnio ? document.createElement('div') : grupo('gq', `${cTipo}-${y}`, y, enY.length, y === yAbre);
     const ms = [...new Set(enY.map(c => /^\d{4}-\d{2}/.test(dCon(c)) ? dCon(c).slice(0, 7) : ''))];
     ms.forEach(m => {
       const enM = enY.filter(c => (/^\d{4}-\d{2}/.test(dCon(c)) ? dCon(c).slice(0, 7) : '') === m);
@@ -2018,11 +2294,11 @@ function tarjetaExtra(c: any) {
   fe.innerHTML = '<span class="dt"><b></b><small></small></span><span class="ccx"><b class="ccT"></b><span class="sub ccS"></span><span class="ccP"></span></span><span class="ccN"><b class="num"></b><small></small></span>';
   fe.querySelector('.dt b')!.textContent = f.length === 10 ? String(+f.slice(8)) : f.length === 7 ? MES3[+f.slice(5, 7) - 1] : f.slice(0, 4) || '–';
   fe.querySelector('.dt small')!.textContent = f.length === 10 ? MES3[+f.slice(5, 7) - 1] : f.length === 7 ? f.slice(0, 4) : '';
+  if (f.length !== 10) fe.querySelector('.dt')!.classList.add('mes');
   fe.querySelector('.ccT')!.textContent = c.titulo;
   fe.querySelector('.ccS')!.textContent = [c.cliente, ciudad(c)].filter(Boolean).join(', ');
   const P = fe.querySelector('.ccP')!;
   const pill = (t: string, cl: string) => { const s2 = document.createElement('span'); s2.className = 'pill ' + cl; s2.textContent = t; P.append(s2); };
-  pill(TIPO_EXTRA[c.estado] || 'Otro', prop ? 'pend' : 'nx');
   const gC = gastosDe(c.id).reduce((t: number, g: any) => t + calcG(g).base, 0);
   if (prop && +c.importe) { fe.querySelector('.ccN b')!.textContent = eur0(+c.importe); fe.querySelector('.ccN small')!.textContent = 'caché propuesto'; }
   else if (gC) { fe.querySelector('.ccN b')!.textContent = eur0(gC); (fe.querySelector('.ccN b') as HTMLElement).style.color = 'var(--ink)'; fe.querySelector('.ccN small')!.textContent = 'de gastos'; }
@@ -2032,7 +2308,7 @@ function tarjetaExtra(c: any) {
   if (prop) { b.textContent = 'Propuesta confirmada'; b.title = 'Rellena los datos del contrato'; b.onclick = () => confirmarPropuesta(c); }
   else { b.textContent = 'Apuntar un gasto'; b.onclick = () => abrirGasto(null, c.id); }
   const mm = document.createElement('details'); mm.className = 'more';
-  mm.innerHTML = '<summary class="btn3 sm" aria-label="Más opciones">Más ▾</summary><div class="menu"></div>';
+  mm.innerHTML = '<summary class="mas" aria-label="Más opciones" title="Más opciones">⋯</summary><div class="menu"></div>';
   const M = mm.querySelector('.menu')!;
   const item = (t: string, fn: () => void) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = t; x.addEventListener('click', () => { mm.open = false; fn(); }); M.append(x); };
   item('Editar', () => abrirExtra(c.estado, c));
@@ -2046,7 +2322,7 @@ function tarjetaContrato(c: any) {
   const k = calc(c, state.ajustes), pasado = dCon(c) <= hoyStr, d = new Date(dCon(c) + 'T12:00:00');
   const el = document.createElement('article'); el.className = 'cc';
   const fe = document.createElement('button'); fe.type = 'button'; fe.className = 'ccmain'; fe.setAttribute('aria-label', `Abrir ${c.titulo}`); fe.onclick = () => abrir(c);
-  fe.innerHTML = '<span class="dt"><b></b><small></small></span><span class="ccx"><b class="ccT"></b><span class="sub ccS"></span><span class="ccP"></span></span><span class="ccN"><b class="num"></b><small>limpio para ti</small></span>';
+  fe.innerHTML = '<span class="dt"><b></b><small></small></span><span class="ccx"><b class="ccT"></b><span class="sub ccS"></span><span class="ccP"></span></span><span class="ccN"><b class="num"></b><small>limpio</small></span>';
   const dfC = dFin(c), dE = new Date(dfC + 'T12:00:00'), varios = dfC !== dCon(c);
   fe.querySelector('.dt b')!.textContent = isNaN(+d) ? '–' : varios ? `${d.getDate()}–${dE.getDate()}` : String(d.getDate());
   fe.querySelector('.dt small')!.textContent = isNaN(+d) ? '' : varios && dE.getMonth() !== d.getMonth() ? `${MES3[d.getMonth()]}–${MES3[dE.getMonth()]}` : MES3[d.getMonth()];
@@ -2057,24 +2333,26 @@ function tarjetaContrato(c: any) {
   const pill = (t: string, cl: string) => { const s2 = document.createElement('span'); s2.className = 'pill ' + cl; s2.textContent = t; P.append(s2); };
   if (c.debut === 'si') pill('Debut', 'deb');
   if (esNom(c)) pill('Nómina', 'nx');
-  if (pasado) pill(c.cobrado === 'si' ? 'Cobrado' : 'Sin cobrar', c.cobrado === 'si' ? 'ok' : 'pend'); else pill('Próximo', 'nx');
-  if (c.facNum) pill(`Factura ${c.facNum}`, 'nx');
+  // Solo lo que pide atención: «Próximo», «Cobrado» y el nº de factura se ven en la fecha o en «⋯».
+  if (pasado && c.cobrado !== 'si') pill('Sin cobrar', 'pend');
   const gC = gastosDe(c.id).reduce((t: number, g: any) => t + calcG(g).base, 0);
   fe.querySelector('.ccN b')!.textContent = eur0(k.neto - gC);
-  if (gC) fe.querySelector('.ccN small')!.textContent = `limpio, tras ${eur0(gC)} de gastos`;
+  
+  if (gC) fe.querySelector('.ccN')!.setAttribute('title', `Limpio para ti, tras ${eur0(gC)} de gastos`);
   el.append(fe);
   // Una sola acción sugerida + menú con el resto
   const ac = document.createElement('div'); ac.className = 'ccA';
   const sug = pasado && c.cobrado !== 'si' ? ['Ya me han pagado', () => marcarCobrado(c)] : !c.facNum && pasado && !esNom(c) ? ['Crear factura', () => abrirFactura(c)] : null;
   if (sug) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn3 sm'; b.textContent = sug[0] as string; b.onclick = sug[1] as any; ac.append(b); }
   const mm = document.createElement('details'); mm.className = 'more';
-  mm.innerHTML = '<summary class="btn3 sm" aria-label="Más opciones">Más ▾</summary><div class="menu"></div>';
+  mm.innerHTML = '<summary class="mas" aria-label="Más opciones" title="Más opciones">⋯</summary><div class="menu"></div>';
   const M = mm.querySelector('.menu')!;
   const item = (t: string, fn?: () => void, href?: string) => { const x = href ? document.createElement('a') : document.createElement('button'); x.textContent = t; if (href) { (x as HTMLAnchorElement).href = href; if (/^https/.test(href)) { (x as HTMLAnchorElement).target = '_blank'; (x as HTMLAnchorElement).rel = 'noopener'; } } else { (x as HTMLButtonElement).type = 'button'; x.addEventListener('click', () => { mm.open = false; fn!(); }); } M.append(x); };
   item('Editar contrato', () => abrir(c));
   if (c.pdfUrl && /^https:\/\//.test(c.pdfUrl)) item('Ver el contrato (PDF)', undefined, c.pdfUrl);
   if (esNom(c)) { nomsDe(c).forEach((n: any) => { if (/^https:\/\//.test(n.url || '')) item(`Ver ${n.tipo === 'finiquito' ? 'finiquito' : 'nómina'}${n.fecha ? ' ' + fCorta(n.fecha) : ''}`, undefined, n.url); }); if (/^https:\/\//.test(c.facUrl || '')) item('Ver la nómina', undefined, c.facUrl); }
   else if (c.facNum && (facLocal[c.id] || /^https:\/\//.test(c.facUrl || ''))) item(`Ver factura ${c.facNum}`, undefined, facLocal[c.id] || c.facUrl); else item('Crear factura', () => abrirFactura(c));
+  if (!esNom(c)) facsDe(c).forEach((x: any) => { if (/^https:\/\//.test(x.url || '')) item(`Ver factura ${x.num || ''}${x.fecha ? ' ' + fCorta(x.fecha) : ''}`.replace('  ', ' '), undefined, x.url); });
   if (pasado && c.cobrado !== 'si') { item('Ya me han pagado', () => marcarCobrado(c)); item('Recordar el pago por correo', undefined, mailCobro(c)); }
   if (!pasado) item('Añadir a Google Calendar', undefined, gcalUrl(c));
   itemsViaje(c, item);
@@ -2356,6 +2634,8 @@ function inicio() {
     (H.querySelector('.ha button') as HTMLElement).onclick = () => abrir();
   }
 
+  pintaDHoy();
+
   /* --- Para tenerlo todo listo --- */
   type T = { ic: string; txt: string; sub: string; urg: number; cls: string; acc: string; fn: () => void };
   const tareas: T[] = [];
@@ -2577,9 +2857,11 @@ function ingresosDe(y: number) {
   state.contratos.forEach((c: any) => {
     const pasado = dCon(c) <= hoyStr;
     if (!esNom(c)) {
-      if (!String(c.fecha).startsWith(String(y))) return;
-      const k = calc(c, a), doc = c.facNum ? (facLocal[c.id] || c.facUrl) : '';
-      out.push({ c, tipo: 'factura', fecha: c.fecha, nombre: c.facNum && c.facNum !== 'Subida' ? `Factura ${c.facNum}` : 'Factura', bruto: k.base, llega: k.ingreso, doc: okUrl(doc) ? doc : '', cobrado: c.cobrado === 'si', pasado });
+      partesFac(c).forEach((p: any) => {
+        if (!String(p.fecha).startsWith(String(y))) return;
+        const k = calcParte(c, p), doc = p.primera ? (c.facNum ? (facLocal[c.id] || p.url) : '') : p.url;
+        out.push({ c, tipo: 'factura', fecha: p.fecha, nombre: p.num && p.num !== 'Subida' ? `Factura ${p.num}` : 'Factura', bruto: k.base, llega: k.ingreso, doc: okUrl(doc) ? doc : '', cobrado: c.cobrado === 'si', pasado, extra: !p.primera });
+      });
       return;
     }
     const ns = nomsDe(c);
@@ -2602,7 +2884,8 @@ function ingresos(y: number) {
   $('#iCob').textContent = eur0(todos.filter(x => x.cobrado).reduce((t, x) => t + x.llega, 0));
   const pend = todos.filter(x => !x.cobrado && x.pasado);
   $('#iPend').textContent = eur0(pend.reduce((t, x) => t + x.llega, 0));
-  $('#iPendN').textContent = pend.length ? `${pend.length} concierto${pend.length === 1 ? '' : 's'} ya hecho${pend.length === 1 ? '' : 's'} sin pagar` : 'Todo cobrado';
+  const nP = new Set(pend.map(x => x.c)).size;
+  $('#iPendN').textContent = nP ? `${nP} concierto${nP === 1 ? '' : 's'} ya hecho${nP === 1 ? '' : 's'} sin pagar` : 'Todo cobrado';
   const IA = $('#iAnio') as HTMLSelectElement; IA.innerHTML = ($('#anio') as HTMLSelectElement).innerHTML; IA.value = String(y);
   const q = (($('#iBus') as HTMLInputElement).value || '').trim().toLowerCase(), ft = ($('#iTipo') as HTMLSelectElement).value, fe = ($('#iEst') as HTMLSelectElement).value;
   const filtrando = !!(q || ft || fe);
@@ -2656,7 +2939,7 @@ function itemIngreso(x: any) {
   if (!x.pasado) pill('Próximo', 'nx'); else if (!x.cobrado) pill('Sin cobrar', 'pend');
   // Una sola acción: lo que falta, o abrir el contrato
   const b = document.createElement('button'); b.type = 'button';
-  if (x.tipo === 'factura' && !c.facNum && x.pasado) { b.textContent = 'Crear factura'; b.onclick = () => abrirFactura(c); }
+  if (x.tipo === 'factura' && !x.extra && !c.facNum && x.pasado) { b.textContent = 'Crear factura'; b.onclick = () => abrirFactura(c); }
   else if (x.pasado && !x.cobrado) { b.textContent = 'Ya me han pagado'; b.onclick = () => marcarCobrado(c); }
   else if (!x.doc && x.tipo === 'nomina') { b.textContent = 'Subir la nómina'; b.onclick = () => abrir(c); }
   else { b.textContent = 'Abrir contrato'; b.onclick = () => abrir(c); }
@@ -2672,8 +2955,37 @@ $('#iPlegar').onclick = () => {
 };
 const gastosDe = (id: string) => (state.gastos || []).filter((g: any) => g.contratoId === id);
 /* ---------- gastos ---------- */
-const CATS: [string, string, number][] = [['clases', 'Clases, repertorista o pianista', 21], ['agencia', 'Comisión de la agencia', 21], ['viajes', 'Viajes y transporte', 10], ['alojamiento', 'Alojamiento y comidas de trabajo', 10], ['vestuario', 'Vestuario y maquillaje de escena', 21], ['partituras', 'Partituras y material', 4], ['promocion', 'Fotos, vídeos, web y promoción', 21], ['gestoria', 'Gestoría y asesoría', 21], ['telefono', 'Teléfono e internet', 21], ['autonomos', 'Cuota de autónomos', 0], ['otros', 'Otros', 21]];
-const catTxt = (v: string) => (CATS.find(c => c[0] === v) || CATS[CATS.length - 1])[1];
+/** Tipos de gasto. Se agrupan como los gastos deducibles del modelo 100 de la renta (estimación directa), que es lo que pide la Orden HAC/773/2019 para el libro de gastos. */
+const CATS: [string, string, number, string][] = [
+  ['viajes', 'Transporte: tren, avión, autobús, taxi', 10, 'Otros servicios exteriores'],
+  ['coche', 'Gasolina, peajes y aparcamiento', 21, 'Otros servicios exteriores'],
+  ['alojamiento', 'Alojamiento', 10, 'Otros servicios exteriores'],
+  ['comidas', 'Comidas y dietas de trabajo', 10, 'Otros servicios exteriores'],
+  ['promocion', 'Fotos, vídeos, web y promoción', 21, 'Otros servicios exteriores'],
+  ['grabacion', 'Grabaciones y estudio', 21, 'Otros servicios exteriores'],
+  ['concursos', 'Concursos, audiciones e inscripciones', 21, 'Otros servicios exteriores'],
+  ['telefono', 'Teléfono e internet', 21, 'Otros servicios exteriores'],
+  ['suscripciones', 'Programas y suscripciones', 21, 'Otros servicios exteriores'],
+  ['seguros', 'Seguros (instrumento, responsabilidad civil)', 0, 'Otros servicios exteriores'],
+  ['musicos', 'Pianista, repertorista u otros músicos', 21, 'Servicios de profesionales independientes'],
+  ['clases', 'Clases y cursos', 21, 'Servicios de profesionales independientes'],
+  ['agencia', 'Comisión de la agencia', 21, 'Servicios de profesionales independientes'],
+  ['gestoria', 'Gestoría y asesoría', 21, 'Servicios de profesionales independientes'],
+  ['vestuario', 'Vestuario y maquillaje de escena', 21, 'Consumos de explotación'],
+  ['partituras', 'Partituras y material', 4, 'Consumos de explotación'],
+  ['reparaciones', 'Afinación y reparación del instrumento', 21, 'Reparaciones y conservación'],
+  ['alquiler', 'Alquiler de sala de ensayo o de instrumento', 21, 'Arrendamientos y cánones'],
+  ['equipo', 'Compra de instrumento o equipo', 21, 'Amortizaciones'],
+  ['autonomos', 'Cuota de autónomos', 0, 'Seguridad Social a cargo del titular'],
+  ['tasas', 'Tasas e impuestos (licencias, IAE)', 0, 'Tributos fiscalmente deducibles'],
+  ['banco', 'Comisiones del banco', 0, 'Gastos financieros'],
+  ['cuotas', 'Cuotas de asociaciones y colegios', 0, 'Otros gastos fiscalmente deducibles'],
+  ['otros', 'Otros', 21, 'Otros gastos fiscalmente deducibles'],
+];
+const catDe = (v: string) => CATS.find(c => c[0] === v) || CATS[CATS.length - 1];
+/** Opciones del selector, en grupos con el nombre que usa Hacienda. */
+const catOpts = () => [...new Set(CATS.map(c => c[3]))].map(g => `<optgroup label="${g}">${CATS.filter(c => c[3] === g).map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</optgroup>`).join('');
+const catTxt = (v: string) => catDe(v)[1];
 const gAbiertos = new Set<string>(), gPlegados = new Set<string>();
 function gastos(y: number) {
   const h = hacienda(y), NA = netoAnual(y);
@@ -2682,7 +2994,7 @@ function gastos(y: number) {
   $('#gIva').textContent = eur0(iva); $('#gAhorro').textContent = eur0(NA.ahorro);
   // Barra: ejercicio (el mismo año que arriba), búsqueda y filtros
   const GA = $('#gAnio') as HTMLSelectElement; GA.innerHTML = ($('#anio') as HTMLSelectElement).innerHTML; GA.value = String(y);
-  const GF = $('#gFil') as HTMLSelectElement; if (GF.options.length <= 1) CATS.forEach(([v, t]) => GF.add(new Option(t, v)));
+  const GF = $('#gFil') as HTMLSelectElement; if (GF.options.length <= 1) GF.insertAdjacentHTML('beforeend', catOpts());
   const q = (($('#gBus') as HTMLInputElement).value || '').trim().toLowerCase(), fc = GF.value, fe = ($('#gEst') as HTMLSelectElement).value;
   const filtrando = !!(q || fc || fe);
   const vis = h.gas.filter((x: any) => {
@@ -2741,8 +3053,7 @@ function itemGasto(x: any) {
   }
 }
 const repintaC = () => lista(hacienda(+$('#anio').value).del);
-['#cAnio', '#cMes'].forEach(s2 => $(s2).addEventListener('change', repintaC));
-const pintaOrd = (v: string) => { const b = $('#cOrd'); b.dataset.v = v; b.textContent = v === 'asc' ? '↑ Antiguos' : '↓ Recientes'; b.title = v === 'asc' ? 'Lo más antiguo arriba' : 'Lo más reciente arriba'; };
+const pintaOrd = (v: string) => { const b = $('#cOrd'); b.dataset.v = v; b.innerHTML = v === 'asc' ? '↑<span class="t"> Antiguos</span>' : '↓<span class="t"> Recientes</span>'; b.title = v === 'asc' ? 'Lo más antiguo arriba' : 'Lo más reciente arriba'; };
 $('#cOrd').addEventListener('click', () => { const v = $('#cOrd').dataset.v === 'asc' ? 'desc' : 'asc'; pintaOrd(v); try { localStorage.setItem('tc-orden', v); } catch {} repintaC(); });
 try { const o = localStorage.getItem('tc-orden'); pintaOrd(o === 'asc' ? 'asc' : 'desc'); } catch {}
 const repintaG = () => gastos(+$('#anio').value);
@@ -2753,18 +3064,19 @@ $('#gPlegar').onclick = () => {
   ds.forEach(d => { d.open = abrir2; }); $('#gPlegar').textContent = abrir2 ? 'Plegar todo' : 'Desplegar todo';
 };
 const FG = $('#formG'); let gastoId: string | null = null;
-const TXT_DROP = 'Arrastra aquí la factura o toca para elegirla (PDF o foto)';
+const TXT_DROP = 'Primero, sube el ticket o la factura (PDF o foto)';
 function nuevaLinea(d: any = {}) {
   const L = $('#gLineas'), fr = ($('#tLinea') as HTMLTemplateElement).content.cloneNode(true) as DocumentFragment;
   const fs = fr.querySelector('fieldset') as HTMLElement;
-  const cat = fs.querySelector('.gcat') as HTMLSelectElement; cat.innerHTML = CATS.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+  const cat = fs.querySelector('.gcat') as HTMLSelectElement; cat.innerHTML = catOpts();
   const conC = !!$('#gCon').value;
   const def: any = { fecha: hoyStr, categoria: conC ? 'viajes' : 'clases', ivaPct: conC ? 10 : 21, irpfPct: 0, deduciblePct: 100, ...d };
   if (d.base !== undefined && d.base !== '') d = { ...d, total: def.total = Math.round(calcG(d).total * 100) / 100 };
   fs.querySelectorAll<HTMLInputElement>('[data-k]').forEach(el => { const k = el.dataset.k!; if (k !== 'factura' && def[k] !== undefined) el.value = String(def[k]); });
-  cat.addEventListener('change', () => { const c = CATS.find(c => c[0] === cat.value); if (c) (fs.querySelector('[data-k=ivaPct]') as HTMLSelectElement).value = String(c[2]); desglose(fs); });
+  cat.addEventListener('change', () => { const c = CATS.find(c => c[0] === cat.value); pistaCat(fs, cat.value); if (c) (fs.querySelector('[data-k=ivaPct]') as HTMLSelectElement).value = String(c[2]); desglose(fs); });
+  initDieta(fs);
   fs.querySelectorAll('[data-k=total],[data-k=ivaPct],[data-k=irpfPct]').forEach(el => el.addEventListener('input', () => desglose(fs)));
-  desglose(fs);
+  desglose(fs); pistaCat(fs, cat.value);
   const inp = fs.querySelector('[data-k=factura]') as HTMLInputElement, dz = fs.querySelector('.gdrop') as HTMLElement, dt = fs.querySelector('.gdt') as HTMLElement;
   const tocados = new Set<string>();
   fs.querySelectorAll<HTMLInputElement>('[data-k]').forEach(el => el.addEventListener('input', () => { tocados.add(el.dataset.k!); el.classList.remove('auto'); }));
@@ -2772,8 +3084,8 @@ function nuevaLinea(d: any = {}) {
   inp.addEventListener('change', pinta);
   ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, (e: Event) => { e.preventDefault(); dz.classList.add('on'); }));
   ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, () => dz.classList.remove('on')));
-  dz.addEventListener('drop', (e: DragEvent) => { e.preventDefault(); const f = e.dataTransfer?.files; if (f?.length) { const t = new DataTransfer(); t.items.add(f[0]); inp.files = t.files; pinta(); } });
-  (fs.querySelector('.gfa') as HTMLElement).textContent = d.facturaUrl ? 'Sube otra solo si quieres cambiarla.' : 'Sin factura no se puede deducir.';
+  dz.addEventListener('drop', (e: DragEvent) => { e.preventDefault(); const f = e.dataTransfer?.files; if (f?.length) { const t = new DataTransfer(); t.items.add(f[0]); inp.files = t.files; inp.dispatchEvent(new Event('change', { bubbles: true })); } });
+  (fs.querySelector('.gfa') as HTMLElement).textContent = d.facturaUrl ? 'Sube otra solo si quieres cambiarla.' : 'Leemos los datos y rellenamos el gasto por ti. Sin factura no se puede deducir.';
   adjunto(dz, d.facturaUrl, `Factura guardada${d.concepto ? ': ' + d.concepto : ''}${d.fecha ? ', ' + fCorta(d.fecha) : ''}`);
   (fs.querySelector('.gquita') as HTMLElement).onclick = () => { fs.remove(); numera(); };
   L.append(fs); numera();
@@ -2783,6 +3095,7 @@ function nuevaLinea(d: any = {}) {
 function baseDeTotal(total: number, ivaPct: number, irpfPct: number) { return Math.round(total / (1 + ivaPct / 100 - irpfPct / 100) * 10000) / 10000; }
 function desglose(fs: HTMLElement) {
   const v = (k: string) => +(fs.querySelector(`[data-k=${k}]`) as HTMLInputElement).value || 0;
+  repintaDietas();
   const t = v('total'), iva = v('ivaPct'), irpf = v('irpfPct'), el = fs.querySelector('.gdes') as HTMLElement;
   if (!(t > 0)) { el.textContent = 'Lo que has pagado, con impuestos incluidos.'; return; }
   const b = baseDeTotal(t, iva, irpf);
@@ -2794,8 +3107,11 @@ async function autoRellena(fs: HTMLElement, f: File, libre: (k: string) => boole
   const vigente = () => (fs as any)._ocr === tok && fs.isConnected;
   gfa.textContent = 'Leyendo la factura…';
   try {
-    const { leerFactura } = await import('../../lib/ocr');
-    const r = await leerFactura(f, (p, t) => { if (vigente()) gfa.textContent = p > 0 && p < 1 ? `${t} ${Math.round(p * 100)} %` : t; });
+    const { leerFactura, cuadra } = await import('../../lib/ocr');
+    // Si viene del escáner, los datos ya están leídos y revisados: no se vuelve a leer.
+    const pre = (fs.querySelector('[data-k=factura]') as any)?._lectura;
+    const r = pre ? { metodo: 'ocr', texto: pre.texto, campos: pre.campos, cuadra: cuadra(pre.campos), otrosTotales: [] as number[], ms: 0 }
+      : await leerFactura(f, (p, t) => { if (vigente()) gfa.textContent = p > 0 && p < 1 ? `${t} ${Math.round(p * 100)} %` : t; });
     if (!vigente()) return;
     const c = r.campos, puestos: string[] = [];
     const pon = (k: string, v: any, nombre: string) => {
@@ -2804,14 +3120,45 @@ async function autoRellena(fs: HTMLElement, f: File, libre: (k: string) => boole
       if (el instanceof HTMLSelectElement && ![...el.options].some(o => o.value === String(v))) return;
       el.value = String(v); el.classList.add('auto'); puestos.push(nombre);
     };
-    pon('concepto', c.emisor, 'qué has pagado'); pon('fecha', c.fecha, 'la fecha');
-    pon('total', c.total ?? (c.base != null ? Math.round((c.base + (c.iva ?? c.base * (c.ivaPct ?? 0) / 100) - (c.irpf ?? 0)) * 100) / 100 : null), 'el importe');
-    pon('ivaPct', c.ivaPct, 'el IVA'); if (c.irpfPct) pon('irpfPct', c.irpfPct, 'la retención');
+    // Lo aprendido de este comercio (si ya lo corregiste antes) manda sobre lo leído.
+    const claves = [claveComercio(c.nif, ''), claveComercio('', c.emisor)].filter(Boolean); (fs as any)._com = claves;
+    const rec = recuerda(claves);
+    const tipo = rec?.categoria || tipoProbable(c.emisor, r.texto);
+    if (tipo && libre('categoria')) { const cs = fs.querySelector('.gcat') as HTMLSelectElement; if (cs.value !== tipo && [...cs.options].some(o => o.value === tipo)) { cs.value = tipo; cs.dispatchEvent(new Event('change')); cs.classList.add('auto'); puestos.push('el tipo de gasto'); } }
+    pon('concepto', rec?.concepto || c.emisor, 'qué has pagado'); pon('fecha', c.fecha, 'la fecha');
+    let total = c.total ?? (c.base != null ? Math.round((c.base + (c.iva ?? c.base * (c.ivaPct ?? 0) / 100) - (c.irpf ?? 0)) * 100) / 100 : null), cambio = '';
+    if (total != null && c.moneda !== 'EUR') { // ticket en otra moneda: se pasa a euros con el cambio del Banco Central Europeo de ese día
+      try {
+        const j = await (await fetch(`https://api.frankfurter.dev/v1/${c.fecha || 'latest'}?base=${c.moneda}&symbols=EUR`)).json();
+        const k = +j?.rates?.EUR; if (!vigente()) return;
+        if (k > 0) { cambio = `Ticket en ${c.moneda}: ${total.toLocaleString('es-ES')} ${c.moneda}, cambio del BCE ${k.toLocaleString('es-ES', { maximumFractionDigits: 4 })} €.`; total = Math.round(total * k * 100) / 100; }
+        else total = null;
+      } catch { total = null; }
+      if (cambio) pon('notas', cambio, 'el cambio de moneda');
+    }
+    pon('total', total, cambio ? 'el importe en euros' : 'el importe');
+    // Otras cifras que podrían ser el total: se tocan para ponerlas.
+    fs.querySelector('.gAlt')?.remove();
+    if (!cambio && libre('total') && r.otrosTotales?.length) {
+      const ti = fs.querySelector('[data-k=total]') as HTMLInputElement, al = document.createElement('div'); al.className = 'gAlt';
+      al.innerHTML = '<span>¿No es este? Toca el bueno:</span>' + r.otrosTotales.map(v => `<button type="button" data-v="${v}">${eur(v)}</button>`).join('');
+      al.addEventListener('click', e => { const b = (e.target as HTMLElement).closest('button'); if (!b) return; ti.value = b.dataset.v!; ti.dispatchEvent(new Event('input', { bubbles: true })); al.remove(); });
+      ti.closest('label')!.append(al);
+    }
+    // El IVA pagado fuera de España no se descuenta en tu modelo 303: todo el ticket cuenta como gasto.
+    pon('ivaPct', c.extranjero ? 0 : c.ivaPct ?? (rec ? +rec.ivaPct : null), 'el IVA'); if (c.irpfPct && !c.extranjero) pon('irpfPct', c.irpfPct, 'la retención');
     desglose(fs);
     const y = (a: string[]) => a.length > 1 ? a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1] : a[0];
+    const extra = [
+      c.qr ? `Datos sacados del código QR (${c.qr === 'verifactu' ? 'Verifactu' : 'TicketBAI'}), son exactos.` : '',
+      c.extranjero ? 'Ticket de fuera de España: su IVA no se descuenta aquí, así que va entero como gasto (Sin IVA).' : '',
+      c.moneda !== 'EUR' && !cambio ? `Está en ${c.moneda}: pon el importe en euros que te cobró el banco.` : '',
+      rec ? 'Hemos usado lo que corregiste la última vez en este comercio.' : '',
+      r.cuadra === false && !c.qr ? 'Ojo: las cuentas de la factura no cuadran, mira bien el importe.' : '',
+    ].filter(Boolean).join(' ');
     gfa.textContent = puestos.length
-      ? `Hemos leído ${y(puestos)} de la factura (marcado en amarillo). Revísalo antes de guardar.${r.cuadra === false ? ' Ojo: las cuentas de la factura no cuadran, mira bien el importe.' : ''}`
-      : 'No hemos podido leer los datos de esta factura. Rellénalos a mano.';
+      ? `Hemos leído ${y(puestos)} (marcado en amarillo). Revísalo antes de guardar. ${extra}`.trim()
+      : `No hemos podido leer los datos de esta factura. Rellénalos a mano. ${extra}`.trim();
   } catch { if (vigente()) gfa.textContent = 'No hemos podido leer esta factura. Rellena los datos a mano.'; }
 }
 function numera() {
@@ -2820,16 +3167,164 @@ function numera() {
   $('#gGuardar').textContent = ls.length > 1 ? `Guardar ${ls.length} gastos` : 'Guardar gasto';
 }
 function pintaConGasto() { const c = !!$('#gCon').value; $('#gOtro').hidden = !c || !!gastoId; $('#gConAyuda').hidden = c || !!gastoId; }
+/** Elegir concierto: buscador con lista de resultados (los más cercanos a hoy primero). El valor va en #gCon. */
+const MAXC = 6;
+const normT = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const MESL = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const fechaCon = (c: any) => { const f = dCon(c); return fRango(c) || (f.length === 7 ? `${MESES[+f.slice(5) - 1]} ${f.slice(0, 4)}` : f); };
+const metaCon = (c: any) => [fechaCon(c), c.ciudad, c.cliente && c.cliente !== c.titulo ? c.cliente : ''].filter(Boolean).join(' · ');
+function eligeCon(id: string) {
+  ($('#gCon') as HTMLInputElement).value = id;
+  const c = todosC().find((x: any) => x.id === id);
+  $('#gConTxt').innerHTML = ''; const b = document.createElement('span'); b.textContent = c ? c.titulo : 'Gasto general, no es de un concierto';
+  $('#gConTxt').append(b); if (c) { const m = document.createElement('small'); m.textContent = metaCon(c); $('#gConTxt').append(m); }
+  $('#gConSel').hidden = false; $('#gConPick').hidden = true; pintaConGasto(); repintaDietas();
+  // Si aún no has tocado el gasto, al elegir concierto propone «Transporte» (lo más habitual en un concierto).
+  const ls = [...$('#gLineas').querySelectorAll('fieldset')] as HTMLElement[];
+  if (id && ls.length === 1 && !(ls[0].querySelector('[data-k=concepto]') as HTMLInputElement).value && !(ls[0].querySelector('[data-k=total]') as HTMLInputElement).value) { const cs = ls[0].querySelector('.gcat') as HTMLSelectElement; if (cs.value !== 'viajes') { cs.value = 'viajes'; cs.dispatchEvent(new Event('change')); } }
+}
+function pintaOpsCon() {
+  const q = normT(($('#gConBus') as HTMLInputElement).value.trim()), ps = q.split(/\s+/).filter(Boolean);
+  const hoyT = new Date(hoyStr).getTime(), dist = (c: any) => Math.abs(new Date(dCon(c).padEnd(10, '-01').slice(0, 10)).getTime() - hoyT) || 0;
+  const ok = todosC().filter((c: any) => { const f = dCon(c), mes = MESL[+f.slice(5, 7) - 1] || ''; const t = normT(`${c.titulo || ''} ${c.cliente || ''} ${c.ciudad || ''} ${f} ${fRango(c)} ${mes} ${f.slice(0, 4)}`); return ps.every(p => t.includes(p)); }).sort((a: any, b: any) => dist(a) - dist(b));
+  const L = $('#gConLista'); L.replaceChildren();
+  const opt = (id: string, tit: string, meta: string, gen = false) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'gopt' + (gen ? ' gen' : ''); const t = document.createElement('span'); t.textContent = tit; b.append(t); if (meta) { const m = document.createElement('small'); m.textContent = meta; b.append(m); } b.onclick = () => eligeCon(id); L.append(b); };
+  if (!q) opt('', 'Gasto general', 'No es de ningún concierto', true);
+  ok.slice(0, MAXC).forEach((c: any) => opt(c.id, c.titulo, metaCon(c)));
+  const n = ok.length, R = $('#gConRes');
+  R.textContent = !todosC().length ? '' : q && !n ? 'Ningún concierto coincide. Prueba con otra palabra, o borra para ver los más cercanos.' : n > MAXC ? (q ? `Hay ${n - MAXC} más. Escribe algo más para afinar.` : 'Estos son los más cercanos a hoy. Escribe para buscar otro.') : '';
+  $('#gConBus').hidden = todosC().length === 0;
+}
+function cambiaCon(foco = true) { $('#gConSel').hidden = true; $('#gConPick').hidden = false; ($('#gConBus') as HTMLInputElement).value = ''; pintaOpsCon(); if (foco) ($('#gConBus') as HTMLInputElement).focus(); }
+$('#gConBus').addEventListener('input', pintaOpsCon);
+$('#gConBus').addEventListener('keydown', (e: KeyboardEvent) => { if (e.key === 'Enter') { e.preventDefault(); const b = $('#gConLista').querySelector('.gopt') as HTMLButtonElement | null; if (b) b.click(); } });
+$('#gConCambia').onclick = () => cambiaCon();
+/** Aviso corto para los tipos de gasto que tienen alguna regla especial. */
+function pistaCat(fs: HTMLElement, v: string) {
+  const el = fs.querySelector('.gcp') as HTMLElement; if (!el) return;
+  const t: Record<string, string> = {
+    comidas: 'Solo en días de trabajo fuera de tu municipio, pagando con tarjeta o Bizum en un bar o restaurante.',
+    equipo: 'Si cuesta más de 300 €, se deduce poco a poco en varios años. Tu gestoría lo hace.',
+    coche: 'Solo se deduce si el coche es solo para trabajar. Si no, consulta a tu gestoría.',
+  };
+  el.textContent = t[v] || ''; el.hidden = !t[v];
+}
+/* ---------- dietas por día (art. 30.2.5ª LIRPF + art. 9 RIRPF) ---------- */
+/** Límite diario de comidas: España 26,67/53,34 €, extranjero 48,08/91,35 € (sin/con noche fuera). */
+function dietaLim(noche: boolean, ext: boolean) { return ext ? (noche ? 91.35 : 48.08) : (noche ? 53.34 : 26.67); }
+function esExt(c: any) { const t = String(c?.ciudad || '').split(',').map((x: string) => x.trim()).filter(Boolean); return t.length > 1 && !/^espa[ñn]a$/i.test(t[t.length - 1]); }
+function fLoc(d: Date) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+function esComida(x: any, c: any, f: string) { return x.contratoId === c.id && x.categoria === 'comidas' && String(x.fecha).slice(0, 10) === f; }
+/** Días del viaje: desde la ida/entrada/concierto hasta la vuelta/salida/último día, más los días con comidas apuntadas. */
+function diasViaje(c: any): string[] {
+  const v = viajeDe(c.id), ok = (f: any) => /^\d{4}-\d\d-\d\d$/.test(String(f || '').slice(0, 10));
+  const fs = [dCon(c), dFin(c), v.ida, v.vuelta, v.entrada, v.salida].filter(ok).map((f: any) => String(f).slice(0, 10)).sort();
+  const set = new Set<string>();
+  if (fs.length) { const d = new Date(fs[0] + 'T12:00:00'); for (let i = 0; i < 60 && fLoc(d) <= fs[fs.length - 1]; i++, d.setDate(d.getDate() + 1)) set.add(fLoc(d)); }
+  (state.gastos || []).forEach((x: any) => { if (x.contratoId === c.id && x.categoria === 'comidas' && ok(x.fecha)) set.add(String(x.fecha).slice(0, 10)); });
+  return [...set].sort();
+}
+/** ¿Duermes fuera ese día? Por las fechas del alojamiento; si no hay, por los días del contrato con «Necesito alojamiento». */
+function nocheAuto(c: any, f: string) {
+  const v = viajeDe(c.id), e = String(v.entrada || '').slice(0, 10), s2 = String(v.salida || '').slice(0, 10);
+  if (e && s2) return f >= e && f < s2;
+  return c.alojamiento === 'si' && f >= dCon(c) && f <= dFin(c);
+}
+/** Cómo queda un día: lo que se elige a mano en un gasto manda sobre lo automático. `sin` = gasto que se está editando. */
+function dietaDia(c: any, f: string, sin = '') {
+  const gs = (state.gastos || []).filter((x: any) => esComida(x, c, f) && x.id !== sin);
+  const man = String(gs.filter((x: any) => x.dieta).pop()?.dieta || '');
+  const noche = man ? man.startsWith('noche') : nocheAuto(c, f), ext = man ? man.endsWith('ext') : esExt(c);
+  const gastado = Math.round(gs.reduce((t: number, x: any) => t + calcG(x).total, 0) * 100) / 100;
+  return { f, noche, ext, lim: dietaLim(noche, ext), gastado, man: !!man };
+}
+const dTipo = (noche: boolean, ext: boolean) => `${ext ? 'fuera de España' : 'España'}, ${noche ? 'duermes fuera' : 'sin noche fuera'}`;
+function initDieta(fs: HTMLElement) {
+  const hid = fs.querySelector('[data-k=dieta]') as HTMLInputElement;
+  const pon = (n?: string, p?: string) => { const d = leeDieta(fs); hid.value = `${n || (d.noche ? 'noche' : 'dia')}-${p || (d.ext ? 'ext' : 'es')}`; repintaDietas(); };
+  fs.querySelectorAll<HTMLButtonElement>('[data-n]').forEach(b => b.onclick = () => pon(b.dataset.n));
+  fs.querySelectorAll<HTMLButtonElement>('[data-p]').forEach(b => b.onclick = () => pon(undefined, b.dataset.p));
+  (fs.querySelector('[data-k=fecha]') as HTMLInputElement).addEventListener('input', repintaDietas);
+  (fs.querySelector('[data-k=fecha]') as HTMLInputElement).addEventListener('change', repintaDietas);
+  (fs.querySelector('.dver') as HTMLElement).onclick = () => { const c = todosC().find((x: any) => x.id === ($('#gCon') as HTMLInputElement).value); if (c) abrirDietas(c); };
+}
+function leeDieta(fs: HTMLElement) {
+  const c = todosC().find((x: any) => x.id === ($('#gCon') as HTMLInputElement).value);
+  const f = (fs.querySelector('[data-k=fecha]') as HTMLInputElement).value, hid = (fs.querySelector('[data-k=dieta]') as HTMLInputElement).value;
+  const d = c && f.length === 10 ? dietaDia(c, f, gastoId || '') : { noche: false, ext: false, gastado: 0, man: false };
+  return { c, f, noche: hid ? hid.startsWith('noche') : d.noche, ext: hid ? hid.endsWith('ext') : d.ext, gastado: d.gastado, man: !!hid || d.man };
+}
+function repintaDietas() { document.querySelectorAll<HTMLElement>('#gLineas .glin').forEach(pintaDieta); }
+function pintaDieta(fs: HTMLElement) {
+  const box = fs.querySelector('.gdieta') as HTMLElement; if (!box) return;
+  const cat = (fs.querySelector('.gcat') as HTMLSelectElement).value, d = leeDieta(fs);
+  box.hidden = !(d.c && cat === 'comidas' && d.f.length === 10); if (box.hidden) return;
+  fs.querySelectorAll<HTMLButtonElement>('[data-n]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.n === 'noche') === d.noche)));
+  fs.querySelectorAll<HTMLButtonElement>('[data-p]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.p === 'ext') === d.ext)));
+  (fs.querySelector('.gdo') as HTMLElement).textContent = d.man ? 'Elegido a mano para este día.' : 'Lo hemos marcado por tu alojamiento y la ciudad del contrato. Cámbialo si no es así.';
+  let otras = 0;
+  document.querySelectorAll<HTMLElement>('#gLineas .glin').forEach(l => { if (l !== fs && (l.querySelector('.gcat') as HTMLSelectElement).value === 'comidas' && (l.querySelector('[data-k=fecha]') as HTMLInputElement).value === d.f && [...document.querySelectorAll('#gLineas .glin')].indexOf(l) < [...document.querySelectorAll('#gLineas .glin')].indexOf(fs)) otras += +(l.querySelector('[data-k=total]') as HTMLInputElement).value || 0; });
+  const lim = dietaLim(d.noche, d.ext), antes = d.gastado + otras, este = +(fs.querySelector('[data-k=total]') as HTMLInputElement).value || 0, queda = Math.round((lim - antes - este) * 100) / 100;
+  (fs.querySelector('.dk') as HTMLElement).textContent = `Dietas del ${fCorta(d.f)} · ${dTipo(d.noche, d.ext)}`;
+  const q = fs.querySelector('.dq') as HTMLElement, m = document.createElement('mark');
+  if (queda >= 0) { m.textContent = eur(queda); q.replaceChildren(este > 0 ? 'Con este te quedan ' : 'Te quedan ', m); }
+  else { m.textContent = eur(-queda); q.replaceChildren('Te pasas ', m); }
+  const bar = fs.querySelector('.dbar') as HTMLElement, [i1, i2] = [...bar.querySelectorAll('i')] as HTMLElement[], tope = Math.max(lim, antes + este) || 1;
+  i1.style.width = `${Math.min(100, antes / tope * 100)}%`; i2.style.width = `${Math.min(100, este / tope * 100)}%`; bar.classList.toggle('mas', queda < 0);
+  (fs.querySelector('.dl') as HTMLElement).textContent = `Ya gastado ese día ${eur(antes)} · Límite ${eur(lim)}` + (queda < 0 ? '. Puedes guardarlo, pero lo que pasa del límite no se deduce.' : '');
+}
+function abrirDietas(c: any) {
+  $('#dDietS').textContent = [c.titulo, ciudad(c)].filter(Boolean).join(' · ');
+  const L = $('#dDias'); L.replaceChildren(); let tot = 0;
+  diasViaje(c).forEach(f => {
+    const d = dietaDia(c, f), queda = Math.round((d.lim - d.gastado) * 100) / 100; tot += Math.min(d.gastado, d.lim);
+    const el = document.createElement('div'); el.className = 'ddia' + (f === hoyStr ? ' hoy' : '');
+    const dia = new Date(f + 'T12:00:00').toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
+    el.innerHTML = '<div class="dt1"><b></b><small></small></div><div class="dbar" aria-hidden="true"><i></i></div><div class="dt2"><span></span><b></b></div>';
+    el.querySelector('.dt1 b')!.textContent = dia + (f === hoyStr ? ' · hoy' : '');
+    el.querySelector('.dt1 small')!.textContent = dTipo(d.noche, d.ext);
+    (el.querySelector('.dbar i') as HTMLElement).style.width = `${Math.min(100, d.gastado / d.lim * 100)}%`;
+    el.querySelector('.dt2 span')!.textContent = `${eur(d.gastado)} de ${eur(d.lim)}`;
+    const b = el.querySelector('.dt2 b') as HTMLElement;
+    if (queda >= 0) { const m = document.createElement('mark'); m.textContent = eur(queda); b.replaceChildren('Quedan ', m); } else b.textContent = `Te pasas ${eur(-queda)}`;
+    L.append(el);
+  });
+  if (!L.children.length) { const p = document.createElement('p'); p.className = 'sub'; p.textContent = 'Pon las fechas del concierto o del viaje y aquí verás cada día.'; L.append(p); }
+  $('#dDietTot').textContent = eur(Math.round(tot * 100) / 100);
+  ($('#dDietAdd') as HTMLElement).onclick = () => { $('#dlgDiet').close(); if (!($('#dlgG') as HTMLDialogElement).open) abrirComida(c); };
+  ($('#dlgDiet') as HTMLDialogElement).showModal();
+}
+/** Abre «Nuevo gasto» ya con el concierto, «Comidas» y el día de hoy (o el primero del viaje). */
+function abrirComida(c: any) {
+  abrirGasto(null, c.id);
+  const fs = $('#gLineas').querySelector('.glin') as HTMLElement, ds = diasViaje(c);
+  const cs = fs.querySelector('.gcat') as HTMLSelectElement; cs.value = 'comidas'; cs.dispatchEvent(new Event('change'));
+  (fs.querySelector('[data-k=fecha]') as HTMLInputElement).value = ds.includes(hoyStr) || !ds.length ? hoyStr : ds[0];
+  repintaDietas();
+}
+/** Tarjeta de Inicio: solo los días de viaje de un contrato (con alojamiento o desplazamiento). */
+function pintaDHoy() {
+  const S = $('#dHoy'); S.replaceChildren();
+  const c = state.contratos.find((x: any) => (x.alojamiento === 'si' || x.desplazamiento === 'si') && diasViaje(x).includes(hoyStr));
+  S.hidden = !c; if (!c) return;
+  const d = dietaDia(c, hoyStr), queda = Math.round((d.lim - d.gastado) * 100) / 100;
+  S.innerHTML = '<p class="dk"></p><p class="dq"></p><div class="dbar" aria-hidden="true"><i></i></div><p class="dk dk2"></p><div class="dac"><button type="button" class="dbtn">Apuntar una comida</button><button type="button" class="dver">Ver todos los días</button></div>';
+  S.querySelector('.dk')!.textContent = `Hoy${ciudad(c) ? ' en ' + ciudad(c) : ''} · ${c.titulo || 'Concierto'}`;
+  const q = S.querySelector('.dq')!, m = document.createElement('mark');
+  if (queda >= 0) { m.textContent = eur(queda); q.replaceChildren('Te quedan ', m, ' para comer'); } else { m.textContent = eur(-queda); q.replaceChildren('Hoy te pasas ', m, ' en comidas'); }
+  (S.querySelector('.dbar i') as HTMLElement).style.width = `${Math.min(100, d.gastado / d.lim * 100)}%`;
+  S.querySelector('.dk2')!.textContent = `Llevas ${eur(d.gastado)} de ${eur(d.lim)} (${dTipo(d.noche, d.ext)})`;
+  (S.querySelector('.dbtn') as HTMLElement).onclick = () => abrirComida(c);
+  (S.querySelector('.dver') as HTMLElement).onclick = () => abrirDietas(c);
+}
 function abrirGasto(x: any = null, contratoId = '') {
   FG.reset(); gastoId = x ? x.id : null; $('#gLineas').replaceChildren();
-  $('#gCon').innerHTML = '<option value="">No, es un gasto general</option>';
-  todosC().sort((a: any, b: any) => dCon(b).localeCompare(dCon(a))).forEach((c: any) => { const o = document.createElement('option'); o.value = c.id; o.textContent = `${c.titulo} (${fCorta(dCon(c))})`; $('#gCon').append(o); });
-  $('#gCon').value = x ? (x.contratoId || '') : contratoId;
+  const idC = x ? (x.contratoId || '') : contratoId;
+  if (x || idC || !todosC().length) eligeCon(idC); else { ($('#gCon') as HTMLInputElement).value = ''; cambiaCon(false); }
   nuevaLinea(x || {});
   $('#gTit').textContent = x ? 'Editar gasto' : 'Nuevo gasto'; $('#gBorrar').hidden = !x;
   pintaConGasto(); $('#dlgG').showModal();
 }
-$('#gCon').addEventListener('change', pintaConGasto);
 $('#gOtro').onclick = () => { const l = nuevaLinea(); (l.querySelector('[data-k=concepto]') as HTMLInputElement).focus(); };
 $('#gNuevo').onclick = () => abrirGasto();
 $('#gCancel').onclick = () => $('#dlgG').close();
@@ -2843,6 +3338,7 @@ FG.addEventListener('submit', async (e: Event) => {
     if (falta) { const el = l.querySelector(falta) as HTMLInputElement; irACampo(el, falta.includes('total') ? 'Pon lo que has pagado' : falta.includes('fecha') ? 'Elige el día de la factura' : 'Escribe qué has pagado'); return; }
     v.ivaPct = +v.ivaPct || 0; v.irpfPct = +v.irpfPct || 0; v.base = baseDeTotal(+v.total, v.ivaPct, v.irpfPct); delete v.total; v.deduciblePct = v.deduciblePct === '' ? 100 : +v.deduciblePct;
     v.contratoId = $('#gCon').value; v.id = gastoId || undefined;
+    const com = (l as any)._com as string[] | undefined; if (com?.length) aprende(com, { concepto: v.concepto.trim(), categoria: v.categoria, ivaPct: String(v.ivaPct) });
     items.push({ x: v, file: (l.querySelector('[data-k=factura]') as HTMLInputElement).files?.[0] });
   }
   const btn = $('#gGuardar'); btn.disabled = true;
@@ -3042,6 +3538,7 @@ function abreBienvenida() {
   FB.reset();
   FB.elements.fNombre.value = a.fNombre || a.pNombre || ''; FB.elements.fNif.value = a.fNif || ''; FB.elements.fDir.value = a.fDir || ''; FB.elements.fIban.value = a.fIban || '';
   const r = String(+a.retencionPct === 7 ? 7 : 15); (FB.querySelector(`input[name=bRet][value="${r}"]`) as HTMLInputElement).checked = true;
+  (FB.querySelector(`input[name=bOff][value="${SR.docsActivo() === false ? 0 : 1}"]`) as HTMLInputElement).checked = true;
   $('#bienTit').textContent = nombre ? `Hola, ${nombre}. Dejemos lista tu primera factura` : 'Vamos a dejar lista tu primera factura';
   ($('#dlgBien') as HTMLDialogElement).showModal();
 }
@@ -3057,6 +3554,7 @@ FB.addEventListener('submit', async (e: Event) => {
   try {
     if (DEMO) { state.ajustes = { ...state.ajustes, ...d }; demoSave(); render(); } else setData(await api('saveSettings', { ajustes: { ...state.ajustes, ...d } }));
     try { localStorage.setItem('tc-bien', '1'); } catch {}
+    await SR.ponDocs((FB.querySelector('input[name=bOff]:checked') as HTMLInputElement)?.value !== '0'); pintaSinRed(); guardaDocs();
     ($('#dlgBien') as HTMLDialogElement).close();
     toast('Listo: tus facturas ya salen con tus datos');
     setTimeout(() => abrir(), 250);
@@ -3220,6 +3718,7 @@ function abrirFactura(c: any) {
   $('#fTusS').innerHTML = tus ? `<span><b>Tus datos</b> · ${String(a.fNombre).replace(/</g, '&lt;')} · ${String(a.fNif).replace(/</g, '&lt;')}</span><u>Cambiar</u>` : '<b>Tus datos</b>';
   ['cliente', 'clienteNif', 'clienteDir', 'clienteEmail'].forEach(k => (FF.elements[k].value = c[k] || ''));
   FF.dataset.cli = normC(c.cliente); rellenaFacCli(false);
+  FF.elements.concepto.value = String(c.facConcepto || '').trim() || conceptoFactura(c);
   FF.elements.num.value = c.facNum || siguienteNumero(state.contratos, String(c.fecha).slice(0, 4));
   // IVA e IRPF vienen del contrato, pero se pueden cambiar aquí.
   (['ivaPct', 'retencionPct'] as const).forEach(n => { const sel = FF.elements[n] as HTMLSelectElement, v = String(+c[n] || 0); sel.querySelectorAll('option[data-x]').forEach(o => o.remove()); if (![...sel.options].some(o => o.value === v)) { const o = new Option(`${v} %`, v); o.dataset.x = '1'; sel.add(o); } sel.value = v; });
@@ -3237,7 +3736,7 @@ FF.addEventListener('submit', async (e: Event) => {
   e.preventDefault(); if (!FF.reportValidity()) return;
   const d: any = Object.fromEntries(new FormData(FF) as any);
   const emisor = { fNombre: d.fNombre, fNif: d.fNif, fDir: d.fDir, fEmail: d.fEmail, fIban: d.fIban, fLogo: state.ajustes.fLogo || '', fColor: state.ajustes.fColor || '' };
-  const c = { ...facC, cliente: d.cliente, clienteNif: d.clienteNif, clienteDir: d.clienteDir, clienteEmail: d.clienteEmail, ivaPct: d.ivaPct, retencionPct: d.retencionPct };
+  const c = { ...facC, cliente: d.cliente, clienteNif: d.clienteNif, clienteDir: d.clienteDir, clienteEmail: d.clienteEmail, ivaPct: d.ivaPct, retencionPct: d.retencionPct, facConcepto: String(d.concepto || '').trim() === conceptoFactura(facC) ? '' : String(d.concepto || '').trim() };
   const btn = $('#fGo'); btn.disabled = true; btn.textContent = 'Creando…';
   try {
     if (d.guardaCli) { const k0 = buscaCliente(d.cliente); await guardaCliente({ ...(k0 && !k0.auto ? k0 : { tel: k0?.tel || '', contacto: '', notas: '' }), id: k0 && !k0.auto ? k0.id : '', nombre: String(d.cliente).trim(), nif: d.clienteNif, dir: d.clienteDir, email: d.clienteEmail }); }
@@ -3245,7 +3744,7 @@ FF.addEventListener('submit', async (e: Event) => {
     const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
     facLocal[c.id] = url;
     if (DEMO) { state.ajustes = { ...state.ajustes, ...emisor }; state.contratos = state.contratos.map((x: any) => x.id === c.id ? { ...c, facNum: d.num } : x); demoSave(); render(); }
-    else { await conSesion(() => G.saveSettings({ ...state.ajustes, ...emisor })); setData(await conSesion(() => G.guardaFactura(c, bytes, d.num))); }
+    else { await api('saveSettings', { ajustes: { ...state.ajustes, ...emisor } }); setData(await api('guardaFactura', { c, bytes, num: d.num })); }
     $('#dlgF').close(); toast(DEMO ? `Factura ${d.num} creada` : `Factura ${d.num} guardada en tu Drive`); pideInvitar('factura');
     window.open(url, '_blank');
   } catch (err: any) { $('#fRes').textContent = 'No se pudo crear: ' + err.message; }
@@ -3266,21 +3765,22 @@ $('#pqT').onchange = () => { $('#pqT').dataset.set = '1'; };
 $('#pqGo').onclick = async () => {
   const y = +$('#anio').value, qi = +$('#pqT').value, h = hacienda(y), r = h.res[qi], a = state.ajustes;
   const enT = (f: string) => String(f).startsWith(String(y)) && trim(f) === qi;
-  const todos = state.contratos.filter((c: any) => enT(c.fecha)), con = todos.filter((c: any) => !esNom(c)), noms = todos.filter(esNom), gas = (state.gastos || []).filter((x: any) => enT(x.fecha));
+  const todos = state.contratos.filter((c: any) => enT(c.fecha)), noms = todos.filter(esNom),
+    fac = state.contratos.filter((c: any) => !esNom(c)).flatMap((c: any) => partesFac(c).filter((p: any) => enT(p.fecha)).map((p: any) => ({ c, p, k: calcParte(c, p) }))), con = [...new Set(fac.map(x => x.c))], gas = (state.gastos || []).filter((x: any) => enT(x.fecha));
   const btn = $('#pqGo'); btn.disabled = true; btn.textContent = 'Preparando…';
   try {
     const zip = new JSZip(), T = `${y}-T${qi + 1}`;
-    zip.file('facturas-emitidas.csv', csv([['Nº factura', 'Fecha', 'Cliente', 'NIF cliente', 'Concepto', 'Base', 'IVA %', 'IVA', 'Retención %', 'Retención', 'Total', 'Cobrado'], ...con.map((c: any) => { const k = calc(c, a); return [c.facNum || '', c.fecha, c.cliente, c.clienteNif || '', c.titulo, num2(k.base), c.ivaPct, num2(k.iva), c.retencionPct, num2(k.ret), num2(k.ingreso), c.cobrado === 'si' ? 'Sí' : 'No']; })]));
+    zip.file('facturas-emitidas.csv', csv([['Nº factura', 'Fecha', 'Cliente', 'NIF cliente', 'Concepto', 'Base', 'IVA %', 'IVA', 'Retención %', 'Retención', 'Total', 'Cobrado'], ...fac.map(({ c, p, k }: any) => [p.num || '', p.fecha, c.cliente, c.clienteNif || '', c.facConcepto || c.titulo, num2(k.base), c.ivaPct, num2(k.iva), c.retencionPct, num2(k.ret), num2(k.ingreso), c.cobrado === 'si' ? 'Sí' : 'No'])]));
     zip.file('agencia.csv', csv([['Fecha', 'Contrato', 'Comisión', 'IVA comisión'], ...con.filter((c: any) => +c.agenciaPct).map((c: any) => { const k = calc(c, a); return [c.fecha, c.titulo, num2(k.comision), num2(k.ivaAg)]; })]));
     const limpia = (t: any) => String(t || '').replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, ' ').trim();
     const usados = new Set<string>(), nomArch = (x: any) => { const b = limpia(`${x.fecha} ${x.concepto || 'Gasto'}`) || 'gasto'; let n = b, i = 2; while (usados.has(n)) n = `${b} (${i++})`; usados.add(n); return n; };
     const arch = new Map<any, string>(); for (const x of gas) if (x.facturaId) arch.set(x, nomArch(x));
     const conDe = (x: any) => todosC().find((c: any) => c.id === x.contratoId);
-    zip.file('gastos.csv', csv([['Fecha', 'Concepto', 'Tipo', 'Base', 'IVA %', 'IVA', 'Retención %', 'Retención (111)', 'Parte de trabajo %', 'Contrato', 'Fecha del contrato', 'Cliente del contrato', 'Factura', 'Archivo en la carpeta gastos'], ...gas.map((x: any) => { const k = calcG(x), c = conDe(x); return [x.fecha, x.concepto, catTxt(x.categoria), num2(k.base), x.ivaPct, num2(k.iva), +x.irpfPct || 0, num2(k.ret), x.deduciblePct, c ? c.titulo : '', c ? dCon(c) + (dFin(c) !== dCon(c) ? ' a ' + dFin(c) : '') : '', c ? c.cliente || '' : '', x.facturaUrl ? 'Sí' : 'Falta', arch.get(x) || '']; })]));
+    zip.file('gastos.csv', csv([['Fecha', 'Concepto', 'Tipo', 'Tipo para Hacienda (modelo 100)', 'Base', 'IVA %', 'IVA', 'Retención %', 'Retención (111)', 'Parte de trabajo %', 'Contrato', 'Fecha del contrato', 'Cliente del contrato', 'Factura', 'Archivo en la carpeta gastos'], ...gas.map((x: any) => { const k = calcG(x), c = conDe(x); return [x.fecha, x.concepto, catTxt(x.categoria), catDe(x.categoria)[3], num2(k.base), x.ivaPct, num2(k.iva), +x.irpfPct || 0, num2(k.ret), x.deduciblePct, c ? c.titulo : '', c ? dCon(c) + (dFin(c) !== dCon(c) ? ' a ' + dFin(c) : '') : '', c ? c.cliente || '' : '', x.facturaUrl ? 'Sí' : 'Falta', arch.get(x) || '']; })]));
     if (noms.length) zip.file('nominas.csv', csv([['Fecha', 'Empresa', 'Concepto', 'Bruto', 'Retención %', 'Retención', 'Seguridad Social', 'Neto ingresado', 'Días cotizados'], ...noms.map((c: any) => { const k = calc(c, a); return [c.fecha, c.cliente, c.titulo, num2(k.base), c.retencionPct, num2(k.ret), num2(k.ss), num2(k.ingreso), c.diasCot || '']; })]));
-    zip.file('resumen.txt', `Resumen ${T}\n\nIVA a pagar (modelo 303, estimado): ${eur(r.iva)}\nPago fraccionado IRPF (modelo 130, estimado): ${h.exento ? 'no aplica' : eur(r.irpf)}\nRetenciones de facturas de gasto (modelo 111, estimado): ${eur(r.r111)}${qi === 3 && r.r111 > 0 ? ' (plazo hasta el 20 de enero)' : ''}\nPlazo: ${r.plazo.largo}\n\nFacturas emitidas: ${con.length}\nNóminas: ${noms.length}\nGastos: ${gas.length}\n\nCifras orientativas generadas por la plataforma; revisadlas antes de presentar.\n`);
+    zip.file('resumen.txt', `Resumen ${T}\n\nIVA a pagar (modelo 303, estimado): ${eur(r.iva)}\nPago fraccionado IRPF (modelo 130, estimado): ${h.exento ? 'no aplica' : eur(r.irpf)}\nRetenciones de facturas de gasto (modelo 111, estimado): ${eur(r.r111)}${qi === 3 && r.r111 > 0 ? ' (plazo hasta el 20 de enero)' : ''}\nPlazo: ${r.plazo.largo}\n\nFacturas emitidas: ${fac.length}\nNóminas: ${noms.length}\nGastos: ${gas.length}\n\nCifras orientativas generadas por la plataforma; revisadlas antes de presentar.\n`);
     if (!DEMO) {
-      for (const c of con) if (c.facId) zip.file(`facturas/${c.facNum || c.id}.pdf`, await conSesion(() => G.descargar(c.facId)));
+      for (const { c, p } of fac) if (p.fileId) zip.file(`facturas/${limpia(p.num) || c.id + (p.primera ? '' : '-' + p.fecha)}.pdf`, await conSesion(() => G.descargar(p.fileId)));
       const carpeta = zip.folder('gastos')!; let fallan = 0;
       for (const x of gas) if (x.facturaId) {
         try { const b = await conSesion(() => G.descargar(x.facturaId)); const ext = b.type.includes('pdf') ? 'pdf' : b.type.includes('png') ? 'png' : b.type.includes('webp') ? 'webp' : 'jpg'; carpeta.file(`${arch.get(x)}.${ext}`, b); }
@@ -3380,12 +3880,32 @@ function verApartado(k: string) {
   PTABS.forEach(b => { const on = b.dataset.tab === k; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; if (on && matchMedia('(max-width:780px)').matches) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
   document.querySelectorAll('#formP [data-sec]').forEach((el: any) => (el.hidden = el.dataset.sec !== k));
   try { sessionStorage.setItem('pTab', k); } catch {}
+  if (k === 'off') pintaSinRed();
 }
 PTABS.forEach((b, i) => {
   b.onclick = () => verApartado(b.dataset.tab!);
   b.onkeydown = (e: KeyboardEvent) => { const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0; if (!d) return; e.preventDefault(); const n = PTABS[(i + d + PTABS.length) % PTABS.length]; verApartado(n.dataset.tab!); n.focus(); };
 });
 verApartado((() => { try { return sessionStorage.getItem('pTab') || 'tu'; } catch { return 'tu'; } })());
+
+/* Sin conexión: documentos en este dispositivo. Es una preferencia de cada dispositivo, no va a la hoja. */
+document.querySelectorAll('.dispo').forEach(el => (el.textContent = matchMedia('(pointer:coarse)').matches ? 'móvil' : 'ordenador'));
+async function pintaSinRed() {
+  const on = SR.docsActivo() === true;
+  ($('#offDocs') as HTMLInputElement).checked = on;
+  const w = $('#offWifi') as HTMLInputElement; w.checked = SR.soloWifi(); w.disabled = !on;
+  const u = await SR.uso(), total = SR.mapaDocs({ contratos: todosC(), gastos: state.gastos }).size;
+  $('#offUso').textContent = on
+    ? `${u.n} de ${total} documentos guardados en este dispositivo.${u.usado ? ` La app ocupa ${SR.mb(u.usado)}${u.libre ? ` y quedan ${SR.mb(u.libre)} libres` : ''}.` : ''}${u.n < total && navigator.onLine ? ' Se bajan poco a poco mientras usas la app.' : ''}`
+    : 'Los documentos solo se abren con internet. Tus datos se ven igual sin conexión.';
+}
+// No forman parte del formulario del perfil: se guardan al tocarlos.
+for (const id of ['offDocs', 'offWifi']) $('#' + id).addEventListener('input', (e: Event) => e.stopPropagation());
+$('#offDocs').addEventListener('change', async (e: any) => { await SR.ponDocs(e.target.checked); pintaSinRed(); if (e.target.checked) { guardaDocs(); toast('Guardando tus documentos en este dispositivo'); } else toast('Documentos borrados de este dispositivo. Siguen en tu Drive'); });
+$('#offWifi').addEventListener('change', (e: any) => { SR.ponSoloWifi(e.target.checked); guardaDocs(); });
+$('#sinRedB').onclick = () => abreCola();
+$('#colaR').onclick = async () => { ($('#colaR') as HTMLButtonElement).disabled = true; await subePendientes(true); ($('#colaR') as HTMLButtonElement).disabled = false; abreCola(); };
+pintaSinRed();
 
 /* Diseño de la factura: logo, color y vista previa. */
 const fCols = $('#fCols');
@@ -3462,7 +3982,7 @@ F.elements.cliente.addEventListener('input', () => { pistaCli(); pistaCiu(true);
 F.elements.ciudad.addEventListener('input', (e: Event) => { if (e.isTrusted) delete (F.elements.ciudad as HTMLInputElement).dataset.auto; pistaCiu(); });
 function vals() {
   const d: any = Object.fromEntries(new FormData(F) as any); const nom = d.modalidad === 'nomina';
-  const r: any = { ...d, modalidad: nom ? 'nomina' : 'factura', alojamiento: d.alojamiento ? 'si' : 'no', desplazamiento: d.desplazamiento ? 'si' : 'no', cobrado: d.cobrado ? 'si' : 'no', debut: d.debut ? 'si' : 'no', calendario: d.calendario ? 'si' : 'no', ensayoFin: d.ensayoIni ? (d.ensayoFin && d.ensayoFin >= d.ensayoIni ? d.ensayoFin : d.ensayoIni) : '', fechaFin: d.fechaFin && d.fechaFin > d.fechaConcierto ? d.fechaFin : '', importe: +d.importe || 0, agenciaPct: +d.agenciaPct || 0, ivaPct: nom ? 0 : +d.ivaPct, retencionPct: nom ? (d.retNom === '' ? 2 : +d.retNom) : +d.retencionPct, ssPct: nom ? (d.ssPct === '' ? SS_NOM : +d.ssPct) : '', diasCot: nom && d.diasCot !== '' ? +d.diasCot : '', nominas: nom ? leeNoms() : [] };
+  const r: any = { ...d, modalidad: nom ? 'nomina' : 'factura', alojamiento: d.alojamiento ? 'si' : 'no', desplazamiento: d.desplazamiento ? 'si' : 'no', cobrado: d.cobrado ? 'si' : 'no', debut: d.debut ? 'si' : 'no', calendario: d.calendario ? 'si' : 'no', ensayoFin: d.ensayoIni ? (d.ensayoFin && d.ensayoFin >= d.ensayoIni ? d.ensayoFin : d.ensayoIni) : '', fechaFin: d.fechaFin && d.fechaFin > d.fechaConcierto ? d.fechaFin : '', importe: +d.importe || 0, agenciaPct: +d.agenciaPct || 0, ivaPct: nom ? 0 : +d.ivaPct, retencionPct: nom ? (d.retNom === '' ? 2 : +d.retNom) : +d.retencionPct, ssPct: nom ? (d.ssPct === '' ? SS_NOM : +d.ssPct) : '', diasCot: nom && d.diasCot !== '' ? +d.diasCot : '', nominas: nom ? leeNoms() : [], facturas: nom ? [] : leeFacs() };
   delete r.retNom; return r;
 }
 /* Caché bruto o neto: si te dan el neto (lo que te llega), calculamos el bruto con el IVA, la retención y la Seguridad Social del formulario. */
@@ -3630,6 +4150,41 @@ async function leeNom(fs: HTMLElement, f: File) {
 }
 F.elements.importe.addEventListener('input', (e: Event) => { if (e.isTrusted) delete (F.elements.importe as HTMLInputElement).dataset.auto; });
 $('#nomAdd').onclick = () => { const fs = nuevaNom(); (fs.querySelector('[data-n=fecha]') as HTMLInputElement).focus(); };
+/* ---------- varias facturas por contrato (la primera es la de arriba) ---------- */
+const FL = $('#facL');
+function numeraF() {
+  FL.querySelectorAll('.frow').forEach((f, i) => { f.querySelector('.fnum')!.textContent = `Factura ${i + 2}`; });
+  $('#facAdd').textContent = FL.children.length ? '+ Añadir otra factura más' : '+ Añadir otra factura';
+  const t = leeFacs().reduce((s: number, x: any) => s + (+x.base || 0), 0), imp = +(F.elements.importe as HTMLInputElement).value || 0;
+  $('#facResto').textContent = FL.children.length ? (t > imp + 0.005 ? `Las facturas suman ${eur(t)}, más que el caché (${eur(imp)}). Revisa los importes.` : `La primera factura es por lo que queda del caché: ${eur(imp - t)} sin IVA.`) : '';
+}
+function nuevaFac(d: any = {}) {
+  const fs = ($('#tFac') as HTMLTemplateElement).content.firstElementChild!.cloneNode(true) as HTMLFieldSetElement;
+  fs.querySelectorAll('[data-f]').forEach((el: any) => { const k = el.dataset.f; if (d[k] !== undefined && d[k] !== '') el.value = d[k]; });
+  (fs as any)._prev = { url: d.url || '', fileId: d.fileId || '' };
+  const fi = fs.querySelector('input[type=file]') as HTMLInputElement, dr = fs.querySelector('.fdrop') as HTMLElement;
+  if (d.url) fs.querySelector('.ffa')!.textContent = 'Sube otra solo si quieres cambiarla.';
+  const pinta = () => { const f = fi.files?.[0]; fs.querySelector('.fdt')!.textContent = f ? `✓ ${f.name}` : 'Arrastra aquí la factura o toca para elegirla'; };
+  fi.addEventListener('change', pinta);
+  ['dragenter', 'dragover'].forEach(ev => dr.addEventListener(ev, (e: Event) => { e.preventDefault(); e.stopPropagation(); dr.classList.add('on'); }));
+  ['dragleave', 'drop'].forEach(ev => dr.addEventListener(ev, () => dr.classList.remove('on')));
+  dr.addEventListener('drop', (e: DragEvent) => { e.preventDefault(); e.stopPropagation(); if (e.dataTransfer?.files.length) { fi.files = e.dataTransfer.files; pinta(); } });
+  fs.addEventListener('input', numeraF);
+  fs.querySelector('.fquita')!.addEventListener('click', () => { fs.remove(); numeraF(); });
+  FL.append(fs); numeraF();
+  adjunto(dr, d.url, `Factura ${d.num || ''} guardada`.replace('  ', ' '));
+  return fs;
+}
+const filaFacLlena = (fs: any) => !!((fs.querySelector('[data-f=num]') as HTMLInputElement).value.trim() || +(fs.querySelector('[data-f=base]') as HTMLInputElement).value > 0 || fs._prev.url || (fs.querySelector('input[type=file]') as HTMLInputElement).files?.length);
+function leeFacs() {
+  return [...FL.querySelectorAll('.frow')].filter(filaFacLlena).map((fs: any) => {
+    const o: any = { ...fs._prev };
+    fs.querySelectorAll('[data-f]').forEach((el: any) => { const k = el.dataset.f; o[k] = k === 'base' ? (el.value === '' ? '' : +el.value) : el.value.trim(); });
+    return o;
+  });
+}
+$('#facAdd').onclick = () => { const fs = nuevaFac({ fecha: F.elements.fecha.value }); (fs.querySelector('[data-f=num]') as HTMLInputElement).focus(); };
+F.elements.importe.addEventListener('input', numeraF);
 function abrir(c: any = null, base: any = null) {
   if (c && !firme(c)) { abrirExtra(c.estado, c); return; }
   F.reset(); modoBN('bruto'); editId = c ? c.id : null; tocadosC.clear(); ocrC++; F.querySelectorAll('.auto').forEach(x => x.classList.remove('auto'));
@@ -3645,6 +4200,7 @@ function abrir(c: any = null, base: any = null) {
   if (!nomC) { if (!['10', '21', '0'].includes(String(F.elements.ivaPct.value))) F.elements.ivaPct.value = a.ivaPct; }
   delete (F.elements.importe as HTMLInputElement).dataset.auto;
   NL.replaceChildren(); let ns0: any = d.nominas; if (typeof ns0 === 'string') { try { ns0 = JSON.parse(ns0); } catch { ns0 = []; } } (Array.isArray(ns0) ? ns0 : []).forEach((n: any) => nuevaNom(n)); numeraN();
+  FL.replaceChildren(); (nomC ? [] : facsDe(d)).forEach((x: any) => nuevaFac(x)); numeraF();
   $('#dlgTit').textContent = c ? (c._conf ? 'Pasar la propuesta a contrato' : 'Editar contrato') : 'Nuevo contrato';
   $('#borrar').hidden = !c || !!c._conf; $('#otro').hidden = !!c; $('#dlg').dataset.edita = c ? 'si' : 'no';
   $('#guardar').textContent = c && !c._conf ? 'Guardar cambios' : 'Guardar contrato';
@@ -3652,7 +4208,7 @@ function abrir(c: any = null, base: any = null) {
   adjunto($('#drop'), c?.pdfUrl, `Contrato guardado: ${c?.titulo || ''}`);
   adjunto($('#facDrop'), c && !esNom(c) ? (facLocal[c.id] || c.facUrl) : '', c?.facNum && c.facNum !== 'Subida' ? `Factura ${c.facNum}` : 'Factura guardada');
   F.elements.facNumPrev.value = c && c.facNum && !['Subida', 'Nómina'].includes(c.facNum) ? c.facNum : '';
-  ($('#facPrev') as HTMLDetailsElement).open = !!(c && c.facNum);
+  ($('#facPrev') as HTMLDetailsElement).open = !!(c && (c.facNum || facsDe(c).length));
   $('#facDropTxt').textContent = 'Arrastra aquí la factura que ya enviaste o toca para elegirla';
   $('#facActual').textContent = c && c.facUrl ? 'Sube otra solo si quieres cambiarla.' : 'Se guarda en tu carpeta de facturas del año.';
   muestraPdf(); pintaCalc(); choqueContrato(); $('#dlg').showModal();
@@ -3679,6 +4235,7 @@ F.addEventListener('submit', async (e: Event) => {
   pCal?.catch(() => {});
   const nomFiles: (File | null)[] = v.modalidad === 'nomina' ? [...NL.querySelectorAll('.nrow')].filter((fs: any) => { const b = +(fs.querySelector('[data-n=bruto]') as HTMLInputElement).value; return b > 0 || fs._prev.url || (fs.querySelector('[data-n=fecha]') as HTMLInputElement).value; }).map((fs: any) => (fs.querySelector('input[type=file]') as HTMLInputElement).files?.[0] || null) : [];
   const facFile: File | undefined = F.elements.facFile.files[0];
+  const facFiles: (File | null)[] = v.modalidad === 'nomina' ? [] : [...FL.querySelectorAll('.frow')].filter(filaFacLlena).map((fs: any) => (fs.querySelector('input[type=file]') as HTMLInputElement).files?.[0] || null);
   const facNum = String(v.facNumPrev || '').trim(); delete v.facNumPrev;
   if (v.modalidad === 'nomina') { if (facFile) v.facNum = 'Nómina'; }
   else if (facNum) v.facNum = facNum; else if (facFile && !v.facNum) v.facNum = 'Subida';
@@ -3686,7 +4243,7 @@ F.addEventListener('submit', async (e: Event) => {
   if (!prevC || normC(prevC.cliente) !== normC(v.cliente)) { const kc = buscaCliente(v.cliente); v.clienteNif = kc?.nif || ''; v.clienteDir = kc?.dir || ''; v.clienteEmail = kc?.email || ''; }
   v.fechaCobro = v.cobrado === 'si' ? (prevC?.fechaCobro || hoyStr) : '';
   const file: File | undefined = F.elements.pdf.files[0];
-  const btn = $(otro ? '#otro' : '#guardar'), btnTxt = btn.textContent; $('#guardar').disabled = $('#otro').disabled = true; btn.textContent = file || facFile ? 'Subiendo…' : 'Guardando…';
+  const btn = $(otro ? '#otro' : '#guardar'), btnTxt = btn.textContent; $('#guardar').disabled = $('#otro').disabled = true; btn.textContent = file || facFile || facFiles.some(Boolean) || nomFiles.some(Boolean) ? 'Subiendo…' : 'Guardando…';
   // «Guardar y añadir otro»: se conserva quién contrata, dónde y cómo te pagan.
   const sigue = otro ? { cliente: v.cliente, ciudad: v.ciudad, modalidad: v.modalidad, agenciaPct: v.agenciaPct, retencionPct: v.retencionPct, ...(v.modalidad === 'nomina' ? { ssPct: v.ssPct } : { ivaPct: v.ivaPct }) } : null;
   const siguiente = (msg: string) => { abrir(null, sigue); toast(msg + '. Ya puedes añadir el siguiente'); setTimeout(() => F.elements.titulo.focus(), 50); };
@@ -3699,11 +4256,11 @@ F.addEventListener('submit', async (e: Event) => {
       if (primero) trasPrimerContrato(!otro);
     } else {
       let avisoCal = '';
-      if (pCal) {
+      if (pCal && navigator.onLine) { // sin red, el calendario se crea al subir el contrato
         try { await pCal; v.calIds = await G.sincronizaCalendario({ ...(prevC || {}), ...v }); }
         catch (ec: any) { v.calIds = prevC?.calIds || ''; avisoCal = calError(ec.message); }
       }
-      setData(await api('saveContract', { contrato: { ...(prevC || {}), ...v }, file: file || null, facFile: facFile || null, nomFiles }));
+      setData(await api('saveContract', { contrato: { ...(prevC || {}), ...v }, file: file || null, facFile: facFile || null, nomFiles, facFiles }));
       if (primero) trasPrimerContrato(!otro);
       if (avisoCal) { if (sigue) { verAnio(String(v.fecha).slice(0, 4)); siguiente('Contrato guardado. ' + avisoCal); return; } $('#dlg').close(); toast('Contrato guardado. ' + avisoCal); verAnio(String(v.fecha).slice(0, 4)); return; }
     }
@@ -3736,7 +4293,7 @@ function ponTodos(all: any[]) { state.contratos = all.filter(firme); state.extra
 function elegir() { $('#dlgTipo').showModal(); }
 document.querySelectorAll<HTMLButtonElement>('#dlgTipo .tipos button').forEach(b => b.onclick = () => {
   $('#dlgTipo').close(); const t = b.dataset.t!;
-  if (t === 'contrato') abrir(); else abrirExtra(t);
+  if (t === 'contrato') abrir(); else if (t === 'gasto') abrirGasto(); else abrirExtra(t);
 });
 const FX = $('#formX'); let extraId: string | null = null;
 MLARGO.forEach((m, i) => FX.elements.mes.add(new Option(m[0].toUpperCase() + m.slice(1), String(i + 1).padStart(2, '0'))));
@@ -3980,9 +4537,13 @@ async function cargar() {
   let i = 0; lis.forEach(l => l.className = ''); lis[0].className = 'on';
   const tick = setInterval(() => { if (i < lis.length - 1) { lis[i].className = 'ok'; i++; lis[i].className = 'on'; } }, 1400);
   try {
-    const nuevos = await api('getData');
+    await subePendientes(); // lo apuntado sin conexión, antes de leer
+    let nuevos = await api('getData');
+    for (const x of await SR.cola()) nuevos = G.aplicaLocal(nuevos, x.action, x.payload);
+    if (SR.pendientes()) G.guardaLocal(nuevos);
     // Si mientras tanto se guardó algo, esos datos ya son los buenos: no se pisan.
     if (!previos || genDatos === gen) setData(nuevos);
+    modoSinRed = false; avisoCola(); guardaDocs();
     clearInterval(tick); lis.forEach(l => l.className = 'ok');
     document.body.classList.remove('cargando');
     if (!yaListo) { $('#prepT').textContent = '¡Todo listo!'; await new Promise(r => setTimeout(r, 600)); }
@@ -3991,7 +4552,10 @@ async function cargar() {
     try { localStorage.setItem(clave, '1'); } catch {}
     if (necesitaBienvenida() && !document.querySelector('dialog[open]')) abreBienvenida();
   } catch (err: any) {
-    clearInterval(tick); console.error(err); prep.hidden = true; document.body.classList.remove('cargando'); G.salir();
+    clearInterval(tick); console.error(err); prep.hidden = true; document.body.classList.remove('cargando');
+    // Sin red pero con datos guardados: se sigue trabajando sin conexión, sin cerrar la sesión.
+    if (previos && SR.esRed(err)) { modoSinRed = true; avisoCola(); return; }
+    G.salir();
     $('#app').style.display = 'none'; $('#login').style.display = 'block';
     $('#loginErr').textContent = errorAmable(String(err?.message || ''));
   }
@@ -4001,16 +4565,29 @@ $('#entrar').onclick = async () => {
   catch (e: any) { $('#loginErr').textContent = /SIN_PERMISO_DRIVE/.test(e?.message) ? errorAmable('SIN_PERMISO_DRIVE') : 'No se completó el inicio de sesión.'; }
 };
 try { if (localStorage.getItem('mar-vista') === 'cal') setVista('cal'); } catch {}
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('/sw.js').catch(() => {});
 if (!location.hash) history.replaceState(null, '', '#inicio');
 if (DEMO) { $('#demo').hidden = false; setData(demoLoad()); if (new URLSearchParams(location.search).has('bienvenida')) setTimeout(abreBienvenida, 300); }
 else {
   $('#app').style.display = 'none'; $('#login').style.display = 'block';
+  if (!navigator.onLine && abreSinRed()) {} else arrancaGoogle();
+}
+/** Sin conexión y con sesión de antes: se abre la app con los datos guardados en este dispositivo. */
+function abreSinRed() {
+  let listo = false; try { listo = localStorage.getItem('tc-listo') === '1' && !!localStorage.getItem('mar-email'); } catch {}
+  const d = listo ? G.datosGuardados() : null;
+  if (!d) return false;
+  modoSinRed = true;
+  $('#login').style.display = 'none'; $('#app').style.display = '';
+  setData(d); avisoCola();
+  return true;
+}
+function arrancaGoogle() {
   G.iniciar(CLIENT).then(async () => {
     if (G.conectado()) return cargar();
     let email = ''; try { email = localStorage.getItem('mar-email') || ''; } catch {}
-    if (email) { $('#loginErr').textContent = 'Entrando…'; try { await G.loginSilencioso(); cargar(); } catch { $('#loginErr').textContent = ''; } }
-  }).catch(() => { $('#loginErr').textContent = 'No se pudo cargar el inicio de sesión de Google.'; });
+    if (email) { $('#loginErr').textContent = 'Entrando…'; try { await G.loginSilencioso(); cargar(); } catch (e) { $('#loginErr').textContent = ''; if (SR.esRed(e)) abreSinRed(); } }
+  }).catch(e => { if (SR.esRed(e) && (modoSinRed || abreSinRed())) return; $('#loginErr').textContent = 'No se pudo cargar el inicio de sesión de Google.'; });
 }
 /* Móvil: los filtros se recogen tras un botón para que lo primero sea la lista */
 document.querySelectorAll<HTMLElement>('.gbar').forEach(bar => {
