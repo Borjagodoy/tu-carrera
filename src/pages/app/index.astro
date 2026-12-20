@@ -625,6 +625,58 @@ body[data-view=normas] .fab{display:none}
   .adj a { flex: none; color: var(--ink); font-weight: 700; }
   .fields > .adj.full { grid-column: 1 / -1; }
   #drop + .adj, .adj + .drop { margin-top: 8px; }
+  /* Paso Documentos: una fila por documento */
+  .docsH { margin: 0 0 12px; }
+  @media (hover: none), (pointer: coarse) { .soloPc { display: none; } }
+  .docs { display: grid; gap: 10px; }
+  .doc { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; background: var(--surf); border-radius: 16px; padding: 14px; border: 2px solid transparent; }
+  .doc.on { border: 2px dashed var(--ink); }
+  #pasoDocs.on .docs { outline: 2px dashed var(--ink); outline-offset: 6px; border-radius: 18px; }
+  .docI { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: #fff; }
+  .docI .ic { width: 22px; height: 22px; }
+  .doc .icOk, .doc.ok .icD { display: none; }
+  .doc.ok .icOk { display: block; }
+  .doc.ok .docI { background: var(--mark); }
+  .docT { display: grid; gap: 2px; min-width: 0; }
+  .docT b { font-size: 16px; }
+  .docS { font-size: 14px; color: var(--soft); overflow-wrap: anywhere; }
+  .docA { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+  .docA[hidden] { display: none; }
+  .docA .cam { margin: 0; }
+  label.drop.docB { display: inline-flex; place-items: initial; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border: 1px solid #D9DBD5; border-radius: 999px; background: #fff; color: var(--ink); font-weight: 600; font-size: 15px; white-space: nowrap; }
+  .doc.ok label.drop.docB, .docV, .docQ { all: unset; box-sizing: border-box; cursor: pointer; font-weight: 600; font-size: 14px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; padding: 10px 2px; }
+  .docV:focus-visible, .docQ:focus-visible, .docB:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 6px; }
+  .docV[hidden], .docQ[hidden], .docB[hidden] { display: none; }
+  .docL { grid-column: 2 / -1; display: grid; gap: 8px; }
+  .docL:not(:has(.docR:not([hidden]))) #facMas, .docL:not(:has(.docR:not([hidden]))) #nomMas { margin-top: 0; }
+  #facL, #nomL { display: grid; gap: 8px; }
+  #facL:empty, #nomL:empty { display: none; }
+  .docR { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; background: #fff; border-radius: 12px; padding: 8px 12px; }
+  .docR[hidden] { display: none; }
+  .docRn { flex: 1 1 160px; font-weight: 600; font-size: 14px; min-width: 0; overflow-wrap: anywhere; }
+  .docRc { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .docRc label { display: flex; align-items: center; gap: 6px; font-size: 14px; margin: 0; font-weight: 500; }
+  .docRc input, .docRc select { min-height: 40px; padding: 6px 10px; width: auto; max-width: 150px; }
+  .docRc input[type=number] { max-width: 110px; }
+  .docImp { flex-basis: 100%; }
+  .docImp summary { cursor: pointer; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; width: max-content; padding: 6px 0; }
+  .docImp .docRc { margin-top: 6px; }
+  .docMas { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; }
+  .docMas[hidden] { display: none; }
+  .queB { display: grid; gap: 8px; }
+  .queB [hidden] { display: none; }
+  @media (max-width: 640px) {
+    .doc { grid-template-columns: 40px minmax(0, 1fr); }
+    .docA, .docL { grid-column: 1 / -1; justify-content: flex-start; }
+    .doc:not(.ok) .docA > .btn2, .doc:not(.ok) .docA > .btn3, .doc:not(.ok) .docA > label.drop { flex: 1 1 auto; }
+    .doc:not(.ok) .docA .cam { flex: 1 1 100%; }
+    .doc:not(.ok) .docA .cam .camB { width: 100%; }
+    .docRn { flex-basis: 100%; }
+    .docRc { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+    .docRc label { flex-direction: column; align-items: stretch; gap: 4px; }
+    .docRc input, .docRc select, .docRc input[type=number] { max-width: none; width: 100%; }
+  }
+  .doc.ok .docA .cam:not(:has(.camQ:not([hidden]))) { display: none; }
 
 
   .gbar { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: end; margin: 0 0 14px; }
@@ -1327,6 +1379,9 @@ dialog.m2{overflow:clip}
               <label>Último día de ensayo<input name="ensayoFin" type="date" /></label>
             </div>
           </details>
+          <details class="full opts" id="notOpt"><summary>Notas (contacto, horarios…)</summary>
+            <label style="margin-top:10px">Notas<textarea name="notas" placeholder="Ensayos, viaje, contacto…"></textarea></label>
+          </details>
           <p class="full choque" id="cChoque" hidden role="status"></p>
           <label class="tg full"><input type="checkbox" name="calendario" /><span class="sw"></span><span><b>Añadirlo a mi calendario</b><small id="calTxt">El concierto y los ensayos aparecerán en tu Google Calendar</small></span></label>
         </div>
@@ -1363,28 +1418,40 @@ dialog.m2{overflow:clip}
           <label class="tg"><input type="checkbox" name="desplazamiento" /><span class="sw"></span><span><b>Necesito desplazamiento</b><small>Tren, avión o coche. Aparecerá en «Viajes › Desplazamiento»</small></span></label>
         </div>
         </section>
-        <section class="paso" data-opcional="si">
+        <section class="paso" data-opcional="si" id="pasoDocs">
         <h4 class="step"><span>4</span>Documentos</h4>
-        <label class="drop" id="drop"><input name="pdf" type="file" accept="application/pdf,image/jpeg,image/png" class="sr" /><b id="dropTxt">Toca aquí o arrastra el PDF</b><span class="lbl" id="pdfActual"></span></label><div class="cam"><button type="button" class="btn3 camB"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Hacer foto</button><button type="button" class="btn3 camQ" hidden>Quitar fotos</button><span class="camE lbl"></span></div>
-        <div class="solo-nom nomBox" style="margin-top:14px">
-          <b>Nóminas de este contrato</b>
-          <span class="sub">Añade una por cada pago: las mensuales y, al acabar, el finiquito. Con ellas las cuentas usan lo que pone en tus nóminas.</span>
-          <div id="nomL"></div>
-          <button type="button" class="btn3" id="nomAdd">+ Añadir nómina o finiquito</button>
-        </div>
-        <details class="opts solo-fac" id="facPrev" style="margin-top:12px"><summary>¿Ya emitiste la factura de este concierto? Puedes añadir varias</summary>
-          <div class="fields" style="margin-top:10px">
-            <label class="solo-fac">Número de la factura<input name="facNumPrev" placeholder="Ej.: 2026-014" /></label>
-            <label class="drop full" id="facDrop"><input name="facFile" type="file" accept="application/pdf,image/jpeg,image/png" class="sr" /><b id="facDropTxt">Arrastra aquí la factura que ya enviaste o toca para elegirla</b><span class="lbl" id="facActual">Se guarda en tu carpeta de facturas del año.</span></label><div class="cam full"><button type="button" class="btn3 camB"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Hacer foto</button><button type="button" class="btn3 camQ" hidden>Quitar fotos</button><span class="camE lbl"></span></div>
-            <div class="facBox full">
-              <span class="sub">¿Este contrato lleva más de una factura (por ejemplo, una por función o un adelanto)? Añade aquí las demás.</span>
+        <p class="sub docsH">Se guardan solo en tu Drive, ordenados por año.<span class="soloPc"> Puedes arrastrar los archivos encima de cada fila.</span></p>
+        <div class="docs">
+          <div class="doc" id="docC" data-doc="contrato">
+            <span class="docI" aria-hidden="true"><svg class="ic icD" viewBox="0 0 24 24"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/></svg><svg class="ic icOk" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <div class="docT"><b>Contrato firmado</b><span class="docS" id="pdfActual"></span></div>
+            <div class="docA"><a class="docV" id="pdfVer" target="_blank" rel="noopener" hidden>Abrir</a><button type="button" class="docQ" id="pdfQuita" hidden>Quitar</button><label class="drop docB" id="drop"><input name="pdf" type="file" accept="application/pdf,image/jpeg,image/png" class="sr" /><span id="dropTxt">Subir contrato</span></label><div class="cam"><button type="button" class="btn3 camB"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Hacer foto</button><button type="button" class="btn3 camQ" hidden>Quitar fotos</button><span class="camE lbl"></span></div></div>
+          </div>
+          <div class="doc solo-fac" id="docF" data-doc="factura">
+            <span class="docI" aria-hidden="true"><svg class="ic icD" viewBox="0 0 24 24"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/></svg><svg class="ic icOk" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <div class="docT"><b id="facTit">Facturas</b><span class="docS" id="facActual"></span></div>
+            <div class="docA"><button type="submit" class="btn2 docB" id="facCrear" title="Guarda el contrato y abre «Crear factura»">Crear factura</button><label class="docB btn3"><input id="facPick" type="file" multiple accept="application/pdf,image/jpeg,image/png" class="sr" />Subir factura</label></div>
+            <div class="docL">
+              <div class="docR" id="fac1" hidden>
+                <span class="docRn" id="fac1N"></span>
+                <div class="docRc"><label>Nº<input name="facNumPrev" placeholder="Ej.: 2026-014" /></label></div>
+                <a class="docV" id="facVer" target="_blank" rel="noopener" hidden>Abrir</a><button type="button" class="docQ" id="fac1Q">Quitar</button>
+                <input name="facFile" type="file" class="sr" tabindex="-1" aria-hidden="true" />
+              </div>
               <div id="facL"></div>
-              <span class="sub" id="facResto"></span>
-              <button type="button" class="btn3" id="facAdd">+ Añadir otra factura</button>
+              <p class="docMas" id="facMas"><button type="button" class="docQ" id="facOtra">+ Subir otra factura</button><button type="button" class="docQ" id="facAdd">Añadir sin archivo</button></p>
             </div>
           </div>
-        </details>
-        <label style="margin-top:12px">Notas (opcional)<textarea name="notas" placeholder="Ensayos, viaje, contacto…"></textarea></label>
+          <div class="doc solo-nom" id="docN" data-doc="nomina">
+            <span class="docI" aria-hidden="true"><svg class="ic icD" viewBox="0 0 24 24"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/></svg><svg class="ic icOk" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <div class="docT"><b id="nomTit">Nóminas</b><span class="docS" id="nomActual">Una por cada pago y, al acabar, el finiquito.</span></div>
+            <div class="docA"><label class="docB btn3"><input id="nomPick" type="file" multiple accept="application/pdf,image/jpeg,image/png" class="sr" />Subir nómina</label></div>
+            <div class="docL">
+              <div id="nomL"></div>
+              <p class="docMas" id="nomMas"><button type="button" class="docQ" id="nomOtra">+ Subir otra nómina o el finiquito</button><button type="button" class="docQ" id="nomAdd">Añadir sin archivo</button></p>
+            </div>
+          </div>
+        </div>
         </section>
       </div>
       <aside class="calc" aria-live="polite">
@@ -1404,23 +1471,30 @@ dialog.m2{overflow:clip}
   </form>
 </dialog>
 
-<template id="tFac"><fieldset class="nrow frow"><legend><span class="fnum"></span><button type="button" class="gquita fquita">Quitar</button></legend>
-  <div class="fields">
-    <label>Número de la factura<input data-f="num" placeholder="Ej.: 2026-015" /></label>
-    <label>Fecha<input data-f="fecha" type="date" /></label>
-    <label>Importe sin IVA<span class="eur"><input data-f="base" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" /></span></label>
-    <label class="drop full fdrop"><input type="file" accept="application/pdf,image/jpeg,image/png" class="sr" /><b class="fdt">Arrastra aquí la factura o toca para elegirla</b><span class="lbl ffa">Se guarda en tu carpeta de facturas del año.</span></label><div class="cam full"><button type="button" class="btn3 camB"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Hacer foto</button><button type="button" class="btn3 camQ" hidden>Quitar fotos</button><span class="camE lbl"></span></div>
-  </div></fieldset></template>
-<template id="tNom"><fieldset class="nrow"><legend><span class="nnum"></span><button type="button" class="gquita nquita">Quitar</button></legend>
-  <div class="fields">
-    <label>¿Qué es?<select data-n="tipo"><option value="nomina">Nómina</option><option value="finiquito">Finiquito</option></select></label>
-    <label>Fecha<input data-n="fecha" type="date" /></label>
+<template id="tFac"><div class="docR frow">
+  <span class="docRn fnum"></span>
+  <div class="docRc"><label>Nº<input data-f="num" placeholder="2026-015" /></label><label>Fecha<input data-f="fecha" type="date" /></label><label>Sin IVA<span class="eur"><input data-f="base" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" /></span></label></div>
+  <a class="docV" target="_blank" rel="noopener" hidden>Abrir</a><button type="button" class="docQ fquita">Quitar</button>
+  <input type="file" class="sr" tabindex="-1" aria-hidden="true" /></div></template>
+<template id="tNom"><div class="docR nrow">
+  <span class="docRn nnum"></span>
+  <div class="docRc"><label>¿Qué es?<select data-n="tipo"><option value="nomina">Nómina</option><option value="finiquito">Finiquito</option></select></label><label>Fecha<input data-n="fecha" type="date" /></label></div>
+  <a class="docV" target="_blank" rel="noopener" hidden>Abrir</a><button type="button" class="docQ nquita">Quitar</button>
+  <details class="docImp"><summary>Importes</summary><div class="docRc">
     <label>Bruto<span class="eur"><input data-n="bruto" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" /></span></label>
     <label>IRPF retenido<span class="eur"><input data-n="irpf" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" /></span></label>
     <label>Seguridad Social<span class="eur"><input data-n="ss" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" /></span></label>
     <label>Neto que te ingresan<span class="eur"><input data-n="neto" type="number" min="0" step="0.01" inputmode="decimal" /></span></label>
-    <label class="drop full ndrop"><input type="file" accept="application/pdf,image/jpeg,image/png" class="sr" /><b class="ndt">Arrastra aquí la nómina o toca para elegirla</b><span class="lbl nfa">Se guarda en tu carpeta de nóminas del año.</span></label><div class="cam full"><button type="button" class="btn3 camB"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Hacer foto</button><button type="button" class="btn3 camQ" hidden>Quitar fotos</button><span class="camE lbl"></span></div>
-  </div></fieldset></template>
+  </div></details>
+  <input type="file" class="sr" tabindex="-1" aria-hidden="true" /></div></template>
+<dialog data-m="centro" id="dlgQue">
+  <form class="dlg" method="dialog">
+    <button type="button" class="x" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button>
+    <h2>¿Qué documento es?</h2>
+    <p class="sub" id="queN" style="margin:-8px 0 14px"></p>
+    <div class="queB"><button type="button" class="btn3" data-q="contrato">Contrato</button><button type="button" class="btn3 solo-fac" data-q="factura">Factura</button><button type="button" class="btn3 solo-nom" data-q="nomina">Nómina o finiquito</button></div>
+  </form>
+</dialog>
 <dialog data-m="centro" id="dlgRec">
   <form class="dlg" id="formRec" method="dialog">
     <button type="button" class="x" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button>
@@ -4039,87 +4113,62 @@ F.elements.ensayoIni.addEventListener('change', () => {
   if (ini && (!fin.value || fin.value < ini)) { const d = new Date(ini + 'T12:00:00'); d.setDate(d.getDate() + 6); let f = ymd(d); if (con && con > ini && con <= f) { const c2 = new Date(con + 'T12:00:00'); c2.setDate(c2.getDate() - 1); f = ymd(c2); } fin.value = f; }
 });
 F.elements.fechaConcierto.addEventListener('change', () => { const v = F.elements.fechaConcierto.value, fin = F.elements.fechaFin as HTMLInputElement; if (!editId) F.elements.fecha.value = v; fin.min = v || ''; if (fin.value && v && fin.value < v) fin.value = ''; });
-const dropEl = $('#drop');
-['dragenter', 'dragover'].forEach(ev => dropEl.addEventListener(ev, (e: Event) => { e.preventDefault(); dropEl.classList.add('on'); }));
-['dragleave', 'drop'].forEach(ev => dropEl.addEventListener(ev, () => dropEl.classList.remove('on')));
-dropEl.addEventListener('drop', (e: DragEvent) => { e.preventDefault(); if (e.dataTransfer?.files.length) { F.elements.pdf.files = e.dataTransfer.files; muestraPdf(); leeContrato(e.dataTransfer.files[0]); } });
-function muestraPdf() { const f = F.elements.pdf.files[0]; $('#dropTxt').textContent = f ? `✓ ${f.name}` : 'Toca aquí o arrastra el PDF'; }
-F.elements.pdf.addEventListener('change', () => { muestraPdf(); const f = F.elements.pdf.files[0]; if (f) leeContrato(f); });
-/* Lectura automática (en el navegador) del contrato y de la factura ya emitida: rellena lo que la persona no ha tocado. */
+/* ---------- paso Documentos: una fila por documento (contrato, facturas, nóminas) ---------- */
+// Los documentos solo se suben: no se lee nada de ellos. Se pueden arrastrar encima de cada fila;
+// si se sueltan en otro sitio del paso, se pregunta qué documento es.
 const tocadosC = new Set<string>(); let ocrC = 0;
 F.addEventListener('input', (e: Event) => { const t = e.target as HTMLInputElement; if (e.isTrusted && t.name) { tocadosC.add(t.name); t.classList.remove('auto'); } });
-function ponC(k: string, v: any): boolean {
-  if (v == null || v === '' || tocadosC.has(k)) return false;
-  const el = F.elements[k] as HTMLInputElement | HTMLSelectElement;
-  if (editId && el.value && !(el instanceof HTMLSelectElement)) return false;
-  if (el instanceof HTMLSelectElement && ![...el.options].some(o => o.value === String(v))) return false;
-  el.value = String(v); el.classList.add('auto'); return true;
+const URL_OK = /^(https:|blob:)/;
+/** Pone archivos en un input (los que se arrastran o se eligen en otro sitio). */
+function ponArchivos(inp: HTMLInputElement, fs: File[]) { const t = new DataTransfer(); fs.forEach(f => t.items.add(f)); inp.files = t.files; }
+let pdfGuardado = '';
+function muestraPdf() {
+  const f = F.elements.pdf.files[0], ok = !!(f || pdfGuardado);
+  $('#docC').classList.toggle('ok', ok);
+  $('#pdfActual').textContent = f ? `${f.name} · se sube al guardar` : pdfGuardado ? 'Guardado en tu Drive.' : 'Aún no lo has subido.';
+  const v = $('#pdfVer') as HTMLAnchorElement; v.hidden = !pdfGuardado || !!f; if (pdfGuardado) v.href = pdfGuardado;
+  $('#dropTxt').textContent = ok ? 'Cambiar' : 'Subir contrato'; $('#pdfQuita').hidden = !f;
 }
-const listaY = (a: string[]) => a.length > 1 ? a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1] : a[0];
-async function leeOcr(aviso: HTMLElement, rellena: (ocr: typeof import('../../lib/ocr')) => Promise<string[]>) {
-  const tok = ++ocrC, antes = aviso.textContent; aviso.textContent = 'Leyendo el documento…';
-  try {
-    const ocr = await import('../../lib/ocr');
-    const puestos = await rellena(ocr);
-    if (tok !== ocrC || !$('#dlg').open) return;
-    pintaCalc();
-    aviso.textContent = puestos.length ? `Hemos leído ${listaY(puestos)} (marcado en amarillo). Revísalo antes de guardar.` : (antes || '') + ' No hemos encontrado datos que rellenar.';
-  } catch { if (tok === ocrC) aviso.textContent = antes || ''; }
-}
-const progC = (el: string) => (p: number, t: string) => { $(el).textContent = p > 0 && p < 1 ? `${t} ${Math.round(p * 100)} %` : t; };
-function leeContrato(f: File) {
-  leeOcr($('#pdfActual'), async ocr => {
-    const { campos: c } = await ocr.leerContrato(f, progC('#pdfActual'));
-    const p: string[] = [];
-    if (c.nomina && !tocadosC.has('modalidad') && !editId) { (F.querySelector('input[name=modalidad][value=nomina]') as HTMLInputElement).checked = true; p.push('que es con nómina'); }
-    if (ponC('cliente', c.cliente)) p.push('quién te contrata');
-    if (ponC('fechaConcierto', c.fechaConcierto)) { p.push('el día'); if (!editId && !tocadosC.has('fecha')) F.elements.fecha.value = c.fechaConcierto; }
-    if (ponC('importe', c.importe)) p.push(c.nomina ? 'el bruto' : 'el caché');
-    if (!c.nomina) { if (ponC('ivaPct', c.ivaPct)) p.push('el IVA'); if (ponC('retencionPct', c.retencionPct)) p.push('la retención'); }
-    return p;
-  });
-}
-function leeFacEmitida(f: File) {
-  leeOcr($('#facActual'), async ocr => {
-    const { campos: c } = await ocr.leerFactura(f, progC('#facActual'));
-    const p: string[] = [];
-    if (ponC('facNumPrev', c.numero)) p.push('el número');
-    if (ponC('fecha', c.fecha)) p.push('el día de la factura');
-    if (ponC('importe', c.base)) p.push('el caché');
-    if (ponC('ivaPct', c.ivaPct)) p.push('el IVA');
-    if (ponC('retencionPct', c.irpfPct)) p.push('la retención');
-    return p;
-  });
-}
+$('#pdfQuita').onclick = () => { ponArchivos(F.elements.pdf, []); F.elements.pdf.dispatchEvent(new Event('change', { bubbles: true })); };
+F.elements.pdf.addEventListener('change', muestraPdf);
 /** Enseña, encima de la zona para subir, el archivo que ya está guardado y un enlace para abrirlo. */
 function adjunto(drop: Element, url: string | undefined, nombre: string) {
   const prev = drop.previousElementSibling; if (prev?.classList.contains('adj')) prev.remove();
-  if (!url || !/^(https:|blob:)/.test(url)) return;
+  if (!url || !URL_OK.test(url)) return;
   const d = document.createElement('div'); d.className = 'adj' + (drop.classList.contains('full') ? ' full' : '');
   d.innerHTML = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/></svg><span class="adjN"></span><a target="_blank" rel="noopener">Abrir</a>';
   d.querySelector('.adjN')!.textContent = nombre; (d.querySelector('a') as HTMLAnchorElement).href = url;
   drop.before(d);
 }
+/** Fila de factura o nómina: nombre del archivo, «Abrir» si ya está guardado. */
+function pintaFila(fs: HTMLElement, nombre: string) {
+  const f = (fs.querySelector('input[type=file]') as HTMLInputElement).files?.[0], url = (fs as any)._prev?.url || '';
+  fs.querySelector('.docRn')!.textContent = f ? f.name : nombre;
+  const v = fs.querySelector('.docV') as HTMLAnchorElement; v.hidden = !!f || !URL_OK.test(url); if (!v.hidden) v.href = url;
+}
 /* ---------- varias nóminas por contrato (mensuales y finiquito) ---------- */
 const NL = $('#nomL');
-function numeraN() { NL.querySelectorAll('.nrow').forEach((f, i) => { const t = (f.querySelector('[data-n=tipo]') as HTMLSelectElement).value; f.querySelector('.nnum')!.textContent = `${t === 'finiquito' ? 'Finiquito' : 'Nómina'} ${i + 1}`; }); $('#nomAdd').textContent = NL.children.length ? '+ Añadir otra nómina o el finiquito' : '+ Añadir nómina o finiquito'; }
-function nuevaNom(d: any = {}) {
-  const fs = ($('#tNom') as HTMLTemplateElement).content.firstElementChild!.cloneNode(true) as HTMLFieldSetElement;
+function numeraN() {
+  const rs = [...NL.querySelectorAll('.nrow')] as HTMLElement[];
+  rs.forEach((f, i) => { const t = (f.querySelector('[data-n=tipo]') as HTMLSelectElement).value, d = (f.querySelector('[data-n=fecha]') as HTMLInputElement).value; pintaFila(f, `${t === 'finiquito' ? 'Finiquito' : 'Nómina'} ${i + 1}${d ? ' · ' + fCorta(d) : ''}`); });
+  const n = rs.length;
+  $('#nomTit').textContent = n ? `Nóminas (${n})` : 'Nóminas';
+  $('#docN').classList.toggle('ok', n > 0);
+  $('#nomActual').textContent = n ? 'Pon de cada una si es nómina o finiquito y su fecha. Los importes, si quieres.' : 'Una por cada pago y, al acabar, el finiquito. Puedes subir varias a la vez.';
+  ($('#docN .docA') as HTMLElement).hidden = n > 0; $('#nomMas').hidden = !n;
+}
+function nuevaNom(d: any = {}, file?: File) {
+  const fs = ($('#tNom') as HTMLTemplateElement).content.firstElementChild!.cloneNode(true) as HTMLElement;
   fs.querySelectorAll('[data-n]').forEach((el: any) => { const k = el.dataset.n; if (d[k] !== undefined && d[k] !== '') el.value = d[k]; });
   (fs as any)._prev = { url: d.url || '', fileId: d.fileId || '' };
-  const fi = fs.querySelector('input[type=file]') as HTMLInputElement, dr = fs.querySelector('.ndrop') as HTMLElement, nfa = fs.querySelector('.nfa') as HTMLElement;
-  if (d.url) nfa.textContent = 'Sube otra solo si quieres cambiarla.';
-  const pinta = () => { const f = fi.files?.[0]; fs.querySelector('.ndt')!.textContent = f ? `✓ ${f.name}` : 'Arrastra aquí la nómina o toca para elegirla'; if (f) leeNom(fs, f); };
-  fi.addEventListener('change', pinta);
-  ['dragenter', 'dragover'].forEach(ev => dr.addEventListener(ev, (e: Event) => { e.preventDefault(); e.stopPropagation(); dr.classList.add('on'); }));
-  ['dragleave', 'drop'].forEach(ev => dr.addEventListener(ev, () => dr.classList.remove('on')));
-  dr.addEventListener('drop', (e: DragEvent) => { e.preventDefault(); e.stopPropagation(); if (e.dataTransfer?.files.length) { fi.files = e.dataTransfer.files; pinta(); } });
+  if (file) { ponArchivos(fs.querySelector('input[type=file]') as HTMLInputElement, [file]); if (/finiq/i.test(file.name)) (fs.querySelector('[data-n=tipo]') as HTMLSelectElement).value = 'finiquito'; }
+  if (+d.bruto > 0) (fs.querySelector('.docImp') as HTMLDetailsElement).open = false;
   const neto = fs.querySelector('[data-n=neto]') as HTMLInputElement;
   const auto = () => { const v = (k: string) => +(fs.querySelector(`[data-n=${k}]`) as HTMLInputElement).value || 0; neto.placeholder = v('bruto') ? (v('bruto') - v('irpf') - v('ss')).toFixed(2) : ''; };
   fs.addEventListener('input', () => { auto(); numeraN(); sumaBruto(); });
+  fs.addEventListener('change', numeraN);
   fs.querySelector('.nquita')!.addEventListener('click', () => { fs.remove(); numeraN(); sumaBruto(); pintaCalc(); });
   NL.append(fs); auto(); numeraN();
-  adjunto(dr, d.url, `${d.tipo === 'finiquito' ? 'Finiquito guardado' : 'Nómina guardada'}${d.fecha ? ', ' + fCorta(d.fecha) : ''}`);
   return fs;
 }
 /** Si el sueldo bruto está vacío (o lo rellenamos nosotros), es la suma de las nóminas. */
@@ -4127,52 +4176,45 @@ function sumaBruto() {
   const imp = F.elements.importe as HTMLInputElement, t = leeNoms().reduce((s: number, n: any) => s + (+n.bruto || 0), 0);
   if (t && (!imp.value || imp.dataset.auto === '1')) { imp.value = t.toFixed(2); imp.dataset.auto = '1'; }
 }
+const filaNomLlena = (fs: any) => !!(+(fs.querySelector('[data-n=bruto]') as HTMLInputElement).value > 0 || fs._prev.url || (fs.querySelector('[data-n=fecha]') as HTMLInputElement).value || (fs.querySelector('input[type=file]') as HTMLInputElement).files?.length);
 function leeNoms() {
-  return [...NL.querySelectorAll('.nrow')].map((fs: any) => {
+  return [...NL.querySelectorAll('.nrow')].filter(filaNomLlena).map((fs: any) => {
     const o: any = { ...fs._prev };
     fs.querySelectorAll('[data-n]').forEach((el: any) => { const k = el.dataset.n; o[k] = k === 'tipo' || k === 'fecha' ? el.value : el.value === '' ? '' : +el.value; });
     return o;
-  }).filter((n: any) => +n.bruto > 0 || n.url || n.fecha);
-}
-/** Si el lector de documentos sabe leer nóminas, rellena lo que esté vacío en esa fila. */
-async function leeNom(fs: HTMLElement, f: File) {
-  const nfa = fs.querySelector('.nfa') as HTMLElement;
-  try {
-    const m: any = await import('../../lib/ocr'); if (typeof m.leerNomina !== 'function') return;
-    nfa.textContent = 'Leyendo la nómina…';
-    const r = await m.leerNomina(f); if (!fs.isConnected) return;
-    ['fecha', 'bruto', 'irpf', 'ss', 'neto'].forEach(k => { const el = fs.querySelector(`[data-n=${k}]`) as HTMLInputElement, v = r?.[k]; if (v !== null && v !== undefined && v !== '' && !el.value) el.value = String(v); });
-    if (r?.tipo === 'finiquito') (fs.querySelector('[data-n=tipo]') as HTMLSelectElement).value = 'finiquito';
-    if (r?.pagador && !F.elements.cliente.value) { F.elements.cliente.value = r.pagador; pistaCli(); }
-    nfa.textContent = 'Revisa los datos leídos antes de guardar.';
-    fs.dispatchEvent(new Event('input', { bubbles: true }));
-  } catch { nfa.textContent = 'No se pudo leer: rellénalo a mano.'; }
+  });
 }
 F.elements.importe.addEventListener('input', (e: Event) => { if (e.isTrusted) delete (F.elements.importe as HTMLInputElement).dataset.auto; });
-$('#nomAdd').onclick = () => { const fs = nuevaNom(); (fs.querySelector('[data-n=fecha]') as HTMLInputElement).focus(); };
-/* ---------- varias facturas por contrato (la primera es la de arriba) ---------- */
-const FL = $('#facL');
+function meteNoms(fs: File[]) { const hoy = F.elements.fecha.value; fs.forEach(f => nuevaNom({ fecha: hoy }, f)); if (fs.length > 1) toast(`${fs.length} nóminas añadidas`); }
+$('#nomAdd').onclick = () => { const fs = nuevaNom(); (fs.querySelector('.docImp') as HTMLDetailsElement).open = true; (fs.querySelector('[data-n=fecha]') as HTMLInputElement).focus(); };
+/* ---------- facturas: la primera (facNumPrev/facFile) y las demás (columna facturas) ---------- */
+const FL = $('#facL'), fac1In = F.elements.facFile as HTMLInputElement;
+let fac1Url = '';
+const fac1Llena = () => !!(fac1In.files?.length || fac1Url || String(F.elements.facNumPrev.value).trim());
 function numeraF() {
-  FL.querySelectorAll('.frow').forEach((f, i) => { f.querySelector('.fnum')!.textContent = `Factura ${i + 2}`; });
-  $('#facAdd').textContent = FL.children.length ? '+ Añadir otra factura más' : '+ Añadir otra factura';
+  const uno = fac1Llena(), rs = [...FL.querySelectorAll('.frow')] as HTMLElement[], n = (uno ? 1 : 0) + rs.length;
+  rs.forEach((f, i) => { const num = (f.querySelector('[data-f=num]') as HTMLInputElement).value.trim(); pintaFila(f, num ? `Factura ${num}` : `Factura ${i + (uno ? 2 : 1)}`); });
+  $('#fac1').hidden = !uno;
+  const f1 = fac1In.files?.[0], num1 = String(F.elements.facNumPrev.value).trim();
+  $('#fac1N').textContent = f1 ? f1.name : num1 ? `Factura ${num1}` : 'Factura';
+  const v = $('#facVer') as HTMLAnchorElement; v.hidden = !!f1 || !URL_OK.test(fac1Url); if (!v.hidden) v.href = fac1Url;
+  $('#fac1Q').hidden = !!fac1Url; // una factura ya guardada no se quita desde aquí
+  $('#facTit').textContent = n > 1 ? `Facturas (${n})` : 'Factura';
+  $('#docF').classList.toggle('ok', n > 0);
+  ($('#docF .docA') as HTMLElement).hidden = n > 0; $('#facMas').hidden = !n;
   const t = leeFacs().reduce((s: number, x: any) => s + (+x.base || 0), 0), imp = +(F.elements.importe as HTMLInputElement).value || 0;
-  $('#facResto').textContent = FL.children.length ? (t > imp + 0.005 ? `Las facturas suman ${eur(t)}, más que el caché (${eur(imp)}). Revisa los importes.` : `La primera factura es por lo que queda del caché: ${eur(imp - t)} sin IVA.`) : '';
+  $('#facActual').textContent = !n ? 'Aún no la has hecho. Puede haber varias: un adelanto, una por función…'
+    : rs.length ? (t > imp + 0.005 ? `Las facturas suman ${eur(t)}, más que el caché (${eur(imp)}). Revisa los importes.` : uno ? `La primera es por lo que queda del caché: ${eur(imp - t)} sin IVA.` : `Quedan ${eur(imp - t)} del caché sin facturar.`)
+    : 'Pon el número de la factura.';
 }
-function nuevaFac(d: any = {}) {
-  const fs = ($('#tFac') as HTMLTemplateElement).content.firstElementChild!.cloneNode(true) as HTMLFieldSetElement;
+function nuevaFac(d: any = {}, file?: File) {
+  const fs = ($('#tFac') as HTMLTemplateElement).content.firstElementChild!.cloneNode(true) as HTMLElement;
   fs.querySelectorAll('[data-f]').forEach((el: any) => { const k = el.dataset.f; if (d[k] !== undefined && d[k] !== '') el.value = d[k]; });
   (fs as any)._prev = { url: d.url || '', fileId: d.fileId || '' };
-  const fi = fs.querySelector('input[type=file]') as HTMLInputElement, dr = fs.querySelector('.fdrop') as HTMLElement;
-  if (d.url) fs.querySelector('.ffa')!.textContent = 'Sube otra solo si quieres cambiarla.';
-  const pinta = () => { const f = fi.files?.[0]; fs.querySelector('.fdt')!.textContent = f ? `✓ ${f.name}` : 'Arrastra aquí la factura o toca para elegirla'; };
-  fi.addEventListener('change', pinta);
-  ['dragenter', 'dragover'].forEach(ev => dr.addEventListener(ev, (e: Event) => { e.preventDefault(); e.stopPropagation(); dr.classList.add('on'); }));
-  ['dragleave', 'drop'].forEach(ev => dr.addEventListener(ev, () => dr.classList.remove('on')));
-  dr.addEventListener('drop', (e: DragEvent) => { e.preventDefault(); e.stopPropagation(); if (e.dataTransfer?.files.length) { fi.files = e.dataTransfer.files; pinta(); } });
+  if (file) ponArchivos(fs.querySelector('input[type=file]') as HTMLInputElement, [file]);
   fs.addEventListener('input', numeraF);
   fs.querySelector('.fquita')!.addEventListener('click', () => { fs.remove(); numeraF(); });
   FL.append(fs); numeraF();
-  adjunto(dr, d.url, `Factura ${d.num || ''} guardada`.replace('  ', ' '));
   return fs;
 }
 const filaFacLlena = (fs: any) => !!((fs.querySelector('[data-f=num]') as HTMLInputElement).value.trim() || +(fs.querySelector('[data-f=base]') as HTMLInputElement).value > 0 || fs._prev.url || (fs.querySelector('input[type=file]') as HTMLInputElement).files?.length);
@@ -4183,8 +4225,46 @@ function leeFacs() {
     return o;
   });
 }
-$('#facAdd').onclick = () => { const fs = nuevaFac({ fecha: F.elements.fecha.value }); (fs.querySelector('[data-f=num]') as HTMLInputElement).focus(); };
+/** Cada archivo es una factura: el primero va a la primera si está libre; los demás, a filas nuevas. */
+function meteFacs(fs: File[]) {
+  const resto = [...fs];
+  if (!fac1Llena()) { ponArchivos(fac1In, [resto.shift()!]); }
+  resto.forEach(f => nuevaFac({ fecha: F.elements.fecha.value }, f));
+  numeraF(); if (fs.length > 1) toast(`${fs.length} facturas añadidas`);
+  const vacio = $('#docF').querySelector<HTMLInputElement>(fac1Llena() && !String(F.elements.facNumPrev.value).trim() && !fac1Url ? 'input[name=facNumPrev]' : '.frow:last-child [data-f=num]');
+  if (vacio && !vacio.value) vacio.focus();
+}
+$('#fac1Q').onclick = () => { ponArchivos(fac1In, []); F.elements.facNumPrev.value = ''; numeraF(); };
+F.elements.facNumPrev.addEventListener('input', numeraF);
+$('#facAdd').onclick = () => { if (!fac1Llena()) { $('#fac1').hidden = false; F.elements.facNumPrev.focus(); return; } (nuevaFac({ fecha: F.elements.fecha.value }).querySelector('[data-f=num]') as HTMLInputElement).focus(); };
 F.elements.importe.addEventListener('input', numeraF);
+/* ---------- elegir y arrastrar archivos ---------- */
+const meteDoc = (k: string, fs: File[]) => {
+  if (!fs.length) return;
+  if (k === 'contrato') { ponArchivos(F.elements.pdf, [fs[0]]); F.elements.pdf.dispatchEvent(new Event('change', { bubbles: true })); if (fs.length > 1) toast('El contrato es un solo archivo: hemos usado el primero'); }
+  else if (k === 'factura') meteFacs(fs); else meteNoms(fs);
+};
+([['#facPick', 'factura'], ['#nomPick', 'nomina']] as const).forEach(([s, k]) => { const i = $(s) as HTMLInputElement; i.addEventListener('change', () => { meteDoc(k, [...(i.files || [])]); i.value = ''; }); });
+$('#facOtra').onclick = () => ($('#facPick') as HTMLInputElement).click();
+$('#nomOtra').onclick = () => ($('#nomPick') as HTMLInputElement).click();
+{
+  const paso = $('#pasoDocs'), dq = $('#dlgQue') as HTMLDialogElement; let pend: File[] = [];
+  const limpia = () => paso.querySelectorAll('.doc.on').forEach(x => x.classList.remove('on'));
+  paso.addEventListener('dragover', (e: DragEvent) => { if (!e.dataTransfer?.types.includes('Files')) return; e.preventDefault(); const d = (e.target as HTMLElement).closest('.doc'); paso.querySelectorAll('.doc.on').forEach(x => x !== d && x.classList.remove('on')); d?.classList.add('on'); paso.classList.toggle('on', !d); });
+  paso.addEventListener('dragleave', (e: DragEvent) => { if (!paso.contains(e.relatedTarget as Node)) { limpia(); paso.classList.remove('on'); } });
+  paso.addEventListener('drop', (e: DragEvent) => {
+    const fs = [...(e.dataTransfer?.files || [])]; if (!fs.length) return;
+    e.preventDefault(); const d = (e.target as HTMLElement).closest('.doc') as HTMLElement | null; limpia(); paso.classList.remove('on');
+    if (d) { meteDoc(d.dataset.doc!, fs); return; }
+    pend = fs; $('#queN').textContent = fs.length > 1 ? `${fs.length} archivos` : fs[0].name;
+    const nom = F.dataset.mod === 'nomina'; dq.querySelectorAll<HTMLElement>('.solo-fac').forEach(x => x.hidden = nom); dq.querySelectorAll<HTMLElement>('.solo-nom').forEach(x => x.hidden = !nom);
+    dq.showModal();
+  });
+  dq.addEventListener('click', (e: Event) => { const b = (e.target as HTMLElement).closest('[data-q]') as HTMLElement | null; if (!b) return; dq.close(); meteDoc(b.dataset.q!, pend); pend = []; });
+  // Un archivo soltado fuera de las zonas no debe abrirse en la pestaña.
+  $('#dlg').addEventListener('dragover', (e: DragEvent) => { if (e.dataTransfer?.types.includes('Files')) e.preventDefault(); });
+  $('#dlg').addEventListener('drop', (e: DragEvent) => { if (e.dataTransfer?.files.length) e.preventDefault(); });
+}
 function abrir(c: any = null, base: any = null) {
   if (c && !firme(c)) { abrirExtra(c.estado, c); return; }
   F.reset(); modoBN('bruto'); editId = c ? c.id : null; tocadosC.clear(); ocrC++; F.querySelectorAll('.auto').forEach(x => x.classList.remove('auto'));
@@ -4192,6 +4272,7 @@ function abrir(c: any = null, base: any = null) {
   F.elements.alojamiento.checked = d.alojamiento === 'si'; F.elements.desplazamiento.checked = d.desplazamiento === 'si'; F.elements.cobrado.checked = d.cobrado === 'si'; F.elements.debut.checked = d.debut === 'si';
   F.elements.calendario.checked = c ? c.calendario === 'si' : localStorage.getItem('tc-calendario') === 'si';
   ($('#ensOpt') as HTMLDetailsElement).open = !!d.ensayoIni;
+  ($('#notOpt') as HTMLDetailsElement).open = !!String(d.notas || '').trim();
   ['titulo', 'cliente', 'ciudad', 'tipo', 'repertorio', 'fechaConcierto', 'fechaFin', 'fecha', 'importe', 'agenciaPct', 'ivaPct', 'retencionPct', 'notas', 'diasCot', 'ensayoIni', 'ensayoFin'].forEach(k => { if (d[k] !== undefined) F.elements[k].value = d[k]; });
   F.elements.fechaFin.min = F.elements.fechaConcierto.value || '';
   F.elements.ensayoFin.min = F.elements.ensayoIni.value || ''; delete (F.elements.ciudad as HTMLInputElement).dataset.auto; pistaCli(); pistaCiu();
@@ -4200,31 +4281,21 @@ function abrir(c: any = null, base: any = null) {
   if (!nomC) { if (!['10', '21', '0'].includes(String(F.elements.ivaPct.value))) F.elements.ivaPct.value = a.ivaPct; }
   delete (F.elements.importe as HTMLInputElement).dataset.auto;
   NL.replaceChildren(); let ns0: any = d.nominas; if (typeof ns0 === 'string') { try { ns0 = JSON.parse(ns0); } catch { ns0 = []; } } (Array.isArray(ns0) ? ns0 : []).forEach((n: any) => nuevaNom(n)); numeraN();
+  pdfGuardado = c && URL_OK.test(c.pdfUrl || '') ? c.pdfUrl : '';
+  fac1Url = c && !esNom(c) ? (facLocal[c.id] || c.facUrl || '') : ''; if (!URL_OK.test(fac1Url)) fac1Url = c && !esNom(c) && c.facNum && c.facNum !== 'Nómina' ? ' ' : '';
+  F.elements.facNumPrev.value = c && c.facNum && !['Subida', 'Nómina'].includes(c.facNum) ? c.facNum : '';
   FL.replaceChildren(); (nomC ? [] : facsDe(d)).forEach((x: any) => nuevaFac(x)); numeraF();
   $('#dlgTit').textContent = c ? (c._conf ? 'Pasar la propuesta a contrato' : 'Editar contrato') : 'Nuevo contrato';
   $('#borrar').hidden = !c || !!c._conf; $('#otro').hidden = !!c; $('#dlg').dataset.edita = c ? 'si' : 'no';
   $('#guardar').textContent = c && !c._conf ? 'Guardar cambios' : 'Guardar contrato';
-  $('#pdfActual').textContent = c && c.pdfUrl ? 'Sube otro solo si quieres cambiarlo.' : 'Se guarda solo en tu Drive, ordenado por año.';
-  adjunto($('#drop'), c?.pdfUrl, `Contrato guardado: ${c?.titulo || ''}`);
-  adjunto($('#facDrop'), c && !esNom(c) ? (facLocal[c.id] || c.facUrl) : '', c?.facNum && c.facNum !== 'Subida' ? `Factura ${c.facNum}` : 'Factura guardada');
-  F.elements.facNumPrev.value = c && c.facNum && !['Subida', 'Nómina'].includes(c.facNum) ? c.facNum : '';
-  ($('#facPrev') as HTMLDetailsElement).open = !!(c && (c.facNum || facsDe(c).length));
-  $('#facDropTxt').textContent = 'Arrastra aquí la factura que ya enviaste o toca para elegirla';
-  $('#facActual').textContent = c && c.facUrl ? 'Sube otra solo si quieres cambiarla.' : 'Se guarda en tu carpeta de facturas del año.';
   muestraPdf(); pintaCalc(); choqueContrato(); $('#dlg').showModal();
-}
-{
-  const fd = $('#facDrop'), fi = F.elements.facFile as HTMLInputElement;
-  const pinta = () => { const f = fi.files?.[0]; $('#facDropTxt').textContent = f ? `✓ ${f.name}` : 'Arrastra aquí la factura que ya enviaste o toca para elegirla'; if (f && F.dataset.mod !== 'nomina') leeFacEmitida(f); };
-  fi.addEventListener('change', pinta);
-  ['dragenter', 'dragover'].forEach(ev => fd.addEventListener(ev, (e: Event) => { e.preventDefault(); e.stopPropagation(); fd.classList.add('on'); }));
-  ['dragleave', 'drop'].forEach(ev => fd.addEventListener(ev, () => fd.classList.remove('on')));
-  fd.addEventListener('drop', (e: DragEvent) => { e.preventDefault(); e.stopPropagation(); if (e.dataTransfer?.files.length) { fi.files = e.dataTransfer.files; pinta(); } });
 }
 F.addEventListener('submit', async (e: Event) => {
   e.preventDefault();
   if (!F.reportValidity()) return;
   const otro = (e as SubmitEvent).submitter?.id === 'otro' && !editId;
+  const crearFac = (e as SubmitEvent).submitter?.id === 'facCrear'; // guarda y abre «Crear factura»
+  const antesIds = new Set(todosC().map((x: any) => x.id));
   const primero = !editId && !state.contratos.length;
   const v: any = vals(); delete v.pdf; delete v.facFile; v.id = editId || undefined; v.estado = 'confirmado'; cTipo = 'conf';
   try { localStorage.setItem('tc-calendario', v.calendario); } catch {}
@@ -4233,7 +4304,7 @@ F.addEventListener('submit', async (e: Event) => {
   const usaCal = !DEMO && (v.calendario === 'si' || !!prevCal?.calIds);
   const pCal: Promise<void> | null = usaCal ? G.permisoCalendario() : null;
   pCal?.catch(() => {});
-  const nomFiles: (File | null)[] = v.modalidad === 'nomina' ? [...NL.querySelectorAll('.nrow')].filter((fs: any) => { const b = +(fs.querySelector('[data-n=bruto]') as HTMLInputElement).value; return b > 0 || fs._prev.url || (fs.querySelector('[data-n=fecha]') as HTMLInputElement).value; }).map((fs: any) => (fs.querySelector('input[type=file]') as HTMLInputElement).files?.[0] || null) : [];
+  const nomFiles: (File | null)[] = v.modalidad === 'nomina' ? [...NL.querySelectorAll('.nrow')].filter(filaNomLlena).map((fs: any) => (fs.querySelector('input[type=file]') as HTMLInputElement).files?.[0] || null) : [];
   const facFile: File | undefined = F.elements.facFile.files[0];
   const facFiles: (File | null)[] = v.modalidad === 'nomina' ? [] : [...FL.querySelectorAll('.frow')].filter(filaFacLlena).map((fs: any) => (fs.querySelector('input[type=file]') as HTMLInputElement).files?.[0] || null);
   const facNum = String(v.facNumPrev || '').trim(); delete v.facNumPrev;
@@ -4267,6 +4338,7 @@ F.addEventListener('submit', async (e: Event) => {
     verAnio(String(v.fecha).slice(0, 4));
     if (DEMO && v.calendario === 'si') descargaIcs([{ ...v, id: editId || 'nuevo' }], 'concierto.ics');
     if (sigue) { siguiente(v.calendario === 'si' && !DEMO ? 'Contrato guardado y añadido a tu calendario' : 'Contrato guardado'); return; }
+    if (crearFac) { const c = editId ? state.contratos.find((x: any) => x.id === editId) : state.contratos.find((x: any) => !antesIds.has(x.id)); $('#dlg').close(); if (c) { abrirFactura(c); return; } }
     $('#dlg').close(); toast(v.calendario === 'si' ? (DEMO ? 'Contrato guardado. Abre el archivo descargado para pasarlo a tu calendario' : 'Contrato guardado y añadido a tu calendario') : 'Contrato guardado');
   } catch (err: any) { toast('No se pudo guardar: ' + err.message); }
   finally { $('#guardar').disabled = $('#otro').disabled = false; btn.textContent = btnTxt; }
