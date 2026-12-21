@@ -1195,7 +1195,7 @@ dialog.m2{overflow:clip}
           <label>Tu agencia<input name="agenciaNombre" placeholder="Ej.: Artists Barcelona" /></label>
           <label>Comisión de la agencia<span class="pct"><input name="agenciaPct" type="number" step="0.5" min="0" max="100" /></span></label>
           <label>IVA de tus facturas<select name="ivaPct"><option value="10">10 % · teatros y promotores</option><option value="21">21 %</option><option value="0">Sin IVA</option></select></label>
-          <label>Retención de IRPF<select name="retencionPct"><option value="15">15 %</option><option value="7">7 % · primeros años</option><option value="0">Sin retención</option></select></label>
+          <label>Retención de IRPF<select name="retencionPct"><option value="15">15 %</option><option value="7">7 % · primeros años</option><option value="2">2 %</option><option value="0">Sin retención</option></select></label>
         </div></section>
       <section class="panel psec" data-sec="con"><div class="ph"><span class="hci"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg></span><div><h3 class="h3">Hacienda</h3><p class="sub">Para que las estimaciones se parezcan a las de tu gestoría.</p></div></div>
         <div class="fields">
@@ -1405,8 +1405,8 @@ dialog.m2{overflow:clip}
           </div>
           <label>Agencia<span class="pct"><input name="agenciaPct" type="number" min="0" max="100" step="0.5" inputmode="decimal" /></span></label>
           <label class="solo-fac">¿Tu factura lleva IVA?<select name="ivaPct"><option value="10">Sí, 10 % (teatros y promotores)</option><option value="21">Sí, 21 %</option><option value="0">No lleva IVA (extranjero o exento)</option></select></label>
-          <label class="solo-fac">¿Te retienen IRPF?<select name="retencionPct"><option value="15">Sí, 15 %</option><option value="7">Sí, 7 % (primeros años)</option><option value="0">No (extranjero)</option></select></label>
-          <label class="solo-nom">Retención de IRPF en la nómina<span class="pct"><input name="retNom" type="number" min="0" max="50" step="0.01" inputmode="decimal" /></span><small class="sub">Mínimo 2&nbsp;% para artistas. Mira tu nómina.</small></label>
+          <label class="solo-fac">¿Te retienen IRPF?<select name="retencionPct"><option value="15">Sí, 15 %</option><option value="7">Sí, 7 % (primeros años)</option><option value="2">Sí, 2 %</option><option value="0">No (extranjero)</option></select></label>
+          <label class="solo-nom">Retención de IRPF en la nómina<span class="pct"><input name="retNom" type="number" min="0" max="50" step="0.01" inputmode="decimal" placeholder="2" list="dlRetNom" /><datalist id="dlRetNom"><option value="2"></option><option value="7"></option><option value="15"></option></datalist></span><small class="sub">Mínimo 2&nbsp;% para artistas. Mira tu nómina.</small></label>
           <label class="solo-nom">Seguridad Social que te descuentan<span class="pct"><input name="ssPct" type="number" min="0" max="20" step="0.01" inputmode="decimal" /></span><small class="sub">Suele rondar el 6,5&nbsp;%.</small></label>
           <label class="solo-nom">Días cotizados (opcional)<input name="diasCot" type="number" min="0" max="366" step="1" inputmode="numeric" placeholder="Ensayos incluidos" /></label>
           <label class="tg full"><input type="checkbox" name="cobrado" /><span class="sw"></span><span><b>Ya me han pagado</b><small>Si no, te recordaremos que está pendiente de cobro</small></span></label>
@@ -1776,7 +1776,7 @@ dialog.m2{overflow:clip}
     </div>
     <div class="fields" style="margin-top:14px">
       <label>IVA<select name="ivaPct"><option value="10">10 % (teatros y promotores)</option><option value="21">21 %</option><option value="0">Sin IVA (extranjero o exento)</option></select></label>
-      <label>Retención de IRPF<select name="retencionPct"><option value="15">15 %</option><option value="7">7 % (primeros años)</option><option value="0">Sin retención (extranjero)</option></select></label>
+      <label>Retención de IRPF<select name="retencionPct"><option value="15">15 %</option><option value="7">7 % (primeros años)</option><option value="2">2 %</option><option value="0">Sin retención (extranjero)</option></select></label>
       <p class="sub full" id="fPct" style="margin:0">Vienen del contrato. Si los cambias, también se cambian en el contrato.</p>
       <label>Número de factura<input name="num" required /></label>
       <label>Nota al pie (opcional)<input name="nota" placeholder="Ej.: texto legal que te pida tu gestoría" /></label>
