@@ -1369,7 +1369,7 @@ dialog.m2{overflow:clip}
           <p class="full cliHint" id="ciuHint" hidden></p>
           <details class="full opts"><summary>Más sobre el concierto (tipo, obra, debut)</summary>
             <div class="fields" style="margin-top:10px">
-              <label>Tipo<select name="tipo"><option value="">Elige…</option><option>Ópera</option><option>Zarzuela</option><option>Recital</option><option>Concierto con orquesta</option><option>Concierto de coro</option><option>Oratorio o sacro</option><option>Gala</option><option>Grabación</option><option>Masterclass o docencia</option><option>Otro</option></select></label>
+              <label>Tipo<select name="tipo"><option value="">Elige…</option><option>Ópera</option><option>Zarzuela</option><option>Recital</option><option>Concierto con orquesta</option><option>Concierto de coro</option><option>Oratorio o sacro</option><option>Gala</option><option>Grabación</option><option>Masterclass o docencia</option><option value="__otro">Otro (escríbelo tú)</option></select><input name="tipoOtro" maxlength="40" placeholder="Ej.: Musical, boda, misa…" aria-label="Escribe el tipo" hidden style="margin-top:6px" /></label>
               <label>Obra o papel<input name="repertorio" placeholder="Ej.: Violetta (La traviata)" /></label>
               <label class="tg full"><input type="checkbox" name="debut" /><span class="sw"></span><span><b>Es un debut</b><small>Un papel, un teatro o un país nuevo para ti</small></span></label>
             </div>
@@ -4053,11 +4053,15 @@ FP.addEventListener('submit', async (e: Event) => {
 
 /* ---------- formulario ---------- */
 const F = $('#form');
+// Tipo: lista fija + «Otro (escríbelo tú)» con texto libre.
+const ponTipo = (t: string) => { const sel = F.elements.tipo as HTMLSelectElement, inp = F.elements.tipoOtro as HTMLInputElement; const fijo = !t || [...sel.options].some(o => o.value === t && o.value !== '__otro'); sel.value = fijo ? t : '__otro'; inp.value = fijo ? '' : t; inp.hidden = sel.value !== '__otro'; };
+F.elements.tipo.addEventListener('change', () => { const inp = F.elements.tipoOtro as HTMLInputElement; inp.hidden = F.elements.tipo.value !== '__otro'; if (!inp.hidden) inp.focus(); });
 F.elements.cliente.addEventListener('input', () => { pistaCli(); pistaCiu(true); });
 F.elements.ciudad.addEventListener('input', (e: Event) => { if (e.isTrusted) delete (F.elements.ciudad as HTMLInputElement).dataset.auto; pistaCiu(); });
 function vals() {
   const d: any = Object.fromEntries(new FormData(F) as any); const nom = d.modalidad === 'nomina';
   const r: any = { ...d, modalidad: nom ? 'nomina' : 'factura', alojamiento: d.alojamiento ? 'si' : 'no', desplazamiento: d.desplazamiento ? 'si' : 'no', cobrado: d.cobrado ? 'si' : 'no', debut: d.debut ? 'si' : 'no', calendario: d.calendario ? 'si' : 'no', ensayoFin: d.ensayoIni ? (d.ensayoFin && d.ensayoFin >= d.ensayoIni ? d.ensayoFin : d.ensayoIni) : '', fechaFin: d.fechaFin && d.fechaFin > d.fechaConcierto ? d.fechaFin : '', importe: +d.importe || 0, agenciaPct: +d.agenciaPct || 0, ivaPct: nom ? 0 : +d.ivaPct, retencionPct: nom ? (d.retNom === '' ? 2 : +d.retNom) : +d.retencionPct, ssPct: nom ? (d.ssPct === '' ? SS_NOM : +d.ssPct) : '', diasCot: nom && d.diasCot !== '' ? +d.diasCot : '', nominas: nom ? leeNoms() : [], facturas: nom ? [] : leeFacs() };
+  if (r.tipo === '__otro') r.tipo = String(d.tipoOtro || '').trim() || 'Otro'; delete r.tipoOtro;
   delete r.retNom; return r;
 }
 /* Caché bruto o neto: si te dan el neto (lo que te llega), calculamos el bruto con el IVA, la retención y la Seguridad Social del formulario. */
@@ -4279,6 +4283,7 @@ function abrir(c: any = null, base: any = null) {
   ($('#ensOpt') as HTMLDetailsElement).open = !!d.ensayoIni;
   ($('#notOpt') as HTMLDetailsElement).open = !!String(d.notas || '').trim();
   ['titulo', 'cliente', 'ciudad', 'tipo', 'repertorio', 'fechaConcierto', 'fechaFin', 'fecha', 'importe', 'agenciaPct', 'ivaPct', 'retencionPct', 'notas', 'diasCot', 'ensayoIni', 'ensayoFin'].forEach(k => { if (d[k] !== undefined) F.elements[k].value = d[k]; });
+  ponTipo(String(d.tipo || ''));
   F.elements.fechaFin.min = F.elements.fechaConcierto.value || '';
   F.elements.ensayoFin.min = F.elements.ensayoIni.value || ''; delete (F.elements.ciudad as HTMLInputElement).dataset.auto; pistaCli(); pistaCiu();
   const nomC = esNom(d); (F.querySelector(`input[name=modalidad][value=${nomC ? 'nomina' : 'factura'}]`) as HTMLInputElement).checked = true;
