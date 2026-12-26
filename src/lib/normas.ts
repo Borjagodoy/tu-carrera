@@ -3,7 +3,7 @@
 // de una persona artista, con enlace a la norma oficial. Revisar al menos cada enero
 // (nuevas leyes de presupuestos, órdenes de cotización, plazos de Verifactu).
 
-export const NORMAS_REVISADO = '6 de diciembre de 2026';
+export const NORMAS_REVISADO = '26 de diciembre de 2026';
 
 /** factura = trabaja como autónoma; nomina = la contratan como artista (relación laboral especial). */
 export type Caso = 'factura' | 'nomina' | 'todos';
@@ -95,7 +95,7 @@ export const GRUPOS: Grupo[] = [
       },
       {
         titulo: 'Puede que no tengas que presentar el modelo 130',
-        texto: 'Si el año anterior al menos el 70 % de lo que facturaste llevaba retención, no estás obligada a presentar cada trimestre el pago a cuenta del IRPF (modelo 130). Desde 2027 también quedas libre si facturas menos de 85.000 € y en la renta anterior te salió a devolver al menos lo que adelantaste (Real Decreto-ley 43/2026, pendiente de convalidar).',
+        texto: 'Si el año anterior al menos el 70 % de lo que facturaste llevaba retención, no estás obligada a presentar cada trimestre el pago a cuenta del IRPF (modelo 130). Desde 2027 también quedas libre si facturas menos de 85.000 € y en la renta anterior te salió a devolver al menos lo que adelantaste (Real Decreto-ley 43/2026, convalidado el 22 de diciembre de 2026).',
         hacer: 'Compruébalo con tu gestoría: si es tu caso, puedes desactivar el 130 en tu perfil.',
         caso: 'factura',
         norma: 'Reglamento del IRPF (Real Decreto 439/2007), artículo 109.2',
@@ -103,7 +103,7 @@ export const GRUPOS: Grupo[] = [
       },
       {
         titulo: 'Tus gastos de trabajo restan impuestos',
-        texto: 'Clases de canto, repertorista, partituras, viajes y alojamiento por trabajo, vestuario de escena, cuota de autónomos o la gestoría se pueden descontar si tienen factura a tu nombre y están relacionados con tu actividad. Además, en estimación directa simplificada se resta un porcentaje fijo por gastos difíciles de justificar: un 5 % (máximo 2.000 €) en 2025, que pasa al 10 % (máximo 3.000 €) desde 2026 si se convalida el Real Decreto-ley 43/2026.',
+        texto: 'Clases de canto, repertorista, partituras, viajes y alojamiento por trabajo, vestuario de escena, cuota de autónomos o la gestoría se pueden descontar si tienen factura a tu nombre y están relacionados con tu actividad. Además, en estimación directa simplificada se resta un porcentaje fijo por gastos difíciles de justificar: un 5 % (máximo 2.000 €) en 2025, que pasa al 10 % (máximo 3.000 €) en 2026 por el Real Decreto-ley 43/2026.',
         hacer: 'Guarda cada gasto con su factura en «Gastos».',
         caso: 'factura',
         norma: 'Ley 35/2006 del IRPF, artículos 28 a 30',
@@ -147,7 +147,7 @@ export const GRUPOS: Grupo[] = [
       },
       {
         titulo: 'Verifactu: facturas con programa homologado, aplazado a 2028',
-        texto: 'Autónomos y sociedades tendrán que emitir sus facturas con un programa que cumpla los requisitos de Hacienda. El Real Decreto-ley 43/2026 (noviembre de 2026) ligó la fecha al calendario de la factura electrónica, lo que la lleva al 6 de octubre de 2028; antes era julio de 2027. Ese decreto aún tiene que convalidarlo el Congreso.',
+        texto: 'Autónomos y sociedades tendrán que emitir sus facturas con un programa que cumpla los requisitos de Hacienda. El Real Decreto-ley 43/2026 (noviembre de 2026) ligó la fecha al calendario de la factura electrónica, lo que la lleva al 6 de octubre de 2028; antes era julio de 2027. El Congreso lo convalidó el 22 de diciembre de 2026.',
         hacer: 'No hace falta cambiar nada todavía. Antes de 2028 confirma con tu gestoría qué programa usarás para facturar.',
         caso: 'factura',
         norma: 'Real Decreto 1007/2023 (Verifactu), plazos del Real Decreto-ley 43/2026',
